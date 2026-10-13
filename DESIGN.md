@@ -53,6 +53,12 @@
 >     - 规则文本："• SVP +1 分：…；只能从失败方中选择"；SVP 填报帮助同步。
 >     - 结算校验（validateGame）：SVP 投票对象若填报为获胜，报错"XX：SVP 只能投给失败方（XX 获胜）"，apply 会被拦下。失败方按每人自己填报的输赢判定，混子按其自报输赢。
 >     - 提交时不拦（提交时别人输赢还没报齐，拦不住），靠规则文本 + 结算校验。
+> 22. 填报页整改（2026-10-13 11:01，已 push `ffa8ae5`，纯前端，无需重传云函数）：
+>     - 修 dropdown 索引 bug：wxml 里 `wx:for` 默认索引变量是 `index`，模板却用了 `{{idx}}`，导致 data-idx 恒为空，`+""`=0 永远选中第 0 项（通灵师）。加 `wx:for-index="idx"` 修复，四个 dropdown 全好。
+>     - "我的填报"改名为"填写本局数据"。
+>     - 删除"阵营：未选"行（无处可设，徒增困惑），game.js 里 campOf/campText 一并删除。
+>     - 所有"互相 verify"文案删除：game 页说明改为"身份、输赢等提交后公开；MVP/SVP 投票匿名。"，公示页改为"除 MVP/SVP 投票匿名外，所有提交信息公开可查"。
+>     - 填报区行高放宽（label/subtitle/radio/input）。
 > v2 包：werewolf-miniprogram-v2.zip（2026-10-12 23:08），需重新上传的云函数：login、groupCreate、gameApply、gameApplyConfirm。
 > 待 Han 确认：①"狼王守卫"还是"狼枪守卫"→ 已确认为狼王守卫；②狼王守卫板子配置 → 已确认无误。
 
