@@ -17,6 +17,13 @@
 > 11. groupDetail 报 `Cannot find module '../scoring/rules'`（2026-10-12 23:55）：云函数上传只包含自身目录文件，跨目录 require 传不上去。→ 已修：scoring 内嵌进 7 个引用它的函数（groupDetail、boards、gameCreate、gameDetail、gameSubmit、gameApply、gameApplyConfirm），require 改本地路径；加了 cloudfunctions/sync-scoring.sh 以后改规则一键同步。已 push。需重传 groupDetail、boards、gameCreate、gameDetail、gameSubmit。
 > 12. groupDetail 报"你不是该局成员"（2026-10-12 23:59）：`_openid` 自动填充行为靠不住。→ 已修：members 集合顶层改用普通字段 `openid` 存身份（写入+查询全改，不依赖系统自动填）；game 内 players 数组里的嵌套 `_openid` 不动（嵌套字段不受影响）。已 push。相关函数基本都动了，重传全部 17 个最保险。注意：之前建的测试局（aaaa）数据查不到，可在云开发控制台→数据库里把 groups/members/users 集合删掉重来。
 > 13. 点"记一场"卡在"加载板子中"（2026-10-13 00:02）：`boards` 加载失败被 `.catch()` 静默吞掉，boards 永远为空。→ 已修：失败直接弹窗显示真实错误；点记一场时若板子为空则现场重试一次。已 push，前端改动 pull 后自动编译生效。
+> 14. Han 反馈大改（2026-10-13 00:12，已 push）：
+>     - memberDetail 报 games 集合不存在 → 加 safeGet。
+>     - 排行榜去掉昵称后的"（我）"标记。
+>     - "查看"改成"个人数据"。
+>     - 选板子不用底部 ActionSheet（以后几十个板子没法用）→ 新建独立选板子页 pages/boardsel（列表展示板子名+角色配置），boards 接口多返回 roles。
+>     - 个人数据页重构：顶部总分/局数/MVP/SVP 不变；去掉"分角色战绩"/"专项数据"标题；改为身份 tab（只显示玩过的身份，如没玩过机械狼就不出现）；点进身份显示局数/胜场/胜率 + 专属数据（女巫：开毒/毒中狼/毒中率/被首刀；猎人：开枪/带走狼/带对率；守卫：守中总计；小狼：首刀女巫/图边/误刀大哥；机械狼：弹毒）；好人投票正确率单独一卡。
+>     需重传云函数：memberDetail、boards。前端 pull 后自动编译。
 > v2 包：werewolf-miniprogram-v2.zip（2026-10-12 23:08），需重新上传的云函数：login、groupCreate、gameApply、gameApplyConfirm。
 > 待 Han 确认：①"狼王守卫"还是"狼枪守卫"→ 已确认为狼王守卫；②狼王守卫板子配置 → 已确认无误。
 

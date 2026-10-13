@@ -46,12 +46,15 @@ exports.main = async (event) => {
       .orderBy('date', 'desc').limit(200));
 
     // 按身份聚合
-    const agg = {}; // role -> {games, wins, poisonOpen, poisonHit, firstBlooded, shots, hunterHit, shieldHits, wolfFirstBlood, tubian, hitBrother, bounce}
+    const MECH_KEYS = ['平民', '双刀狼', '通灵师', '女巫', '猎人', '守卫'];
+    const agg = {}; // role -> {games, wins, ...}
     const newAgg = () => ({
       games: 0, wins: 0,
-      poisonOpen: 0, poisonHit: 0, firstBlooded: 0,
-      shots: 0, hunterHit: 0, shieldHits: 0,
-      wolfFirstBlood: 0, tubian: 0, hitBrother: 0, bounce: 0,
+      poisonHit: 0, firstBlooded: 0,   // 女巫：毒杀狼人、被首刀
+      shots: 0, hunterHit: 0,          // 猎人：开枪、带走狼（算带对率）
+      shieldHits: 0,                   // 守卫：守中总计
+      wolfFirstBlood: 0, tubian: 0, hitBrother: 0,  // 小狼
+      mech: null, bounce: 0,           // 机械狼：学到各身份次数、弹毒
     });
     let voteHitSum = 0, voteTotalSum = 0;
 
@@ -64,8 +67,7 @@ exports.main = async (event) => {
       if (p.win) a.wins += 1;
 
       if (p.role === '女巫') {
-        if (p.poisonResult === 'hitWolf') { a.poisonHit += 1; a.poisonOpen += 1; }
-        else if (p.poisonResult === 'hitGod' || p.poisonResult === 'blind') a.poisonOpen += 1;
+        if (p.poisonResult === 'hitWolf') a.poisonHit += 1;
         // 被首刀：本局有狼首刀女巫
         if (players.some(x => x.firstBloodWitch)) a.firstBlooded += 1;
       }
@@ -79,7 +81,11 @@ exports.main = async (event) => {
         if (p.wolfTubian) a.tubian += 1;
         if (p.hitBigBrother) a.hitBrother += 1;
       }
-      if (p.role === '机械狼' && p.poisonBounce) a.bounce += 1;
+      if (p.role === '机械狼') {
+        if (!a.mech) a.mech = { '平民': 0, '双刀狼': 0, '通灵师': 0, '女巫': 0, '猎人': 0, '守卫': 0 };
+        if (MECH_KEYS.includes(p.mechLearn)) a.mech[p.mechLearn] += 1;
+        if (p.poisonBounce) a.bounce += 1;
+      }
 
       voteHitSum += p.voteHit || 0;
       voteTotalSum += p.voteTotal || 0;
@@ -88,23 +94,22 @@ exports.main = async (event) => {
     // 身份专属数据行
     function detailFor(role, a) {
       const d = [];
+      const times = n => n + ' 次';
       if (role === '女巫') {
-        d.push({ label: '开毒', value: a.poisonOpen + ' 次' });
-        d.push({ label: '毒中狼', value: a.poisonHit + ' 次' });
-        d.push({ label: '毒中率', value: pct(a.poisonHit, a.poisonOpen) });
-        d.push({ label: '被首刀', value: a.firstBlooded + ' 次' });
+        d.push({ label: '毒杀狼人', value: times(a.poisonHit) });
+        d.push({ label: '被首刀', value: times(a.firstBlooded) });
       } else if (role === '猎人') {
-        d.push({ label: '开枪', value: a.shots + ' 次' });
-        d.push({ label: '带走狼', value: a.hunterHit + ' 次' });
         d.push({ label: '带对率', value: pct(a.hunterHit, a.shots) });
       } else if (role === '守卫') {
-        d.push({ label: '守中总计', value: a.shieldHits + ' 次' });
+        d.push({ label: '守中总计', value: times(a.shieldHits) });
       } else if (role === '小狼') {
-        d.push({ label: '首刀女巫', value: a.wolfFirstBlood + ' 次' });
-        d.push({ label: '狼刀图边', value: a.tubian + ' 次' });
-        d.push({ label: '误刀大哥', value: a.hitBrother + ' 次' });
+        d.push({ label: '首刀女巫', value: times(a.wolfFirstBlood) });
+        d.push({ label: '误刀大哥', value: times(a.hitBrother) });
+        d.push({ label: '刀刀全中', value: times(a.tubian) });
       } else if (role === '机械狼') {
-        d.push({ label: '弹毒', value: a.bounce + ' 次' });
+        const m = a.mech || {};
+        for (const k of MECH_KEYS) d.push({ label: '机械' + k, value: times(m[k] || 0) });
+        d.push({ label: '弹毒', value: times(a.bounce) });
       }
       return d;
     }
