@@ -48,7 +48,10 @@ Page({
     const { id, pinned } = e.currentTarget.dataset;
     try {
       await call('groupPin', { groupId: id, pinned: !pinned });
-      this.load();
+      // 只原地更新星标，不重排不刷新；下拉刷新时再按置顶排序
+      this.setData({
+        list: this.data.list.map(g => (g.groupId === id ? { ...g, pinned: !pinned } : g)),
+      });
     } catch (err) { /* toast 已在 api.js 处理 */ }
   },
   goCreate() { wx.navigateTo({ url: '/pages/create/create' }); },
