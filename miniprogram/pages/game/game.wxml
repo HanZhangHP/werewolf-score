@@ -41,6 +41,24 @@
       <view class="subtitle" style="margin-top: 12rpx;">当前：{{winnerCamp === 'wolf' ? '狼人阵营胜' : winnerCamp === 'good' ? '好人阵营胜' : '未选择'}}</view>
     </view>
 
+    <!-- admin：对局名称（代填模式不显示） -->
+    <view class="card" wx:if="{{isAdmin && !daifill}}">
+      <view class="title">对局名称</view>
+      <block wx:if="{{!editingName}}">
+        <view class="between">
+          <view>{{gameName || '未命名'}}</view>
+          <view class="btn-ghost" bindtap="startRename">修改</view>
+        </view>
+      </block>
+      <block wx:else>
+        <input class="input" placeholder="如：1011-01" value="{{renameDraft}}" bindinput="onRenameInput" maxlength="20" />
+        <view class="between" style="margin-top: 16rpx;">
+          <view class="btn" style="flex: 1; margin-right: 12rpx;" bindtap="saveRename">保存</view>
+          <view class="btn-ghost" style="flex: 1; margin-left: 12rpx;" bindtap="cancelRename">取消</view>
+        </view>
+      </block>
+    </view>
+
     <!-- 填写本局数据 -->
     <view class="card form-card">
       <view class="title">{{daifill ? '代填 · ' + asName : '填写本局数据'}}<text class="muted" style="font-weight: normal; font-size: 24rpx;">（提交后公开，可修改）</text></view>

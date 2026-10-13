@@ -37,6 +37,7 @@ Page({
     firstBloodWitch: false, wolfTubian: false,
     mechIdx: -1, poisonBounce: false, hitBigBrother: false,
     submitting: false,
+    editingName: false, renameDraft: '',
     mechLearns: MECH_LEARNS,
   },
 
@@ -208,6 +209,21 @@ Page({
     const camp = e.currentTarget.dataset.camp;
     try {
       await call('gameSetCamp', { gameId: this.data.gameId, winnerCamp: camp });
+      this.load();
+    } catch (e) { /* 已 toast */ }
+  },
+
+  // ---- admin 改对局名 ----
+  startRename() { this.setData({ editingName: true, renameDraft: this.data.gameName || '' }); },
+  cancelRename() { this.setData({ editingName: false, renameDraft: '' }); },
+  onRenameInput(e) { this.setData({ renameDraft: e.detail.value }); },
+  async saveRename() {
+    const name = (this.data.renameDraft || '').trim();
+    if (!name) { wx.showToast({ title: '名称不能为空', icon: 'none' }); return; }
+    try {
+      await call('gameRename', { gameId: this.data.gameId, name });
+      this.setData({ editingName: false, renameDraft: '' });
+      wx.showToast({ title: '已改名', icon: 'none' });
       this.load();
     } catch (e) { /* 已 toast */ }
   },
