@@ -7,7 +7,9 @@ const HIDE_KEY = 'hiddenGroups';
 Page({
   data: { list: [], hiddenList: [], showHidden: false, loading: true },
 
-  onShow() { this.load(); },
+  onLoad() { this.load(); },
+
+  // 注意：onShow 不刷新。返回首页时保持原列表，下拉手动刷新。
 
   onPullDownRefresh() {
     this.load().finally(() => wx.stopPullDownRefresh());
