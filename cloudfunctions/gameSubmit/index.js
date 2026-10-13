@@ -1,5 +1,5 @@
 // 云函数 gameSubmit：提交/更新本局的信息（本人提交，或管理员代填）
-// 入参：{ gameId, asOpenid?（管理员代填目标）, role, win, mvpVote(必填), svpVote(选填), voteHit, voteTotal,
+// 入参：{ gameId, asOpenid?（管理员代填目标）, role, win, seat(1-12), mvpSeat(必填 1-12), svpSeat(选填 1-12), voteHit, voteTotal,
 //         poisonResult, hunterResult, shieldHits, firstBloodWitch, wolfTubian,
 //         mechLearn, poisonBounce, hitBigBrother }
 // status=open 时可反复修改。返回 ok
@@ -22,7 +22,12 @@ exports.main = async (event) => {
     const bRes = await db.collection('boards').where({ boardId: game.boardId }).get();
     const roles = (bRes.data[0] && bRes.data[0].roles) || [];
     if (!event.role || !roles.includes(event.role)) throw new Error('请选择身份');
-    if (!event.mvpVote) throw new Error('MVP 投票必填');
+    const seat = parseInt(event.seat, 10);
+    if (!seat || seat < 1 || seat > 12) throw new Error('请选择座位号');
+    const mvpSeat = parseInt(event.mvpSeat, 10);
+    if (!mvpSeat || mvpSeat < 1 || mvpSeat > 12) throw new Error('MVP 投票必填');
+    const svpSeat = parseInt(event.svpSeat, 10) || 0;
+    if (event.svpSeat && (!svpSeat || svpSeat < 1 || svpSeat > 12)) throw new Error('SVP 投票座位号无效');
 
     const players = game.players || [];
     // 代填：仅管理员可为他人提交；目标未加入本局时自动建档
@@ -42,12 +47,17 @@ exports.main = async (event) => {
       idx = players.length - 1;
     }
 
+    // 座位号冲突：已被本局其他人占用
+    const taker = players.find((q, qi) => qi !== idx && q.seat === seat);
+    if (taker) throw new Error(`座位号 ${seat} 已被 ${taker.name} 占用`);
+
     players[idx] = {
       ...players[idx],
       role: event.role,
       win: !!event.win,
-      mvpVote: (event.mvpVote || '').trim(),
-      svpVote: (event.svpVote || '').trim(),
+      seat,
+      mvpSeat,
+      svpSeat,
       voteHit: Math.max(0, parseInt(event.voteHit || 0, 10) || 0),
       voteTotal: Math.max(0, parseInt(event.voteTotal || 0, 10) || 0),
       poisonResult: event.poisonResult || '',

@@ -8,7 +8,7 @@
   <view class="card">
     <view class="srow between" wx:for="{{players}}" wx:key="name">
       <view style="flex: 1;">
-        <text class="sname">{{item.name}}</text>
+        <text class="sname"><text wx:if="{{item.seat}}">{{item.seat}}号 · </text>{{item.name}}</text>
         <block wx:if="{{item.submitted}}">
           <text class="muted"> · {{item.role}} · </text>
           <text class="{{item.win ? 'badge-w' : 'badge-l'}}">{{item.win ? '胜' : '负'}}</text>

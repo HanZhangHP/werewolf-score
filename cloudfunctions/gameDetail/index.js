@@ -1,6 +1,6 @@
 // 云函数 gameDetail：一局 game 的详情
 // 入参：{ gameId, asOpenid? }（asOpenid 仅管理员代填时传入）
-// 返回 { game, board, players（投票匿名：别人的 mvpVote/svpVote 隐藏，只显示是否已投；自己的完整返回）, myEntry, asEntry（管理员代填目标，完整返回）, unjoinedMembers（admin 可见）, memberNames（MVP/SVP 候选：本局成员在前）, isAdmin }
+// 返回 { game, board, players（投票匿名：别人的 mvpSeat/svpSeat 隐藏，只显示是否已投；自己的完整返回）, myEntry, asEntry（管理员代填目标，完整返回）, unjoinedMembers（admin 可见）, isAdmin }
 // MVP/SVP 投票在 apply 前对所有人保密（管理员代填目标除外）。
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
@@ -28,13 +28,9 @@ exports.main = async (event) => {
       return { code: 0, notMember: true, groupId: game.groupId, groupName: gName, inviteCode: gCode };
     }
 
-    // 全体局成员：MVP/SVP 候选名单（本局已加入的在前）；admin 代填未加入名单也从这里派生
+    // 全体局成员：admin 代填未加入名单从这里派生
     const allM = await db.collection('members').where({ groupId: game.groupId }).get();
     const inGameSet = new Set((game.players || []).map(p => p._openid));
-    const memberNames = [
-      ...(game.players || []).map(p => p.name),
-      ...allM.data.filter(m => !inGameSet.has(m.openid)).map(m => m.name),
-    ];
 
     await ensureBoards(db);
     const bRes = await db.collection('boards').where({ boardId: game.boardId }).get();
@@ -45,10 +41,10 @@ exports.main = async (event) => {
       const pub = { ...p };
       if (!isMe) {
         // 匿名：隐藏别人的投票对象，只保留是否已投
-        pub.mvpVoted = !!p.mvpVote;
-        pub.svpVoted = !!p.svpVote;
-        delete pub.mvpVote;
-        delete pub.svpVote;
+        pub.mvpVoted = !!p.mvpSeat;
+        pub.svpVoted = !!p.svpSeat;
+        delete pub.mvpSeat;
+        delete pub.svpSeat;
       }
       return pub;
     });
@@ -88,7 +84,7 @@ exports.main = async (event) => {
           boardId: board.boardId, name: board.name, roles: board.roles || [],
           generalRules: board.generalRules || '', specialRules: board.specialRules || '',
         },
-        players, myEntry, asEntry, unjoinedMembers, memberNames,
+        players, myEntry, asEntry, unjoinedMembers,
         isAdmin: game.createdBy === OPENID,
       },
     };

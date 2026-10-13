@@ -21,8 +21,15 @@ exports.main = async (event) => {
     const errors = validateGame(game.players || [], game.winnerCamp);
     if (errors.length) throw new Error(errors.join('；'));
 
-    const { mvp, svp, mvpCount, svpCount } = calcMvpSvp(game.players);
-    return { code: 0, data: { mvp, svp, mvpCount, svpCount } };
+    const { mvp, svp, mvpCount, svpCount, mvpSeats, svpSeats } = calcMvpSvp(game.players);
+    const seatName = s => {
+      const p = (game.players || []).find(x => x.seat === s);
+      return p ? `${s}号 ${p.name}` : `${s}号`;
+    };
+    return { code: 0, data: {
+      mvp, svp, mvpCount, svpCount,
+      mvpText: mvpSeats.map(seatName), svpText: svpSeats.map(seatName),
+    } };
   } catch (e) {
     console.error('gameApply 失败', e);
     return { code: 1, msg: e.message || '操作失败，请重试' };

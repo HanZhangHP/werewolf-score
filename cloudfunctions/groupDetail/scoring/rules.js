@@ -60,17 +60,23 @@ function bonusParts(p) {
 // MVP/SVP 计算（投票按 name 统计）
 // MVP：得票最高且 ≥4 票，可多人并列；无人达标则空
 // SVP：得票 ≥5 票，可多人并列
+// MVP/SVP 计算：投票对象为座位号（1-12），按座位号计票后映射回玩家名字
+// MVP：得票最高且 ≥4 票（可并列）；SVP：得票 ≥5 票（可并列）
+// 返回 { mvp（名字数组）, svp（名字数组）, mvpCount, svpCount, mvpSeats, svpSeats }
 function calcMvpSvp(players) {
+  const seatOf = new Map(players.map(p => [p.seat, p]));
   const mvpCount = {};
   const svpCount = {};
   players.forEach(p => {
-    if (p.mvpVote) mvpCount[p.mvpVote] = (mvpCount[p.mvpVote] || 0) + 1;
-    if (p.svpVote) svpCount[p.svpVote] = (svpCount[p.svpVote] || 0) + 1;
+    if (p.mvpSeat) mvpCount[p.mvpSeat] = (mvpCount[p.mvpSeat] || 0) + 1;
+    if (p.svpSeat) svpCount[p.svpSeat] = (svpCount[p.svpSeat] || 0) + 1;
   });
   const maxMvp = Math.max(0, ...Object.values(mvpCount));
-  const mvp = maxMvp >= 4 ? Object.keys(mvpCount).filter(n => mvpCount[n] === maxMvp) : [];
-  const svp = Object.keys(svpCount).filter(n => svpCount[n] >= 5);
-  return { mvp, svp, mvpCount, svpCount };
+  const mvpSeats = maxMvp >= 4 ? Object.keys(mvpCount).filter(s => mvpCount[s] === maxMvp).map(Number) : [];
+  const svpSeats = Object.keys(svpCount).filter(s => svpCount[s] >= 5).map(Number);
+  const mvp = mvpSeats.map(s => seatOf.get(s)).filter(Boolean).map(p => p.name);
+  const svp = svpSeats.map(s => seatOf.get(s)).filter(Boolean).map(p => p.name);
+  return { mvp, svp, mvpCount, svpCount, mvpSeats, svpSeats };
 }
 
 // 整局算分，返回每人 { _openid, name, win, parts, total }
@@ -90,19 +96,22 @@ function validateGame(players, winnerCamp) {
   if (players.length !== 12) errors.push(`人数为 ${players.length}，必须为 12 人`);
   if (!players.every(p => p.submitted)) errors.push('有人尚未提交');
   if (winnerCamp !== 'wolf' && winnerCamp !== 'good') errors.push('请先选择获胜阵营');
-  const names = new Set(players.map(p => p.name));
-  const byName = new Map(players.map(p => [p.name, p]));
+  const bySeat = new Map(players.map(p => [p.seat, p]));
+  const seats = players.map(p => p.seat);
+  if (seats.some(s => !s || s < 1 || s > 12)) errors.push('有人未填座位号');
+  if (new Set(seats).size !== players.length) errors.push('座位号重复');
   players.forEach(p => {
     if (!p.role) errors.push(`${p.name}：未填身份`);
-    if (!p.mvpVote) errors.push(`${p.name}：未投 MVP（必填）`);
+    if (!p.mvpSeat || p.mvpSeat < 1 || p.mvpSeat > 12) errors.push(`${p.name}：未投 MVP（必填）`);
     // 混子阵营自定，不校验；狼/好人身份的输赢必须与获胜阵营一致
     if (isWolfRole(p.role) && p.win !== (winnerCamp === 'wolf')) errors.push(`${p.name}：身份为狼，输赢与获胜阵营矛盾`);
     if (isGoodRole(p.role) && p.win !== (winnerCamp === 'good')) errors.push(`${p.name}：身份为好人，输赢与获胜阵营矛盾`);
-    if (p.mvpVote && !names.has(p.mvpVote)) errors.push(`${p.name}：MVP 投票对象不在本局`);
-    if (p.svpVote && !names.has(p.svpVote)) errors.push(`${p.name}：SVP 投票对象不在本局`);
+    if (p.mvpSeat && !bySeat.has(p.mvpSeat)) errors.push(`${p.name}：MVP 投票的座位号不在本局`);
+    if (p.svpSeat && !bySeat.has(p.svpSeat)) errors.push(`${p.name}：SVP 投票的座位号不在本局`);
     // SVP 只能投给失败方（按各自填报的输赢判定）
-    if (p.svpVote && byName.has(p.svpVote) && byName.get(p.svpVote).win) {
-      errors.push(`${p.name}：SVP 只能投给失败方（${p.svpVote} 获胜）`);
+    if (p.svpSeat && bySeat.has(p.svpSeat) && bySeat.get(p.svpSeat).win) {
+      const t = bySeat.get(p.svpSeat);
+      errors.push(`${p.name}：SVP 只能投给失败方（${p.svpSeat}号 ${t.name} 获胜）`);
     }
   });
   return errors;

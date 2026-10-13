@@ -48,6 +48,9 @@
       <text class="label">我的身份</text>
       <dropdown class="dd" name="role" options="{{roles}}" value="{{roleIdx}}" placeholder="请选择身份" bind:change="onRoleChange" bind:open="onDdOpen" />
 
+      <text class="label">座位号</text>
+      <dropdown class="dd" name="seat" options="{{seatOptions}}" value="{{seatIdx}}" placeholder="请选择座位号" bind:change="onSeatChange" bind:open="onDdOpen" />
+
       <text class="label">本局输赢</text>
       <radio-group bindchange="onWinChange">
         <label style="margin-right: 40rpx;"><radio value="1" checked="{{win}}" color="#e8b64c" /> 胜</label>
@@ -94,11 +97,11 @@
         <label class="opt" wx:if="{{showBounce}}"><checkbox checked="{{poisonBounce}}" bindchange="onBounce" color="#e8b64c" /> 弹到毒（+1）<text class="help" data-key="bounce" bindtap="showHelp">？</text></label>
       </block>
 
-      <text class="label">MVP 投票（必填）<text class="help" data-key="mvp" bindtap="showHelp">？</text></text>
-      <dropdown class="dd" name="mvp" options="{{playerNames}}" value="{{mvpIdx}}" placeholder="请选择 MVP" bind:change="onMvpChange" bind:open="onDdOpen" />
+      <text class="label">MVP 投票（必填，投座位号）<text class="help" data-key="mvp" bindtap="showHelp">？</text></text>
+      <dropdown class="dd" name="mvpSeat" options="{{seatOptions}}" value="{{mvpSeatIdx}}" placeholder="请选择座位号" bind:change="onMvpSeatChange" bind:open="onDdOpen" />
 
-      <text class="label">SVP 投票（选填）<text class="help" data-key="svp" bindtap="showHelp">？</text></text>
-      <dropdown class="dd" name="svp" options="{{svpOptions}}" value="{{svpIdx}}" placeholder="不选" bind:change="onSvpChange" bind:open="onDdOpen" />
+      <text class="label">SVP 投票（选填，投座位号）<text class="help" data-key="svp" bindtap="showHelp">？</text></text>
+      <dropdown class="dd" name="svpSeat" options="{{svpSeatOptions}}" value="{{svpSeatIdx}}" placeholder="不选" bind:change="onSvpSeatChange" bind:open="onDdOpen" />
 
       <block wx:if="{{showVote}}">
         <text class="label">投票：投对几票 / 应投几票<text class="help" data-key="vote" bindtap="showHelp">？</text></text>

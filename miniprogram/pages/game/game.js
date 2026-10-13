@@ -4,10 +4,11 @@ const { call } = require('../../utils/api');
 const WOLF_ROLES = ['小狼', '狼王', '机械狼'];
 const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师'];
 const MECH_LEARNS = ['平民', '双刀狼', '通灵师', '女巫', '猎人', '守卫'];
+const SEAT_OPTIONS = Array.from({ length: 12 }, (_, i) => `${i + 1}号`);
 
 const HELP = {
-  mvp: 'MVP 投票匿名。每人必须投。得票最高且≥4票者为 MVP（可多人并列）；无人达 4 票则本局无 MVP。',
-  svp: 'SVP 投票匿名。可不投。得票≥5票者为 SVP（可多人并列）；无人达 5 票则本局无 SVP；只能投给失败方。',
+  mvp: 'MVP 按座位号投票。每人必须投。得票最高且≥4票的座位号为 MVP（可多人并列）；无人达 4 票则本局无 MVP。',
+  svp: 'SVP 按座位号投票。可不投。得票≥5票的座位号为 SVP（可多人并列）；无人达 5 票则本局无 SVP；只能投给失败方。',
   vote: '填"应投票数"而非"实投票数"（防弃票刷正确率）。拿狼时填 0。',
   poison: '毒杀狼 +0.5；毒杀神 -0.5（盲毒除外：仅首夜被首刀无信息开毒）；整局未开毒 +0。',
   hunter: '枪杀狼 +0.5；枪杀神 -0.5（盲枪除外：第一天被迫开枪）。',
@@ -30,7 +31,7 @@ Page({
     showRules: true,
     // 表单
     roleIdx: -1, win: true,
-    mvpIdx: -1, svpIdx: 0,
+    seatIdx: -1, mvpSeatIdx: -1, svpSeatIdx: 0,
     voteHit: '', voteTotal: '',
     poisonResult: '', hunterResult: '', shieldHits: '',
     firstBloodWitch: false, wolfTubian: false,
@@ -51,9 +52,6 @@ Page({
         this.setData({ notMember: true, groupName: d.groupName, inviteCode: d.inviteCode, groupId: d.groupId });
         return;
       }
-      const names = d.players.map(p => p.name);
-      // MVP/SVP 候选：全体局成员（本局已加入的在前），不等 12 人齐
-      const candidates = (d.memberNames && d.memberNames.length ? d.memberNames : names);
       const details = (d.game.scoreDetails || []).map(s => ({
         ...s,
         detailText: (s.parts || []).map(x => `${x.label}${x.delta > 0 ? '+' : ''}${x.delta}`).join(' · '),
@@ -61,6 +59,11 @@ Page({
       // 代填模式：表单对象为目标成员
       const daifill = !!d.asEntry;
       const formEntry = daifill ? d.asEntry : d.myEntry;
+      // MVP/SVP 按座位号展示：N号 名字
+      const seatName = n => {
+        const p = (d.players || []).find(x => x.name === n);
+        return p && p.seat ? `${p.seat}号 ${n}` : n;
+      };
       this.setData({
         status: d.game.status, winnerCamp: d.game.winnerCamp,
         boardId: d.board.boardId, boardName: d.board.name, roles: d.board.roles,
@@ -69,26 +72,28 @@ Page({
         joined: daifill || !!d.myEntry,
         daifill, asName: daifill ? d.asEntry.name : '',
         mvpList: d.game.mvp || [], svpList: d.game.svp || [],
-        mvpText: (d.game.mvp || []).join('、'), svpText: (d.game.svp || []).join('、'),
+        mvpText: (d.game.mvp || []).map(seatName).join('、'),
+        svpText: (d.game.svp || []).map(seatName).join('、'),
         scoreDetails: details,
-        playerNames: candidates,
-        svpOptions: ['不选', ...candidates],
+        seatOptions: SEAT_OPTIONS,
+        svpSeatOptions: ['不选', ...SEAT_OPTIONS],
       });
       wx.setNavigationBarTitle({ title: daifill ? `代填 · ${d.asEntry.name}` : `${d.board.name}（${d.players.length}/12）` });
-      this.initForm(formEntry, candidates);
+      this.initForm(formEntry);
       this.refreshRoleFlags();
     } catch (e) { /* 已 toast */ }
   },
 
   // 用已提交的数据回填表单（可修改）
-  initForm(myEntry, names) {
+  initForm(myEntry) {
     if (!myEntry) return;
     const roles = this.data.roles;
     const patch = {
       roleIdx: roles.indexOf(myEntry.role),
       win: !!myEntry.win,
-      mvpIdx: names.indexOf(myEntry.mvpVote),
-      svpIdx: myEntry.svpVote ? names.indexOf(myEntry.svpVote) + 1 : 0,
+      seatIdx: myEntry.seat ? myEntry.seat - 1 : -1,
+      mvpSeatIdx: myEntry.mvpSeat ? myEntry.mvpSeat - 1 : -1,
+      svpSeatIdx: myEntry.svpSeat ? myEntry.svpSeat : 0,
       voteHit: myEntry.voteHit ? String(myEntry.voteHit) : '',
       voteTotal: myEntry.voteTotal ? String(myEntry.voteTotal) : '',
       poisonResult: myEntry.poisonResult || '',
@@ -123,8 +128,9 @@ Page({
   // ---- 表单 ----
   onRoleChange(e) { this.setData({ roleIdx: +e.detail.value }); this.refreshRoleFlags(); },
   onWinChange(e) { this.setData({ win: e.detail.value === '1' }); },
-  onMvpChange(e) { this.setData({ mvpIdx: +e.detail.value }); },
-  onSvpChange(e) { this.setData({ svpIdx: +e.detail.value }); },
+  onSeatChange(e) { this.setData({ seatIdx: +e.detail.value }); },
+  onMvpSeatChange(e) { this.setData({ mvpSeatIdx: +e.detail.value }); },
+  onSvpSeatChange(e) { this.setData({ svpSeatIdx: +e.detail.value }); },
   onVoteHit(e) { this.setData({ voteHit: e.detail.value }); },
   onVoteTotal(e) { this.setData({ voteTotal: e.detail.value }); },
   onPoison(e) { this.setData({ poisonResult: e.detail.value }); },
@@ -160,11 +166,13 @@ Page({
     const d = this.data;
     const role = this.curRole();
     if (!role) return wx.showToast({ title: '请选择你的身份', icon: 'none' });
-    if (d.mvpIdx < 0) return wx.showToast({ title: 'MVP 投票必填', icon: 'none' });
+    if (d.seatIdx < 0) return wx.showToast({ title: '请选择座位号', icon: 'none' });
+    if (d.mvpSeatIdx < 0) return wx.showToast({ title: 'MVP 投票必填', icon: 'none' });
     const payload = {
       gameId: d.gameId, role, win: d.win,
-      mvpVote: d.playerNames[d.mvpIdx],
-      svpVote: d.svpIdx > 0 ? d.playerNames[d.svpIdx - 1] : '',
+      seat: d.seatIdx + 1,
+      mvpSeat: d.mvpSeatIdx + 1,
+      svpSeat: d.svpSeatIdx > 0 ? d.svpSeatIdx : 0,
       voteHit: d.voteHit, voteTotal: d.voteTotal,
       poisonResult: d.poisonResult, hunterResult: d.hunterResult,
       shieldHits: d.shieldHits,

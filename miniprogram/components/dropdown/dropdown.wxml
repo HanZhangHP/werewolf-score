@@ -3,11 +3,7 @@
     <text class="{{value >= 0 ? '' : 'muted'}}">{{value >= 0 ? options[value] : placeholder}}</text>
     <text class="dd-arrow">{{open ? '▲' : '▼'}}</text>
   </view>
-  <view wx:if="{{open}}">
-    <input class="dd-search" placeholder="搜索" value="{{keyword}}" bindinput="onSearch" />
-    <scroll-view class="dd-list" scroll-y>
-      <view class="dd-item {{f.i === value ? 'dd-sel' : ''}}" wx:for="{{filtered}}" wx:for-item="f" wx:key="i" data-idx="{{f.i}}" bindtap="select">{{f.label}}</view>
-      <view class="dd-item muted" wx:if="{{filtered.length === 0}}">无匹配</view>
-    </scroll-view>
-  </view>
+  <scroll-view class="dd-list" scroll-y wx:if="{{open}}">
+    <view class="dd-item {{idx === value ? 'dd-sel' : ''}}" wx:for="{{options}}" wx:for-index="idx" wx:key="*this" data-idx="{{idx}}" bindtap="select">{{item}}</view>
+  </scroll-view>
 </view>

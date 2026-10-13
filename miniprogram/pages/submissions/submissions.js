@@ -44,6 +44,11 @@ Page({
         return { ...p, oneLine: lines.join(' · ') };
       });
       const submittedCount = players.filter(p => p.submitted).length;
+      // MVP/SVP 按座位号展示：N号 名字
+      const seatName = n => {
+        const p = players.find(x => x.name === n);
+        return p && p.seat ? `${p.seat}号 ${n}` : n;
+      };
       this.setData({
         boardName: d.board.name,
         groupId: d.game.groupId,
@@ -54,8 +59,8 @@ Page({
         canSettle: d.isAdmin && d.game.status === 'open' && submittedCount >= 12,
         unjoinedMembers: d.unjoinedMembers || [],
         myOpenid: (d.myEntry && d.myEntry._openid) || '',
-        mvpText: (d.game.mvp || []).join('、'),
-        svpText: (d.game.svp || []).join('、'),
+        mvpText: (d.game.mvp || []).map(seatName).join('、'),
+        svpText: (d.game.svp || []).map(seatName).join('、'),
       });
       wx.setNavigationBarTitle({ title: '提交情况' });
     } catch (e) { /* 已 toast */ }
@@ -99,8 +104,8 @@ Page({
       this.setData({
         reveal: {
           ...r,
-          mvpText: (r.mvp || []).join('、'),
-          svpText: (r.svp || []).join('、'),
+          mvpText: (r.mvpText || []).join('、'),
+          svpText: (r.svpText || []).join('、'),
         },
       });
     } catch (e) { this.setData({ reveal: null }); }
