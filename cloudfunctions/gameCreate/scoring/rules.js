@@ -114,6 +114,33 @@ function validateGame(players, winnerCamp) {
       errors.push(`${p.name}：SVP 只能投给失败方（${p.svpSeat}号 ${t.name} 获胜）`);
     }
   });
+
+  // ---- 跨玩家一致性（结算时）----
+  const wolves = players.filter(p => isWolfRole(p.role));
+  const witch = players.find(p => p.role === '女巫');
+  // 狼队对首刀女巫/纯屠边口径必须一致
+  const fbw = wolves.filter(p => p.firstBloodWitch);
+  if (fbw.length > 0 && fbw.length < wolves.length)
+    errors.push('狼队对"首刀女巫"口径不一致（有人勾选、有人没选）');
+  const tb = wolves.filter(p => p.wolfTubian);
+  if (tb.length > 0 && tb.length < wolves.length)
+    errors.push('狼队对"纯屠边"口径不一致（有人勾选、有人没选）');
+  // 首刀女巫需要女巫在场
+  if (fbw.length > 0 && !witch)
+    errors.push('有人勾选"首刀女巫"，但本局没有女巫身份');
+  // 女巫盲毒 ⟺ 狼首刀
+  if (witch && witch.poisonResult === 'blind' && fbw.length === 0)
+    errors.push('女巫选择盲毒（首夜被首刀），但狼队无人勾选首刀女巫');
+  // 狼首刀 + 女巫毒杀神 ⟹ 矛盾（应选盲毒）；毒杀狼不互斥
+  if (witch && fbw.length > 0 && witch.poisonResult === 'hitGod')
+    errors.push('狼队首刀女巫，女巫毒杀神应选"盲毒"而非"毒杀神"');
+  // 误刀大哥需要机械狼在场
+  if (players.some(p => p.hitBigBrother) && !players.some(p => p.role === '机械狼'))
+    errors.push('有人勾选"误刀大哥"，但本局没有机械狼');
+  // 弹毒需要女巫开过毒
+  if (players.some(p => p.poisonBounce) && (!witch || !witch.poisonResult || witch.poisonResult === 'none'))
+    errors.push('有人勾选"弹毒"，但女巫未开毒');
+
   return errors;
 }
 

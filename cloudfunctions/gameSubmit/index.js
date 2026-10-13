@@ -6,7 +6,7 @@
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
-const { ensureBoards } = require('./scoring/rules');
+const { ensureBoards, isWolfRole, isGoodRole } = require('./scoring/rules');
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
@@ -28,6 +28,19 @@ exports.main = async (event) => {
     if (!mvpSeat || mvpSeat < 1 || mvpSeat > 12) throw new Error('MVP 投票必填');
     const svpSeat = parseInt(event.svpSeat, 10) || 0;
     if (event.svpSeat && (!svpSeat || svpSeat < 1 || svpSeat > 12)) throw new Error('SVP 投票座位号无效');
+
+    // 阵营输赢 vs admin 开局指定的获胜阵营（混子不校验）
+    if (game.winnerCamp === 'good' || game.winnerCamp === 'wolf') {
+      const win = !!event.win;
+      if (isWolfRole(event.role) && win !== (game.winnerCamp === 'wolf'))
+        throw new Error('身份为狼，输赢与获胜阵营矛盾');
+      if (isGoodRole(event.role) && win !== (game.winnerCamp === 'good'))
+        throw new Error('身份为好人，输赢与获胜阵营矛盾');
+    }
+    // 投票数：投对不能超过应投
+    const voteHit = Math.max(0, parseInt(event.voteHit || 0, 10) || 0);
+    const voteTotal = Math.max(0, parseInt(event.voteTotal || 0, 10) || 0);
+    if (voteHit > voteTotal) throw new Error('投对票数不能超过应投票数');
 
     const players = game.players || [];
     // 代填：仅管理员可为他人提交；目标未加入本局时自动建档
@@ -58,8 +71,8 @@ exports.main = async (event) => {
       seat,
       mvpSeat,
       svpSeat,
-      voteHit: Math.max(0, parseInt(event.voteHit || 0, 10) || 0),
-      voteTotal: Math.max(0, parseInt(event.voteTotal || 0, 10) || 0),
+      voteHit,
+      voteTotal,
       poisonResult: event.poisonResult || '',
       hunterResult: event.hunterResult || '',
       shieldHits: Math.max(0, parseInt(event.shieldHits || 0, 10) || 0),
