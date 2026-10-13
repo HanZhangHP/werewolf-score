@@ -1,0 +1,130 @@
+// 计分规则引擎（对应 DESIGN.md Section 5）
+// 设计哲学：后端不推导对局过程，只根据 user 输入的 true/false 与数值算分。
+// 新增板子：仿照 boards/ 下现有文件新增一个 board 文件，并在 BOARDS 注册，
+// 再由 ensureBoards() 写入 boards 集合即可（呼应 interface + class 设计）。
+
+const yujiang = require('./boards/yujiang');
+const langwang = require('./boards/langwang');
+const jixielang = require('./boards/jixielang');
+
+const BOARDS = { yujiang, langwang, jixielang };
+
+const WOLF_ROLES = ['小狼', '狼王', '机械狼'];
+const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师'];
+// 混子：阵营由 user 自行申报输赢，后端不判断
+
+function isWolfRole(role) { return WOLF_ROLES.includes(role); }
+function isGoodRole(role) { return GOOD_ROLES.includes(role); }
+
+// 集合可能尚不存在 → 显式创建（已存在则忽略报错）
+// 注意：本环境 add() 不会自动建集合，必须先 createCollection，否则报 -502005
+async function ensureCollection(db, name) {
+  try { await db.createCollection(name); } catch (e) { /* 已存在，忽略 */ }
+}
+
+// 单人基础分：赢+3 / 输+0
+function baseParts(p) {
+  return [{ label: p.win ? '获胜' : '战败', delta: p.win ? 3 : 0 }];
+}
+
+// 单人角色加分，返回明细数组 [{label, delta}]
+function bonusParts(p) {
+  const parts = [];
+  const r = p.role || '';
+  if (r === '女巫') {
+    if (p.poisonResult === 'hitWolf') parts.push({ label: '毒中狼', delta: 0.5 });
+    else if (p.poisonResult === 'hitGod') parts.push({ label: '毒错神', delta: -0.5 });
+    // blind（盲毒）/ none（未开毒）：+0
+  }
+  if (r === '猎人') {
+    if (p.hunterResult === 'hitWolf') parts.push({ label: '带走狼', delta: 0.5 });
+    else if (p.hunterResult === 'hitGod') parts.push({ label: '带走神', delta: -0.5 });
+    // blind（盲开枪）/ none（未开枪）：+0
+  }
+  if (r === '守卫') {
+    const n = Math.max(0, parseInt(p.shieldHits || 0, 10) || 0);
+    parts.push({ label: `守中${n}次`, delta: Math.max(0, n - 1) });
+  }
+  if (isWolfRole(r)) {
+    if (p.firstBloodWitch) parts.push({ label: '首刀女巫', delta: 0.5 });
+    // 狼刀图边：仅狼人身份，混子不吃
+    if (p.wolfTubian) parts.push({ label: '狼刀图边', delta: 1 });
+    if (r === '小狼' && p.hitBigBrother) parts.push({ label: '误刀大哥', delta: -1 });
+  }
+  if (r === '机械狼' && p.mechLearn === '守卫' && p.poisonBounce) {
+    parts.push({ label: '弹毒', delta: 1 });
+  }
+  return parts;
+}
+
+// MVP/SVP 计算（投票按 name 统计）
+// MVP：得票最高且 ≥4 票，可多人并列；无人达标则空
+// SVP：得票 ≥5 票，可多人并列
+function calcMvpSvp(players) {
+  const mvpCount = {};
+  const svpCount = {};
+  players.forEach(p => {
+    if (p.mvpVote) mvpCount[p.mvpVote] = (mvpCount[p.mvpVote] || 0) + 1;
+    if (p.svpVote) svpCount[p.svpVote] = (svpCount[p.svpVote] || 0) + 1;
+  });
+  const maxMvp = Math.max(0, ...Object.values(mvpCount));
+  const mvp = maxMvp >= 4 ? Object.keys(mvpCount).filter(n => mvpCount[n] === maxMvp) : [];
+  const svp = Object.keys(svpCount).filter(n => svpCount[n] >= 5);
+  return { mvp, svp, mvpCount, svpCount };
+}
+
+// 整局算分，返回每人 { _openid, name, win, parts, total }
+function scoreGame(players, mvpList, svpList) {
+  return players.map(p => {
+    const parts = [...baseParts(p), ...bonusParts(p)];
+    if (mvpList.includes(p.name)) parts.push({ label: 'MVP', delta: 1 });
+    if (svpList.includes(p.name)) parts.push({ label: 'SVP', delta: 1 });
+    const total = parts.reduce((s, x) => s + x.delta, 0);
+    return { _openid: p._openid, name: p.name, win: !!p.win, parts, total };
+  });
+}
+
+// apply 前 validation，返回中文错误数组（空数组 = 通过）
+function validateGame(players, winnerCamp) {
+  const errors = [];
+  if (players.length !== 12) errors.push(`人数为 ${players.length}，必须为 12 人`);
+  if (!players.every(p => p.submitted)) errors.push('有人尚未提交');
+  if (winnerCamp !== 'wolf' && winnerCamp !== 'good') errors.push('请先选择获胜阵营');
+  const names = new Set(players.map(p => p.name));
+  players.forEach(p => {
+    if (!p.role) errors.push(`${p.name}：未填身份`);
+    if (!p.mvpVote) errors.push(`${p.name}：未投 MVP（必填）`);
+    // 混子阵营自定，不校验；狼/好人身份的输赢必须与获胜阵营一致
+    if (isWolfRole(p.role) && p.win !== (winnerCamp === 'wolf')) errors.push(`${p.name}：身份为狼，输赢与获胜阵营矛盾`);
+    if (isGoodRole(p.role) && p.win !== (winnerCamp === 'good')) errors.push(`${p.name}：身份为好人，输赢与获胜阵营矛盾`);
+    if (p.mvpVote && !names.has(p.mvpVote)) errors.push(`${p.name}：MVP 投票对象不在本局`);
+    if (p.svpVote && !names.has(p.svpVote)) errors.push(`${p.name}：SVP 投票对象不在本局`);
+  });
+  return errors;
+}
+
+// 确保 boards 集合有三块板子配置（game 创建时调用，幂等）
+async function ensureBoards(db) {
+  await ensureCollection(db, 'boards');
+  const col = db.collection('boards');
+  const { total } = await col.count();
+  if (total > 0) return;
+  for (const b of Object.values(BOARDS)) {
+    await col.add({
+      data: {
+        boardId: b.boardId,
+        name: b.name,
+        roles: b.roles,
+        generalRules: b.generalRules,
+        specialRules: b.specialRules,
+      },
+    });
+  }
+}
+
+module.exports = {
+  BOARDS, WOLF_ROLES, GOOD_ROLES,
+  isWolfRole, isGoodRole,
+  baseParts, bonusParts, calcMvpSvp, scoreGame, validateGame,
+  ensureBoards, ensureCollection,
+};

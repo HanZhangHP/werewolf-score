@@ -4,7 +4,7 @@
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
-const { ensureBoards } = require('../scoring/rules');
+const { ensureBoards } = require('./scoring/rules');
 
 // 集合可能尚不存在（新局还没建过 game）→ 查空集合会抛 DATABASE_COLLECTION_NOT_EXIST，视为查到空
 async function safeGet(q) {

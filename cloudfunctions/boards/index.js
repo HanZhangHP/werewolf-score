@@ -3,7 +3,7 @@
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
-const { ensureBoards, BOARDS } = require('../scoring/rules');
+const { ensureBoards, BOARDS } = require('./scoring/rules');
 
 exports.main = async () => {
   try {
