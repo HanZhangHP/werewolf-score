@@ -44,24 +44,9 @@
         <label><radio value="0" checked="{{!win}}" color="#e8b64c" /> 负</label>
       </radio-group>
 
-      <text class="label">MVP 投票（必填）<text class="help" data-key="mvp" bindtap="showHelp">？</text></text>
-      <dropdown class="dd" name="mvp" options="{{playerNames}}" value="{{mvpIdx}}" placeholder="请选择 MVP" bind:change="onMvpChange" bind:open="onDdOpen" />
-
-      <text class="label">SVP 投票（选填）<text class="help" data-key="svp" bindtap="showHelp">？</text></text>
-      <dropdown class="dd" name="svp" options="{{svpOptions}}" value="{{svpIdx}}" placeholder="不选" bind:change="onSvpChange" bind:open="onDdOpen" />
-
-      <block wx:if="{{showVote}}">
-        <text class="label">投票：投对几票 / 应投几票<text class="help" data-key="vote" bindtap="showHelp">？</text></text>
-        <view class="row">
-          <input class="input" style="flex: 1; margin-right: 12rpx;" type="number" placeholder="投对" value="{{voteHit}}" bindinput="onVoteHit" />
-          <input class="input" style="flex: 1;" type="number" placeholder="应投" value="{{voteTotal}}" bindinput="onVoteTotal" />
-        </view>
-        <view class="subtitle">填"应投票数"而非"实投票数"；狼人牌均填 0</view>
-      </block>
-
       <block wx:if="{{showPoison}}">
         <text class="label">女巫毒药<text class="help" data-key="poison" bindtap="showHelp">？</text></text>
-        <radio-group bindchange="onPoison">
+        <radio-group bindchange="onPoison" class="opt-grid">
           <label class="opt"><radio value="hitWolf" checked="{{poisonResult === 'hitWolf'}}" color="#e8b64c" /> 毒杀狼</label>
           <label class="opt"><radio value="hitGod" checked="{{poisonResult === 'hitGod'}}" color="#e8b64c" /> 毒杀神</label>
           <label class="opt"><radio value="blind" checked="{{poisonResult === 'blind'}}" color="#e8b64c" /> 盲毒</label>
@@ -71,7 +56,7 @@
 
       <block wx:if="{{showHunter}}">
         <text class="label">猎人开枪<text class="help" data-key="hunter" bindtap="showHelp">？</text></text>
-        <radio-group bindchange="onHunter">
+        <radio-group bindchange="onHunter" class="opt-grid">
           <label class="opt"><radio value="hitWolf" checked="{{hunterResult === 'hitWolf'}}" color="#e8b64c" /> 枪杀狼</label>
           <label class="opt"><radio value="hitGod" checked="{{hunterResult === 'hitGod'}}" color="#e8b64c" /> 枪杀神</label>
           <label class="opt"><radio value="blind" checked="{{hunterResult === 'blind'}}" color="#e8b64c" /> 盲枪</label>
@@ -97,6 +82,21 @@
         <text class="label">学到什么身份</text>
         <dropdown class="dd" name="mech" options="{{mechLearns}}" value="{{mechIdx}}" placeholder="请选择" bind:change="onMech" bind:open="onDdOpen" />
         <label class="opt" wx:if="{{showBounce}}"><checkbox checked="{{poisonBounce}}" bindchange="onBounce" color="#e8b64c" /> 弹到毒（+1）<text class="help" data-key="bounce" bindtap="showHelp">？</text></label>
+      </block>
+
+      <text class="label">MVP 投票（必填）<text class="help" data-key="mvp" bindtap="showHelp">？</text></text>
+      <dropdown class="dd" name="mvp" options="{{playerNames}}" value="{{mvpIdx}}" placeholder="请选择 MVP" bind:change="onMvpChange" bind:open="onDdOpen" />
+
+      <text class="label">SVP 投票（选填）<text class="help" data-key="svp" bindtap="showHelp">？</text></text>
+      <dropdown class="dd" name="svp" options="{{svpOptions}}" value="{{svpIdx}}" placeholder="不选" bind:change="onSvpChange" bind:open="onDdOpen" />
+
+      <block wx:if="{{showVote}}">
+        <text class="label">投票：投对几票 / 应投几票<text class="help" data-key="vote" bindtap="showHelp">？</text></text>
+        <view class="row">
+          <input class="input" style="flex: 1; margin-right: 12rpx;" type="number" placeholder="投对" value="{{voteHit}}" bindinput="onVoteHit" />
+          <input class="input" style="flex: 1;" type="number" placeholder="应投" value="{{voteTotal}}" bindinput="onVoteTotal" />
+        </view>
+        <view class="subtitle">填"应投票数"而非"实投票数"；狼人牌均填 0</view>
       </block>
 
       <view class="btn" bindtap="submit">{{submitting ? '提交中…' : (myEntry && myEntry.submitted ? '更新提交' : '提交')}}</view>

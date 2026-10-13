@@ -7,3 +7,7 @@ radio-group label, .card label { font-size: 28rpx; }
 .form-card .dd { margin-bottom: 8rpx; }
 /* 单选/复选选项行：与输入框同高（96rpx） */
 .form-card .opt { display: flex; align-items: center; min-height: 96rpx; margin-top: 4rpx; line-height: 1.4; }
+/* 女巫/猎人四选项：两列排布 */
+.form-card .opt-grid { display: flex; flex-wrap: wrap; }
+.form-card .opt-grid .opt { flex: 1 1 40%; margin-top: 8rpx; min-height: 88rpx; }
+.form-card .opt-grid .opt:nth-child(odd) { margin-right: 16rpx; }

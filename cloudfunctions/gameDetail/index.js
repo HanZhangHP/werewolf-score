@@ -1,6 +1,6 @@
 // 云函数 gameDetail：一局 game 的详情
 // 入参：{ gameId, asOpenid? }（asOpenid 仅管理员代填时传入）
-// 返回 { game, board, players（投票匿名：别人的 mvpVote/svpVote 隐藏，只显示是否已投；自己的完整返回）, myEntry, asEntry（管理员代填目标，完整返回）, isAdmin }
+// 返回 { game, board, players（投票匿名：别人的 mvpVote/svpVote 隐藏，只显示是否已投；自己的完整返回）, myEntry, asEntry（管理员代填目标，完整返回）, unjoinedMembers（admin 可见）, memberNames（MVP/SVP 候选：本局成员在前）, isAdmin }
 // MVP/SVP 投票在 apply 前对所有人保密（管理员代填目标除外）。
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
@@ -19,6 +19,14 @@ exports.main = async (event) => {
     const me = await db.collection('members')
       .where({ groupId: game.groupId, openid: OPENID }).get();
     if (!me.data.length) throw new Error('你不是该局成员');
+
+    // 全体局成员：MVP/SVP 候选名单（本局已加入的在前）；admin 代填未加入名单也从这里派生
+    const allM = await db.collection('members').where({ groupId: game.groupId }).get();
+    const inGameSet = new Set((game.players || []).map(p => p._openid));
+    const memberNames = [
+      ...(game.players || []).map(p => p.name),
+      ...allM.data.filter(m => !inGameSet.has(m.openid)).map(m => m.name),
+    ];
 
     await ensureBoards(db);
     const bRes = await db.collection('boards').where({ boardId: game.boardId }).get();
@@ -54,10 +62,8 @@ exports.main = async (event) => {
     // 未加入本局的成员名单（admin 代填用）
     let unjoinedMembers = [];
     if (isAdmin && game.status === 'open') {
-      const joinedSet = new Set((game.players || []).map(p => p._openid));
-      const allM = await db.collection('members').where({ groupId: game.groupId }).get();
       unjoinedMembers = allM.data
-        .filter(m => !joinedSet.has(m.openid))
+        .filter(m => !inGameSet.has(m.openid))
         .map(m => ({ openid: m.openid, name: m.name }));
     }
 
@@ -74,7 +80,7 @@ exports.main = async (event) => {
           boardId: board.boardId, name: board.name, roles: board.roles || [],
           generalRules: board.generalRules || '', specialRules: board.specialRules || '',
         },
-        players, myEntry, asEntry, unjoinedMembers,
+        players, myEntry, asEntry, unjoinedMembers, memberNames,
         isAdmin: game.createdBy === OPENID,
       },
     };

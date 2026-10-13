@@ -45,6 +45,8 @@ Page({
     try {
       const d = await call('gameDetail', { gameId: this.data.gameId, asOpenid: this.data.asOpenid || undefined });
       const names = d.players.map(p => p.name);
+      // MVP/SVP 候选：全体局成员（本局已加入的在前），不等 12 人齐
+      const candidates = (d.memberNames && d.memberNames.length ? d.memberNames : names);
       const details = (d.game.scoreDetails || []).map(s => ({
         ...s,
         detailText: (s.parts || []).map(x => `${x.label}${x.delta > 0 ? '+' : ''}${x.delta}`).join(' · '),
@@ -62,11 +64,11 @@ Page({
         mvpList: d.game.mvp || [], svpList: d.game.svp || [],
         mvpText: (d.game.mvp || []).join('、'), svpText: (d.game.svp || []).join('、'),
         scoreDetails: details,
-        playerNames: names,
-        svpOptions: ['不选', ...names],
+        playerNames: candidates,
+        svpOptions: ['不选', ...candidates],
       });
       wx.setNavigationBarTitle({ title: daifill ? `代填 · ${d.asEntry.name}` : `${d.board.name}（${d.players.length}/12）` });
-      this.initForm(formEntry, names);
+      this.initForm(formEntry, candidates);
       this.refreshRoleFlags();
     } catch (e) { /* 已 toast */ }
   },
