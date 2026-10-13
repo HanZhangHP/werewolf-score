@@ -3,10 +3,11 @@
 const { call } = require('../../utils/api');
 
 Page({
-  data: { code: '', memberName: '', avatarUrl: '', submitting: false },
+  data: { code: '', memberName: '', avatarUrl: '', submitting: false, gameId: '' },
 
   onLoad(options) {
     if (options.code) this.setData({ code: options.code });
+    if (options.gameId) this.setData({ gameId: options.gameId });
     this.setData({ avatarUrl: getApp().globalData.avatarUrl || '' });
   },
 
@@ -27,7 +28,12 @@ Page({
         const hidden = wx.getStorageSync('hiddenGroups') || [];
         wx.setStorageSync('hiddenGroups', hidden.filter(x => x !== groupId));
       } catch (e) { /* 忽略 */ }
-      wx.redirectTo({ url: `/pages/group/group?groupId=${groupId}` });
+      // 从 game 分享链接进来：加完局直接回本局；否则回积分局
+      if (this.data.gameId) {
+        wx.redirectTo({ url: `/pages/game/game?gameId=${this.data.gameId}` });
+      } else {
+        wx.redirectTo({ url: `/pages/group/group?groupId=${groupId}` });
+      }
     } catch (e) { /* 已 toast */ }
     this.setData({ submitting: false });
   },

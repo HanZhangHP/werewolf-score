@@ -18,7 +18,15 @@ exports.main = async (event) => {
 
     const me = await db.collection('members')
       .where({ groupId: game.groupId, openid: OPENID }).get();
-    if (!me.data.length) throw new Error('你不是该局成员');
+    // 非局成员（比如点了分享链接但还没加入积分局）：不抛错，返回引导信息
+    if (!me.data.length) {
+      let gName = '', gCode = '';
+      try {
+        const g = await db.collection('groups').doc(game.groupId).get();
+        gName = g.data.name || ''; gCode = g.data.inviteCode || '';
+      } catch (e) { /* 忽略 */ }
+      return { code: 0, notMember: true, groupId: game.groupId, groupName: gName, inviteCode: gCode };
+    }
 
     // 全体局成员：MVP/SVP 候选名单（本局已加入的在前）；admin 代填未加入名单也从这里派生
     const allM = await db.collection('members').where({ groupId: game.groupId }).get();

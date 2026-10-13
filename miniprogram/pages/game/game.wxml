@@ -1,4 +1,11 @@
 <view class="container">
+  <!-- 点分享链接进来但还不是积分局成员 -->
+  <view class="card" wx:if="{{notMember}}">
+    <view class="title">先加入积分局</view>
+    <view class="subtitle">你是「{{groupName}}」的成员吗？加入后才能参与本局记分。</view>
+    <view class="btn" bindtap="goJoinGroup">加入积分局</view>
+  </view>
+
   <!-- 板子计分规则 -->
   <view class="card">
     <view class="between" bindtap="toggleRules">
@@ -12,6 +19,9 @@
       <view class="pre">{{specialRules}}</view>
     </view>
   </view>
+
+  <!-- 分享本局：发到 12 人微信群 -->
+  <button class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享本局</button>
 
   <!-- 未加入：加入按钮 -->
   <view class="card" wx:if="{{!joined && status === 'open' && !daifill}}">

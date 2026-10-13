@@ -25,6 +25,8 @@ Page({
     players: [], myEntry: null, isAdmin: false, joined: false,
     // 管理员代填模式：asOpenid 为代填目标
     daifill: false, asOpenid: '', asName: '',
+    // 点分享链接进来但还不是局成员
+    notMember: false, groupId: '', groupName: '', inviteCode: '',
     showRules: true,
     // 表单
     roleIdx: -1, win: true,
@@ -44,6 +46,11 @@ Page({
   async load() {
     try {
       const d = await call('gameDetail', { gameId: this.data.gameId, asOpenid: this.data.asOpenid || undefined });
+      // 点分享链接进来但还不是积分局成员：引导先加入
+      if (d.notMember) {
+        this.setData({ notMember: true, groupName: d.groupName, inviteCode: d.inviteCode, groupId: d.groupId });
+        return;
+      }
       const names = d.players.map(p => p.name);
       // MVP/SVP 候选：全体局成员（本局已加入的在前），不等 12 人齐
       const candidates = (d.memberNames && d.memberNames.length ? d.memberNames : names);
@@ -197,4 +204,15 @@ Page({
     } catch (e) { /* 已 toast */ }
   },
 
+  // 点分享链接进来但还不是局成员：去加入积分局
+  goJoinGroup() {
+    wx.navigateTo({ url: `/pages/join/join?code=${this.data.inviteCode}&gameId=${this.data.gameId}` });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: `狼人杀记分 · ${this.data.boardName}（${this.data.players.length}/12）`,
+      path: `/pages/game/game?gameId=${this.data.gameId}`,
+    };
+  },
 });

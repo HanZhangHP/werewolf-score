@@ -33,6 +33,11 @@ Page({
   async load() {
     try {
       const d = await call('gameDetail', { gameId: this.data.gameId });
+      if (d.notMember) {
+        wx.showModal({ title: '提示', content: '你还不是该积分局成员', showCancel: false,
+          success: () => wx.navigateBack() });
+        return;
+      }
       const players = (d.players || []).map(p => {
         const lines = p.submitted ? detailLines(p) : [];
         if (p.submitted) lines.push('MVP/SVP 隐藏');
