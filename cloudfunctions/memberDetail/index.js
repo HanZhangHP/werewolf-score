@@ -51,7 +51,7 @@ exports.main = async (event) => {
     const newAgg = () => ({
       games: 0, wins: 0,
       poisonHit: 0, firstBlooded: 0,   // 女巫：毒杀狼人、被首刀
-      shots: 0, hunterHit: 0,          // 猎人：开枪、带走狼（算带对率）
+      shots: 0, hunterHit: 0,          // 猎人：开枪、枪杀狼（算带对率）
       shieldHits: 0,                   // 守卫：守中总计
       wolfFirstBlood: 0, tubian: 0, hitBrother: 0,  // 小狼
       mech: null, bounce: 0,           // 机械狼：学到各身份次数、弹毒
