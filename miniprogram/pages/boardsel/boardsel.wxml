@@ -2,7 +2,7 @@
   <view class="title">选择板子</view>
   <view class="subtitle">共 {{boards.length}} 个板子，点选后创建本局</view>
   <view wx:if="{{boards.length === 0}}" class="empty">暂无板子</view>
-  <view wx:for="{{boards}}" wx:key="boardId" class="card" bindtap="onSelect" data-id="{{item.boardId}">
+  <view wx:for="{{boards}}" wx:key="boardId" class="card" bindtap="onSelect" data-id="{{item.boardId}}">
     <view class="between">
       <view class="title" style="margin: 0;">{{item.name}}</view>
       <view class="accent">→</view>
