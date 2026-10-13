@@ -20,8 +20,8 @@
     </view>
   </view>
 
-  <!-- 分享本局：发到本局微信群 -->
-  <button class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享本局</button>
+  <!-- 分享本局：加入本局后才可分享 -->
+  <button wx:if="{{joined && !daifill}}" class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享本局</button>
 
   <!-- 未加入：加入按钮 -->
   <view class="card" wx:if="{{!joined && status === 'open' && !daifill}}">

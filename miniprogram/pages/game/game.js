@@ -81,6 +81,8 @@ Page({
         svpSeatOptions: ['不选', ...seatOptionsFor(d.game.playerCount || 12)],
       });
       wx.setNavigationBarTitle({ title: daifill ? `代填 · ${d.asEntry.name}` : `${d.game.name || d.board.name}（${d.players.length}/${d.game.playerCount || 12}）` });
+      // 未加入本局时隐藏右上角原生分享，加入后才可分享
+      if (d.myEntry && !daifill) wx.showShareMenu(); else wx.hideShareMenu();
       this.initForm(formEntry);
       this.refreshRoleFlags();
     } catch (e) { /* 已 toast */ }
