@@ -21,9 +21,9 @@ function detailLines(p) {
 
 Page({
   data: {
-    gameId: '', boardName: '', status: 'open',
+    gameId: '', groupId: '', boardName: '', status: 'open',
     players: [], submittedCount: 0, isAdmin: false, canSettle: false,
-    reveal: null, mvpText: '', svpText: '',
+    myOpenid: '', reveal: null, mvpText: '', svpText: '',
   },
 
   onLoad(options) { this.setData({ gameId: options.gameId }); },
@@ -41,11 +41,13 @@ Page({
       const submittedCount = players.filter(p => p.submitted).length;
       this.setData({
         boardName: d.board.name,
+        groupId: d.game.groupId,
         status: d.game.status,
         players,
         submittedCount,
         isAdmin: d.isAdmin,
         canSettle: d.isAdmin && d.game.status === 'open' && submittedCount >= 12,
+        myOpenid: (d.myEntry && d.myEntry._openid) || '',
         mvpText: (d.game.mvp || []).join('、'),
         svpText: (d.game.svp || []).join('、'),
       });
@@ -57,6 +59,16 @@ Page({
   goDaifill(e) {
     const { openid } = e.currentTarget.dataset;
     wx.navigateTo({ url: `/pages/game/game?gameId=${this.data.gameId}&as=${openid}` });
+  },
+
+  // 自己行内的"修改"：回 game 页改表单
+  goEdit() {
+    wx.navigateTo({ url: `/pages/game/game?gameId=${this.data.gameId}` });
+  },
+
+  // 完成：离开公示页，回到积分局
+  finish() {
+    wx.reLaunch({ url: `/pages/group/group?groupId=${this.data.groupId}` });
   },
 
   // admin 结算：12 人齐后可点，只验证+计算 MVP/SVP，不落库

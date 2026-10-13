@@ -16,7 +16,8 @@
         </block>
         <text wx:else class="muted"> · 待提交</text>
       </view>
-      <view wx:if="{{isAdmin && !item.submitted && status === 'open'}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goDaifill" data-openid="{{item._openid}}" data-name="{{item.name}}">代填</view>
+      <view wx:if="{{item._openid === myOpenid && status === 'open'}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goEdit">修改</view>
+      <view wx:elif="{{isAdmin && !item.submitted && status === 'open'}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goDaifill" data-openid="{{item._openid}}" data-name="{{item.name}}">代填</view>
     </view>
   </view>
 
@@ -35,5 +36,10 @@
     <view class="title">已结算</view>
     <view class="subtitle">MVP：<text class="accent">{{mvpText || '无'}}</text></view>
     <view class="subtitle">SVP：<text class="accent">{{svpText || '无'}}</text></view>
+  </view>
+
+  <!-- 离开公示页 -->
+  <view style="padding-bottom: 40rpx;">
+    <view class="btn-ghost" bindtap="finish">完成</view>
   </view>
 </view>

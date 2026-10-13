@@ -105,7 +105,9 @@ Page({
     try {
       await call('gameJoin', { gameId: this.data.gameId });
       wx.showToast({ title: '已加入', icon: 'none' });
-      this.load();
+      await this.load();
+      // 加入后自动收起积分规则，直接看到表单
+      this.setData({ showRules: false });
     } catch (e) { /* 已 toast */ }
   },
 
@@ -169,8 +171,8 @@ Page({
         // 代填完成，返回公示页
         wx.navigateBack();
       } else {
-        // 提交后进入公示页：查看所有人提交的信息（MVP/SVP 匿名除外）
-        wx.navigateTo({ url: `/pages/submissions/submissions?gameId=${d.gameId}` });
+        // 提交后进入公示页（reLaunch：公示页无系统返回键，修改走行内"修改"按钮）
+        wx.reLaunch({ url: `/pages/submissions/submissions?gameId=${d.gameId}` });
       }
     } catch (e) { /* 已 toast */ }
     this.setData({ submitting: false });
