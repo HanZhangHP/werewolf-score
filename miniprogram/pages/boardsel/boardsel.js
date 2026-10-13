@@ -28,7 +28,7 @@ Page({
     try {
       const { gameId } = await call('gameCreate', { groupId: this.data.groupId, boardId });
       wx.hideLoading();
-      wx.redirectTo({ url: `/pages/game/game?gameId=${gameId}` });
+      wx.navigateTo({ url: `/pages/game/game?gameId=${gameId}` });
     } catch (err) { wx.hideLoading(); }
   },
 });

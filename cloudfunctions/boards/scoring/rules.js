@@ -107,18 +107,26 @@ function validateGame(players, winnerCamp) {
 async function ensureBoards(db) {
   await ensureCollection(db, 'boards');
   const col = db.collection('boards');
-  const { total } = await col.count();
-  if (total > 0) return;
   for (const b of Object.values(BOARDS)) {
-    await col.add({
-      data: {
-        boardId: b.boardId,
-        name: b.name,
-        roles: b.roles,
-        generalRules: b.generalRules,
-        specialRules: b.specialRules,
-      },
-    });
+    const data = {
+      boardId: b.boardId,
+      name: b.name,
+      roles: b.roles,
+      generalRules: b.generalRules,
+      specialRules: b.specialRules,
+    };
+    const cur = await col.where({ boardId: b.boardId }).get();
+    if (cur.data.length) {
+      // 已存在则按需更新，保证规则文字修改后自动生效
+      const c = cur.data[0];
+      const same = c.name === b.name
+        && c.generalRules === b.generalRules
+        && c.specialRules === b.specialRules
+        && JSON.stringify(c.roles || []) === JSON.stringify(b.roles);
+      if (!same) await col.doc(c._id).update({ data });
+    } else {
+      await col.add({ data });
+    }
   }
 }
 
