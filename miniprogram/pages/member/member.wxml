@@ -37,7 +37,8 @@
       <scroll-view wx:else scroll-x class="role-tabs">
         <view wx:for="{{roles}}" wx:key="role" data-idx="{{idx}}"
           class="role-tab {{idx === selIdx ? 'role-tab-sel' : ''}}" bindtap="onSelectRole">
-          {{item.role}}<text class="muted"> {{item.games}}局</text>
+          <image class="role-icon" src="{{item.icon}}" mode="aspectFill"></image>
+          <text class="role-games">{{item.games}}局</text>
         </view>
       </scroll-view>
       <view wx:if="{{roles.length > 0}}">

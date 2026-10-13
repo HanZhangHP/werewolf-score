@@ -2,6 +2,14 @@
 // 身份列表只包含该成员实际玩过的身份；受 public/private 开关控制
 const { call } = require('../../utils/api');
 
+// 身份 -> 头像文件（miniprogram/images/roles/，图上已带名字）
+const ROLE_ICONS = {
+  '预言家': 'yuyanjia.png', '女巫': 'nvwu.png', '猎人': 'lieren.png',
+  '白痴': 'baichi.png', '混子': 'hunzi.png', '平民': 'pingmin.png',
+  '小狼': 'xiaolang.png', '狼王': 'langwang.png', '守卫': 'shouwei.png',
+  '通灵师': 'tonglingshi.png', '机械狼': 'jixielang.png',
+};
+
 Page({
   data: {
     groupId: '', targetOpenid: '',
@@ -34,7 +42,11 @@ Page({
         mvps: d.mvps, svps: d.svps,
         vote: v,
         voteRateText: v.total ? Math.round((v.hit / v.total) * 100) + '%' : '-',
-        roles: d.roles || [], selIdx: 0,
+        roles: (d.roles || []).map(r => ({
+          ...r,
+          icon: '/images/roles/' + (ROLE_ICONS[r.role] || 'pingmin.png'),
+        })),
+        selIdx: 0,
       });
       wx.setNavigationBarTitle({ title: `${d.name} 的数据` });
     } catch (e) { /* 已弹窗 */ }
