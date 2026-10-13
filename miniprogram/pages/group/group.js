@@ -8,7 +8,6 @@ Page({
     overall: { totalGames: 0, goodWinRate: 0, wolfWinRate: 0 },
     members: [], recentGames: [], myRank: 0, isOwner: false,
     sortKey: 'totalScore', sortDesc: true,
-    boards: [],
   },
 
   onLoad(options) { this.setData({ groupId: options.groupId }); },
@@ -26,9 +25,6 @@ Page({
       });
       this.setData({ members: d.members || [] });
       this.applySort();
-      // 板子列表：失败直接弹窗（不吞掉），方便定位问题
-      const b = await call('boards');
-      this.setData({ boards: (b && b.list) || [] });
       wx.setNavigationBarTitle({ title: d.group.name });
     } catch (e) { /* 已 toast */ }
   },
@@ -61,29 +57,9 @@ Page({
     wx.navigateTo({ url: `/pages/member/member?groupId=${this.data.groupId}&targetOpenid=${openid}` });
   },
 
-  // 记一场：选板子 -> 建 game -> 进填表页
-  async recordGame() {
-    let boards = this.data.boards;
-    if (!boards.length) {
-      // 板子还没加载出来 → 现场重试一次，而不是干等
-      wx.showLoading({ title: '加载板子中' });
-      try {
-        const b = await call('boards');
-        boards = (b && b.list) || [];
-        this.setData({ boards });
-      } catch (e) { wx.hideLoading(); return; } // 已弹窗显示真实错误
-      wx.hideLoading();
-    }
-    if (!boards.length) return wx.showToast({ title: '暂无可用板子', icon: 'none' });
-    wx.showActionSheet({
-      itemList: boards.map(b => b.name),
-      success: async (res) => {
-        try {
-          const { gameId } = await call('gameCreate', { groupId: this.data.groupId, boardId: boards[res.tapIndex].boardId });
-          wx.navigateTo({ url: `/pages/game/game?gameId=${gameId}` });
-        } catch (e) { /* 已 toast */ }
-      },
-    });
+  // 记一场：先选板子（独立页面，支持以后几十个板子），再建 game 进填表页
+  recordGame() {
+    wx.navigateTo({ url: `/pages/boardsel/boardsel?groupId=${this.data.groupId}` });
   },
 
   goGame(e) {

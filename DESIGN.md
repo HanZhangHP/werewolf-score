@@ -16,6 +16,7 @@
 > 10. groupCreate 报 `collection.add:fail -502005`（2026-10-12 23:51）：纠正之前的错误认知——本环境 `add()` 并不会自动建集合。→ 已修：所有写操作前显式 `db.createCollection()`（login→users；groupCreate→groups/members；groupJoin→members；gameCreate→games；ensureBoards→boards），已 push。需重传 login、groupCreate、groupJoin、gameCreate、gameApply、gameApplyConfirm（后两个因内嵌 scoring 更新）。
 > 11. groupDetail 报 `Cannot find module '../scoring/rules'`（2026-10-12 23:55）：云函数上传只包含自身目录文件，跨目录 require 传不上去。→ 已修：scoring 内嵌进 7 个引用它的函数（groupDetail、boards、gameCreate、gameDetail、gameSubmit、gameApply、gameApplyConfirm），require 改本地路径；加了 cloudfunctions/sync-scoring.sh 以后改规则一键同步。已 push。需重传 groupDetail、boards、gameCreate、gameDetail、gameSubmit。
 > 12. groupDetail 报"你不是该局成员"（2026-10-12 23:59）：`_openid` 自动填充行为靠不住。→ 已修：members 集合顶层改用普通字段 `openid` 存身份（写入+查询全改，不依赖系统自动填）；game 内 players 数组里的嵌套 `_openid` 不动（嵌套字段不受影响）。已 push。相关函数基本都动了，重传全部 17 个最保险。注意：之前建的测试局（aaaa）数据查不到，可在云开发控制台→数据库里把 groups/members/users 集合删掉重来。
+> 13. 点"记一场"卡在"加载板子中"（2026-10-13 00:02）：`boards` 加载失败被 `.catch()` 静默吞掉，boards 永远为空。→ 已修：失败直接弹窗显示真实错误；点记一场时若板子为空则现场重试一次。已 push，前端改动 pull 后自动编译生效。
 > v2 包：werewolf-miniprogram-v2.zip（2026-10-12 23:08），需重新上传的云函数：login、groupCreate、gameApply、gameApplyConfirm。
 > 待 Han 确认：①"狼王守卫"还是"狼枪守卫"→ 已确认为狼王守卫；②狼王守卫板子配置 → 已确认无误。
 

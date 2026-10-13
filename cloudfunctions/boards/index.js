@@ -10,8 +10,8 @@ exports.main = async () => {
     await ensureBoards(db);
     const res = await db.collection('boards').get();
     const list = res.data.length
-      ? res.data.map(b => ({ boardId: b.boardId, name: b.name }))
-      : Object.values(BOARDS).map(b => ({ boardId: b.boardId, name: b.name }));
+      ? res.data.map(b => ({ boardId: b.boardId, name: b.name, roles: b.roles || [] }))
+      : Object.values(BOARDS).map(b => ({ boardId: b.boardId, name: b.name, roles: b.roles || [] }));
     return { code: 0, data: { list } };
   } catch (e) {
     console.error('boards 失败', e);

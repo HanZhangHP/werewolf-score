@@ -29,13 +29,13 @@
       <view class="col sortable" bindtap="onSort" data-key="mvps">MVP{{sortKey === 'mvps' ? (sortDesc ? '▼' : '▲') : ''}}</view>
       <view class="col sortable" bindtap="onSort" data-key="svps">SVP{{sortKey === 'svps' ? (sortDesc ? '▼' : '▲') : ''}}</view>
       <view class="col" style="flex: 1.4;">近况</view>
-      <view class="col" style="flex: 1;">个人</view>
+      <view class="col" style="flex: 1.4;">个人数据</view>
     </view>
     <view wx:if="{{members.length === 0}}" class="empty">还没有成员，快分享邀请码叫朋友来吧</view>
     <view class="table-row" wx:for="{{members}}" wx:key="name" wx:for-index="idx">
       <view class="col" style="flex: 0.6;">{{idx + 1}}</view>
       <view class="col col-left" style="flex: 1.6;">
-        {{item.name}}<text wx:if="{{item.isMe}}" class="accent">（我）</text>
+        {{item.name}}
         <text wx:if="{{isOwner && !item.isMe}}" class="muted" style="font-size: 22rpx;" bindtap="removeMember" data-openid="{{item.targetOpenid}}" data-name="{{item.name}}"> ·移除</text>
       </view>
       <view class="col accent" style="font-weight: bold;">{{item.totalScore}}</view>
@@ -47,8 +47,8 @@
         <text wx:if="{{item.form}}" class="badge-w" style="letter-spacing: 2rpx;">{{item.form}}</text>
         <text wx:else class="muted">-</text>
       </view>
-      <view class="col" style="flex: 1;">
-        <text wx:if="{{item.isMe || item.isPublicDetail}}" class="sortable" bindtap="goMember" data-openid="{{item.targetOpenid}}" data-pub="1">查看</text>
+      <view class="col" style="flex: 1.4;">
+        <text wx:if="{{item.isMe || item.isPublicDetail}}" class="sortable" bindtap="goMember" data-openid="{{item.targetOpenid}}" data-pub="1">个人数据</text>
         <text wx:else class="muted" style="font-size: 22rpx;">隐藏</text>
       </view>
     </view>

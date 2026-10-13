@@ -1,15 +1,15 @@
-// 个人数据页：按角色统计 + 毒中率 + 投票正确率 + 守卫/猎人数据
-// 受 public/private 开关控制；自己的页可切换开关
+// 个人数据页：顶部总览 + 好人投票正确率 + 按身份查看专属数据
+// 身份列表只包含该成员实际玩过的身份；受 public/private 开关控制
 const { call } = require('../../utils/api');
 
 Page({
   data: {
     groupId: '', targetOpenid: '',
-    hidden: false, isMe: false, name: '',
+    hidden: false, isMe: false, name: '', avatarUrl: '',
     isPublicDetail: true,
     totalScore: 0, gamesPlayed: 0, mvps: 0, svps: 0,
-    roleList: [], poison: { hit: 0, total: 0 },
-    voteRate: { hit: 0, total: 0 }, shieldTotal: 0, hunterHits: 0,
+    vote: { hit: 0, total: 0 }, voteRateText: '-',
+    roles: [], selIdx: 0,
   },
 
   onLoad(options) {
@@ -25,11 +25,23 @@ Page({
         wx.setNavigationBarTitle({ title: '详细数据' });
         return;
       }
-      this.setData({ ...d, hidden: false });
-      const vt = d.voteRate || { hit: 0, total: 0 };
-      this.setData({ voteRateText: vt.total ? Math.round((vt.hit / vt.total) * 100) + '%' : '-' });
+      const v = d.vote || { hit: 0, total: 0 };
+      this.setData({
+        hidden: false,
+        isMe: d.isMe, name: d.name, avatarUrl: d.avatarUrl,
+        isPublicDetail: d.isPublicDetail,
+        totalScore: d.totalScore, gamesPlayed: d.gamesPlayed,
+        mvps: d.mvps, svps: d.svps,
+        vote: v,
+        voteRateText: v.total ? Math.round((v.hit / v.total) * 100) + '%' : '-',
+        roles: d.roles || [], selIdx: 0,
+      });
       wx.setNavigationBarTitle({ title: `${d.name} 的数据` });
-    } catch (e) { /* 已 toast */ }
+    } catch (e) { /* 已弹窗 */ }
+  },
+
+  onSelectRole(e) {
+    this.setData({ selIdx: e.currentTarget.dataset.idx });
   },
 
   onTogglePublic(e) {

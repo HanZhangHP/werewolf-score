@@ -1,10 +1,28 @@
 // 云函数 memberDetail：个人数据页
 // 入参：{ groupId, targetOpenid }
 // 对方 isPublicDetail=false 且不是本人 → 返回 { hidden: true }
-// 数据只针对当前积分局。投票正确率 = Σ投对 / Σ应投（好人对局，狼填0）
+// 数据只针对当前积分局。
+// 返回：{ hidden, isMe, name, avatarUrl, isPublicDetail,
+//         totalScore, gamesPlayed, mvps, svps,
+//         vote: {hit, total}（好人投票：投对/应投）,
+//         roles: [{ role, games, wins, rate, detail: [{label, value}] }] }
+// roles 只包含该成员实际玩过的身份，按局数倒序；detail 为该身份专属数据。
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
+
+// 集合可能尚不存在 → 视为查到空
+async function safeGet(q) {
+  try { return await q.get(); }
+  catch (e) {
+    const notExist = e && (e.errCode === -502005 ||
+      /DATABASE_COLLECTION_NOT_EXIST/.test(String(e.message || e.errMsg || '')));
+    if (notExist) return { data: [] };
+    throw e;
+  }
+}
+
+const pct = (a, b) => (b ? Math.round((a / b) * 100) + '%' : '-');
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
@@ -23,35 +41,82 @@ exports.main = async (event) => {
       return { code: 0, data: { hidden: true, name: target.name } };
     }
 
-    const gamesRes = await db.collection('games')
+    const gamesRes = await safeGet(db.collection('games')
       .where({ groupId, status: 'applied' })
-      .orderBy('date', 'desc').limit(200).get();
+      .orderBy('date', 'desc').limit(200));
 
-    const roleStats = {}; // role -> {games, wins}
-    let poisonHit = 0, poisonTotal = 0;
+    // 按身份聚合
+    const agg = {}; // role -> {games, wins, poisonOpen, poisonHit, firstBlooded, shots, hunterHit, shieldHits, wolfFirstBlood, tubian, hitBrother, bounce}
+    const newAgg = () => ({
+      games: 0, wins: 0,
+      poisonOpen: 0, poisonHit: 0, firstBlooded: 0,
+      shots: 0, hunterHit: 0, shieldHits: 0,
+      wolfFirstBlood: 0, tubian: 0, hitBrother: 0, bounce: 0,
+    });
     let voteHitSum = 0, voteTotalSum = 0;
-    let shieldTotal = 0, hunterHits = 0;
 
     for (const g of gamesRes.data) {
-      const p = (g.players || []).find(x => x._openid === targetOpenid);
-      if (!p) continue;
-      const rs = roleStats[p.role] || (roleStats[p.role] = { games: 0, wins: 0 });
-      rs.games += 1;
-      if (p.win) rs.wins += 1;
+      const players = g.players || [];
+      const p = players.find(x => x._openid === targetOpenid);
+      if (!p || !p.role) continue;
+      const a = agg[p.role] || (agg[p.role] = newAgg());
+      a.games += 1;
+      if (p.win) a.wins += 1;
+
       if (p.role === '女巫') {
-        if (p.poisonResult === 'hitWolf') { poisonHit += 1; poisonTotal += 1; }
-        else if (p.poisonResult === 'hitGod' || p.poisonResult === 'blind') poisonTotal += 1;
+        if (p.poisonResult === 'hitWolf') { a.poisonHit += 1; a.poisonOpen += 1; }
+        else if (p.poisonResult === 'hitGod' || p.poisonResult === 'blind') a.poisonOpen += 1;
+        // 被首刀：本局有狼首刀女巫
+        if (players.some(x => x.firstBloodWitch)) a.firstBlooded += 1;
       }
+      if (p.role === '猎人') {
+        if (p.hunterResult === 'hitWolf') { a.hunterHit += 1; a.shots += 1; }
+        else if (p.hunterResult === 'hitGod' || p.hunterResult === 'blind') a.shots += 1;
+      }
+      if (p.role === '守卫') a.shieldHits += Math.max(0, parseInt(p.shieldHits || 0, 10) || 0);
+      if (p.role === '小狼') {
+        if (p.firstBloodWitch) a.wolfFirstBlood += 1;
+        if (p.wolfTubian) a.tubian += 1;
+        if (p.hitBigBrother) a.hitBrother += 1;
+      }
+      if (p.role === '机械狼' && p.poisonBounce) a.bounce += 1;
+
       voteHitSum += p.voteHit || 0;
       voteTotalSum += p.voteTotal || 0;
-      if (p.role === '守卫') shieldTotal += Math.max(0, parseInt(p.shieldHits || 0, 10) || 0);
-      if (p.role === '猎人' && p.hunterResult === 'hitWolf') hunterHits += 1;
     }
 
-    const roleList = Object.keys(roleStats).map(role => ({
-      role, games: roleStats[role].games, wins: roleStats[role].wins,
-      rate: roleStats[role].games ? Math.round((roleStats[role].wins / roleStats[role].games) * 100) : 0,
-    })).sort((a, b) => b.games - a.games);
+    // 身份专属数据行
+    function detailFor(role, a) {
+      const d = [];
+      if (role === '女巫') {
+        d.push({ label: '开毒', value: a.poisonOpen + ' 次' });
+        d.push({ label: '毒中狼', value: a.poisonHit + ' 次' });
+        d.push({ label: '毒中率', value: pct(a.poisonHit, a.poisonOpen) });
+        d.push({ label: '被首刀', value: a.firstBlooded + ' 次' });
+      } else if (role === '猎人') {
+        d.push({ label: '开枪', value: a.shots + ' 次' });
+        d.push({ label: '带走狼', value: a.hunterHit + ' 次' });
+        d.push({ label: '带对率', value: pct(a.hunterHit, a.shots) });
+      } else if (role === '守卫') {
+        d.push({ label: '守中总计', value: a.shieldHits + ' 次' });
+      } else if (role === '小狼') {
+        d.push({ label: '首刀女巫', value: a.wolfFirstBlood + ' 次' });
+        d.push({ label: '狼刀图边', value: a.tubian + ' 次' });
+        d.push({ label: '误刀大哥', value: a.hitBrother + ' 次' });
+      } else if (role === '机械狼') {
+        d.push({ label: '弹毒', value: a.bounce + ' 次' });
+      }
+      return d;
+    }
+
+    const roles = Object.keys(agg).map(role => {
+      const a = agg[role];
+      return {
+        role, games: a.games, wins: a.wins,
+        rate: a.games ? Math.round((a.wins / a.games) * 100) : 0,
+        detail: detailFor(role, a),
+      };
+    }).sort((x, y) => y.games - x.games);
 
     return {
       code: 0,
@@ -61,10 +126,8 @@ exports.main = async (event) => {
         isPublicDetail: !!target.isPublicDetail,
         totalScore: target.totalScore, gamesPlayed: target.gamesPlayed,
         mvps: target.mvps, svps: target.svps,
-        roleList,
-        poison: { hit: poisonHit, total: poisonTotal },
-        voteRate: { hit: voteHitSum, total: voteTotalSum },
-        shieldTotal, hunterHits,
+        vote: { hit: voteHitSum, total: voteTotalSum },
+        roles,
       },
     };
   } catch (e) {
