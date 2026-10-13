@@ -14,6 +14,7 @@
         <view class="between">
           <view class="accent" style="font-size: 40rpx; font-weight: bold; margin-right: 16rpx;">{{item.myScore}} 分</view>
           <view class="pin {{item.pinned ? 'pin-on' : ''}}" catchtap="togglePin" data-id="{{item.groupId}}" data-pinned="{{item.pinned}}">{{item.pinned ? '★' : '☆'}}</view>
+          <view class="pin" catchtap="hideGroup" data-id="{{item.groupId}}" data-name="{{item.name}}">×</view>
         </view>
       </view>
       <view class="between" style="margin-top: 12rpx;">
@@ -21,5 +22,20 @@
         <view class="subtitle">›</view>
       </view>
     </view>
+  </view>
+
+  <!-- 已隐藏的局 -->
+  <view wx:if="{{hiddenList.length > 0}}" style="margin-top: 8rpx;">
+    <view class="subtitle" style="text-align: center; padding: 16rpx;" bindtap="toggleHidden">
+      已隐藏 {{hiddenList.length}} 个局 {{showHidden ? '▲' : '▼'}}
+    </view>
+    <block wx:if="{{showHidden}}">
+      <view class="card" wx:for="{{hiddenList}}" wx:key="groupId">
+        <view class="between">
+          <view class="muted">{{item.name}}</view>
+          <view class="btn-small btn-ghost" bindtap="unhideGroup" data-id="{{item.groupId}}">恢复显示</view>
+        </view>
+      </view>
+    </block>
   </view>
 </view>

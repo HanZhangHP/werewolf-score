@@ -87,6 +87,9 @@
 >     - admin 可点进单局修改或删除；删除则该局积分回滚。
 > 28. 创建/加入积分局（2026-10-13 11:26，已 push `c6f199f`，纯前端）：
 >     - 局内昵称输入框去掉 `type="nickname"`（原来点一下填充微信昵称），改为普通空输入框，placeholder"请输入局内昵称"。create 和 join 两个页面一并改。
+> 29. 首页积分局置顶（2026-10-13 11:31，已 push `bf1366e`，需重传 groupList、新建 groupPin 云函数）：
+>     - members 表加 `pinned` 字段（账号级，多端同步；老数据默认 false）。
+>     - 每行右侧星标 ★/☆，点一下切换置顶（catchtap，不触发进局）；置顶的排最前面，其余保持加入时间倒序。
 > v2 包：werewolf-miniprogram-v2.zip（2026-10-12 23:08），需重新上传的云函数：login、groupCreate、gameApply、gameApplyConfirm。
 > 待 Han 确认：①"狼王守卫"还是"狼枪守卫"→ 已确认为狼王守卫；②狼王守卫板子配置 → 已确认无误。
 
