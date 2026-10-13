@@ -5,7 +5,7 @@
     <input class="input" placeholder="请输入名称" value="{{name}}" bindinput="onNameInput" maxlength="30" />
 
     <text class="label">你在局内的昵称<text class="muted">（局内唯一，创建后不可改）</text></text>
-    <input class="input" type="nickname" placeholder="点一下使用微信昵称" value="{{memberName}}" bindinput="onMemberNameInput" maxlength="20" />
+    <input class="input" placeholder="请输入局内昵称" value="{{memberName}}" bindinput="onMemberNameInput" maxlength="20" />
 
     <text class="label">头像（可选）</text>
     <button class="btn-ghost" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">选择头像</button>
