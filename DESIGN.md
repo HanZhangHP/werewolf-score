@@ -14,6 +14,7 @@
 > 8. 登录仍失败（2026-10-12 23:42）：根因是三处云函数手动写入了 `_openid`（login、groupCreate、groupJoin）——这是数据库系统保留字段，自动填创建者，手动写直接报 DB 错。→ 已修（去掉手动写入，靠系统自动填），已 push。需重传 login、groupCreate、groupJoin。
 > 9. groupList 加载失败（2026-10-12 23:47）：新用户 `members` 集合不存在，`.get()` 报错；groupDetail 里 `games` 集合同理（新局没建过 game）。→ 已修（safeGet 兜底返回空数组），已 push。需重传 groupList、groupDetail。
 > 10. groupCreate 报 `collection.add:fail -502005`（2026-10-12 23:51）：纠正之前的错误认知——本环境 `add()` 并不会自动建集合。→ 已修：所有写操作前显式 `db.createCollection()`（login→users；groupCreate→groups/members；groupJoin→members；gameCreate→games；ensureBoards→boards），已 push。需重传 login、groupCreate、groupJoin、gameCreate、gameApply、gameApplyConfirm（后两个因内嵌 scoring 更新）。
+> 11. groupDetail 报 `Cannot find module '../scoring/rules'`（2026-10-12 23:55）：云函数上传只包含自身目录文件，跨目录 require 传不上去。→ 已修：scoring 内嵌进 7 个引用它的函数（groupDetail、boards、gameCreate、gameDetail、gameSubmit、gameApply、gameApplyConfirm），require 改本地路径；加了 cloudfunctions/sync-scoring.sh 以后改规则一键同步。已 push。需重传 groupDetail、boards、gameCreate、gameDetail、gameSubmit。
 > v2 包：werewolf-miniprogram-v2.zip（2026-10-12 23:08），需重新上传的云函数：login、groupCreate、gameApply、gameApplyConfirm。
 > 待 Han 确认：①"狼王守卫"还是"狼枪守卫"→ 已确认为狼王守卫；②狼王守卫板子配置 → 已确认无误。
 

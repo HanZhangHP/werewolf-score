@@ -19,14 +19,14 @@ exports.main = async () => {
   const { OPENID } = cloud.getWXContext();
   try {
     const myMembers = await safeGet(db.collection('members')
-      .where({ _openid: OPENID }).orderBy('joinedAt', 'desc'));
+      .where({ openid: OPENID }).orderBy('joinedAt', 'desc'));
     const list = [];
     for (const m of myMembers.data) {
       const g = await db.collection('groups').doc(m.groupId).get().catch(() => null);
       if (!g || !g.data) continue;
       const all = await db.collection('members')
         .where({ groupId: m.groupId }).orderBy('totalScore', 'desc').get();
-      const rank = all.data.findIndex(x => x._openid === OPENID) + 1;
+      const rank = all.data.findIndex(x => x.openid === OPENID) + 1;
       list.push({
         groupId: m.groupId, name: g.data.name,
         myScore: m.totalScore, myRank: rank, memberCount: all.data.length,

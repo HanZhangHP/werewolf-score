@@ -12,10 +12,10 @@ exports.main = async (event) => {
     const { groupId, targetOpenid } = event;
     if (!groupId || !targetOpenid) throw new Error('缺少参数');
 
-    const me = await db.collection('members').where({ groupId, _openid: OPENID }).get();
+    const me = await db.collection('members').where({ groupId, openid: OPENID }).get();
     if (!me.data.length) throw new Error('你不是该局成员');
 
-    const tRes = await db.collection('members').where({ groupId, _openid: targetOpenid }).get();
+    const tRes = await db.collection('members').where({ groupId, openid: targetOpenid }).get();
     if (!tRes.data.length) throw new Error('成员不存在');
     const target = tRes.data[0];
     const isMe = targetOpenid === OPENID;

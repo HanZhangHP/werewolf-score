@@ -15,7 +15,7 @@ exports.main = async (event) => {
     if (game.status !== 'open') throw new Error('该局已锁定，无法加入');
 
     const me = await db.collection('members')
-      .where({ groupId: game.groupId, _openid: OPENID }).get();
+      .where({ groupId: game.groupId, openid: OPENID }).get();
     if (!me.data.length) throw new Error('请先加入该积分局');
     const member = me.data[0];
 

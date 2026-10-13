@@ -12,7 +12,7 @@ exports.main = async (event) => {
     if (targetOpenid === OPENID) throw new Error('不能移除自己');
     const g = await db.collection('groups').doc(groupId).get();
     if (!g.data || g.data.ownerOpenid !== OPENID) throw new Error('只有群主可以移除成员');
-    await db.collection('members').where({ groupId, _openid: targetOpenid }).remove();
+    await db.collection('members').where({ groupId, openid: targetOpenid }).remove();
     return { code: 0, data: {} };
   } catch (e) {
     console.error('groupRemoveMember 失败', e);

@@ -11,7 +11,7 @@ exports.main = async (event) => {
   try {
     const { groupId, boardId } = event;
     if (!groupId) throw new Error('缺少 groupId');
-    const me = await db.collection('members').where({ groupId, _openid: OPENID }).get();
+    const me = await db.collection('members').where({ groupId, openid: OPENID }).get();
     if (!me.data.length) throw new Error('你不是该局成员');
 
     await ensureBoards(db);

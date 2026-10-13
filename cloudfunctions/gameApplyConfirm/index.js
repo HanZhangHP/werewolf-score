@@ -37,7 +37,7 @@ exports.main = async (event) => {
     for (const r of results) {
       const isMvp = mvp.includes(r.name);
       const isSvp = svp.includes(r.name);
-      await db.collection('members').where({ groupId: game.groupId, _openid: r._openid }).update({
+      await db.collection('members').where({ groupId: game.groupId, openid: r._openid }).update({
         data: {
           totalScore: _.inc(r.total),
           gamesPlayed: _.inc(1),

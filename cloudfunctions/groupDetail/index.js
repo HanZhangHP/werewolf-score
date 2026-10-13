@@ -23,7 +23,7 @@ exports.main = async (event) => {
     const { groupId } = event;
     if (!groupId) throw new Error('缺少 groupId');
 
-    const me = await db.collection('members').where({ groupId, _openid: OPENID }).get();
+    const me = await db.collection('members').where({ groupId, openid: OPENID }).get();
     if (!me.data.length) throw new Error('你不是该局成员');
 
     const g = await db.collection('groups').doc(groupId).get();
@@ -38,7 +38,7 @@ exports.main = async (event) => {
       .where({ groupId, status: 'applied' })
       .orderBy('date', 'desc').limit(30));
     const formMap = {};
-    members.forEach(m => { formMap[m._openid] = []; });
+    members.forEach(m => { formMap[m.openid] = []; });
     for (const game of gamesRes.data) {
       (game.players || []).forEach(p => {
         if (formMap[p._openid] && formMap[p._openid].length < 5) {
@@ -52,10 +52,10 @@ exports.main = async (event) => {
       totalScore: m.totalScore, gamesPlayed: m.gamesPlayed, wins: m.wins,
       winRate: m.gamesPlayed ? Math.round((m.wins / m.gamesPlayed) * 100) : 0,
       mvps: m.mvps, svps: m.svps,
-      form: (formMap[m._openid] || []).join(''),
+      form: (formMap[m.openid] || []).join(''),
       isPublicDetail: !!m.isPublicDetail,
-      isMe: m._openid === OPENID,
-      targetOpenid: m._openid,
+      isMe: m.openid === OPENID,
+      targetOpenid: m.openid,
       rank: i + 1,
     }));
 

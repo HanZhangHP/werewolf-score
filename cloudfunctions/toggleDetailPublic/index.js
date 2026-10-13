@@ -10,7 +10,7 @@ exports.main = async (event) => {
     const { groupId, isPublic } = event;
     if (!groupId) throw new Error('缺少 groupId');
     const r = await db.collection('members')
-      .where({ groupId, _openid: OPENID })
+      .where({ groupId, openid: OPENID })
       .update({ data: { isPublicDetail: !!isPublic } });
     if (!r.stats.updated) throw new Error('你不是该局成员');
     return { code: 0, data: {} };

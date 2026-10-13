@@ -18,7 +18,7 @@ exports.main = async (event) => {
     const group = gRes.data[0];
 
     const members = db.collection('members');
-    const mine = await members.where({ groupId: group._id, _openid: OPENID }).get();
+    const mine = await members.where({ groupId: group._id, openid: OPENID }).get();
     if (mine.data.length) return { code: 0, data: { groupId: group._id } }; // 已在局内
 
     const dup = await members.where({ groupId: group._id, name: memberName }).get();
@@ -29,7 +29,7 @@ exports.main = async (event) => {
 
     await members.add({
       data: {
-        groupId: group._id, name: memberName,
+        groupId: group._id, openid: OPENID, name: memberName,
         avatarUrl: event.avatarUrl || '',
         totalScore: 0, gamesPlayed: 0, wins: 0, mvps: 0, svps: 0,
         isPublicDetail: true, joinedAt: db.serverDate(),

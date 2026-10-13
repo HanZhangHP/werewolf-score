@@ -17,7 +17,7 @@ exports.main = async (event) => {
     if (!game) throw new Error('该局不存在');
 
     const me = await db.collection('members')
-      .where({ groupId: game.groupId, _openid: OPENID }).get();
+      .where({ groupId: game.groupId, openid: OPENID }).get();
     if (!me.data.length) throw new Error('你不是该局成员');
 
     await ensureBoards(db);
