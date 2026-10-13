@@ -22,6 +22,13 @@ Page({
   goGroup(e) {
     wx.navigateTo({ url: `/pages/group/group?groupId=${e.currentTarget.dataset.id}` });
   },
+  async togglePin(e) {
+    const { id, pinned } = e.currentTarget.dataset;
+    try {
+      await call('groupPin', { groupId: id, pinned: !pinned });
+      this.load();
+    } catch (err) { /* toast 已在 api.js 处理 */ }
+  },
   goCreate() { wx.navigateTo({ url: '/pages/create/create' }); },
   goJoin() { wx.navigateTo({ url: '/pages/join/join' }); },
 });

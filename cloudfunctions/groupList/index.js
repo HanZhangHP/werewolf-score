@@ -30,8 +30,11 @@ exports.main = async () => {
       list.push({
         groupId: m.groupId, name: g.data.name,
         myScore: m.totalScore, myRank: rank, memberCount: all.data.length,
+        pinned: !!m.pinned,
       });
     }
+    // 置顶的排前面（稳定排序，其余保持加入时间倒序）
+    list.sort((a, b) => (b.pinned - a.pinned));
     return { code: 0, data: { list } };
   } catch (e) {
     console.error('groupList 失败', e);

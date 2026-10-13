@@ -1,1 +1,4 @@
 /* 首页样式复用全局 */
+/* 置顶星标 */
+.pin { font-size: 44rpx; color: #5a6070; padding: 8rpx 4rpx; line-height: 1; }
+.pin-on { color: #e8b64c; }

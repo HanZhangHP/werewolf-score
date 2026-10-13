@@ -11,7 +11,10 @@
     <view class="card" wx:for="{{list}}" wx:key="groupId" bindtap="goGroup" data-id="{{item.groupId}}">
       <view class="between">
         <view class="title" style="margin-bottom: 0;">{{item.name}}</view>
-        <view class="accent" style="font-size: 40rpx; font-weight: bold;">{{item.myScore}} 分</view>
+        <view class="between">
+          <view class="accent" style="font-size: 40rpx; font-weight: bold; margin-right: 16rpx;">{{item.myScore}} 分</view>
+          <view class="pin {{item.pinned ? 'pin-on' : ''}}" catchtap="togglePin" data-id="{{item.groupId}}" data-pinned="{{item.pinned}}">{{item.pinned ? '★' : '☆'}}</view>
+        </view>
       </view>
       <view class="between" style="margin-top: 12rpx;">
         <view class="subtitle">我的排名：第 {{item.myRank}} 名 · 共 {{item.memberCount}} 人</view>
