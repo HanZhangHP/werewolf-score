@@ -9,7 +9,10 @@ Page({
 
   onLoad() { this.load(); },
 
-  // 注意：onShow 不刷新。返回首页时保持原列表，下拉手动刷新。
+  // 注意：onShow 不刷新数据。但 group 页会改掉导航栏标题，返回时要恢复。
+  onShow() {
+    wx.setNavigationBarTitle({ title: '我的积分局' });
+  },
 
   onPullDownRefresh() {
     this.load().finally(() => wx.stopPullDownRefresh());
