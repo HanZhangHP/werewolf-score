@@ -164,10 +164,6 @@ Page({
     this.setData({ submitting: false });
   },
 
-  goSubmissions() {
-    wx.navigateTo({ url: `/pages/submissions/submissions?gameId=${this.data.gameId}` });
-  },
-
   // dropdown 展开时关掉其他 dropdown
   onDdOpen(e) {
     const name = e.detail.name;

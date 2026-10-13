@@ -19,115 +19,91 @@
     <view class="btn" bindtap="joinGame">加入本局（{{players.length}}/12）</view>
   </view>
 
-  <!-- admin：获胜阵营 -->
-  <view class="card" wx:if="{{isAdmin && status === 'open'}}">
-    <view class="title">获胜阵营</view>
-    <view class="between">
-      <view class="btn-ghost {{winnerCamp === 'good' ? 'sortable' : ''}}" style="flex: 1; margin-right: 12rpx; {{winnerCamp === 'good' ? 'border-color: #e8b64c;' : ''}}" bindtap="setCamp" data-camp="good">好人阵营胜</view>
-      <view class="btn-ghost" style="flex: 1; margin-left: 12rpx;" bindtap="setCamp" data-camp="wolf">狼人阵营胜</view>
-    </view>
-    <view class="subtitle" style="margin-top: 12rpx;">当前：{{winnerCamp === 'wolf' ? '狼人阵营胜' : winnerCamp === 'good' ? '好人阵营胜' : '未选择'}}</view>
-  </view>
-
-  <!-- 12 人 slots（公开信息） -->
-  <view class="card">
-    <view class="title">本局成员（{{players.length}}/12）</view>
-    <view class="table-header">
-      <view class="col col-left" style="flex: 1.4;">昵称</view>
-      <view class="col">身份</view>
-      <view class="col">输赢</view>
-      <view class="col">MVP票</view>
-      <view class="col">状态</view>
-    </view>
-    <view class="table-row" wx:for="{{players}}" wx:key="name">
-      <view class="col col-left" style="flex: 1.4;">{{item.name}}</view>
-      <view class="col">{{item.role || '-'}}</view>
-      <view class="col">
-        <text wx:if="{{item.submitted}}" class="{{item.win ? 'badge-w' : 'badge-l'}}">{{item.win ? '胜' : '负'}}</text>
-        <text wx:else class="muted">-</text>
+  <!-- 加入后才展示 -->
+  <block wx:if="{{joined && status === 'open'}}">
+    <!-- admin：获胜阵营 -->
+    <view class="card" wx:if="{{isAdmin}}">
+      <view class="title">获胜阵营</view>
+      <view class="between">
+        <view class="btn-ghost {{winnerCamp === 'good' ? 'sortable' : ''}}" style="flex: 1; margin-right: 12rpx; {{winnerCamp === 'good' ? 'border-color: #e8b64c;' : ''}}" bindtap="setCamp" data-camp="good">好人阵营胜</view>
+        <view class="btn-ghost" style="flex: 1; margin-left: 12rpx;" bindtap="setCamp" data-camp="wolf">狼人阵营胜</view>
       </view>
-      <view class="col muted" style="font-size: 22rpx;">{{item.submitted ? (item.mvpVoted ? '已投' : '-') : '-'}}</view>
-      <view class="col" style="font-size: 24rpx;">
-        <text wx:if="{{item.submitted}}" class="badge-w">已提交</text>
-        <text wx:else class="muted">待提交</text>
-      </view>
+      <view class="subtitle" style="margin-top: 12rpx;">当前：{{winnerCamp === 'wolf' ? '狼人阵营胜' : winnerCamp === 'good' ? '好人阵营胜' : '未选择'}}</view>
     </view>
-    <view class="subtitle" style="margin-top: 12rpx;">身份、输赢等提交后公开；MVP/SVP 投票匿名。</view>
-    <view class="btn-ghost" style="margin-top: 16rpx;" bindtap="goSubmissions">查看提交详情</view>
-  </view>
 
-  <!-- 填写本局数据 -->
-  <view class="card form-card" wx:if="{{joined && status === 'open'}}">
-    <view class="title">填写本局数据<text class="muted" style="font-weight: normal; font-size: 24rpx;">（提交后公开，可修改）</text></view>
+    <!-- 填写本局数据 -->
+    <view class="card form-card">
+      <view class="title">填写本局数据<text class="muted" style="font-weight: normal; font-size: 24rpx;">（提交后公开，可修改）</text></view>
 
-    <text class="label">我的身份</text>
-    <dropdown class="dd" name="role" options="{{roles}}" value="{{roleIdx}}" placeholder="请选择身份" bind:change="onRoleChange" bind:open="onDdOpen" />
+      <text class="label">我的身份</text>
+      <dropdown class="dd" name="role" options="{{roles}}" value="{{roleIdx}}" placeholder="请选择身份" bind:change="onRoleChange" bind:open="onDdOpen" />
 
-    <text class="label">本局输赢</text>
-    <radio-group bindchange="onWinChange">
-      <label style="margin-right: 40rpx;"><radio value="1" checked="{{win}}" color="#e8b64c" /> 胜</label>
-      <label><radio value="0" checked="{{!win}}" color="#e8b64c" /> 负</label>
-    </radio-group>
-
-    <text class="label">MVP 投票（必填）<text class="help" data-key="mvp" bindtap="showHelp">？</text></text>
-    <dropdown class="dd" name="mvp" options="{{playerNames}}" value="{{mvpIdx}}" placeholder="请选择 MVP" bind:change="onMvpChange" bind:open="onDdOpen" />
-
-    <text class="label">SVP 投票（选填）<text class="help" data-key="svp" bindtap="showHelp">？</text></text>
-    <dropdown class="dd" name="svp" options="{{svpOptions}}" value="{{svpIdx}}" placeholder="不选" bind:change="onSvpChange" bind:open="onDdOpen" />
-
-    <block wx:if="{{showVote}}">
-      <text class="label">投票：投对几票 / 应投几票<text class="help" data-key="vote" bindtap="showHelp">？</text></text>
-      <view class="row">
-        <input class="input" style="flex: 1; margin-right: 12rpx;" type="number" placeholder="投对" value="{{voteHit}}" bindinput="onVoteHit" />
-        <input class="input" style="flex: 1;" type="number" placeholder="应投" value="{{voteTotal}}" bindinput="onVoteTotal" />
-      </view>
-      <view class="subtitle">填"应投票数"而非"实投票数"（防弃票刷正确率）；拿狼填 0</view>
-    </block>
-
-    <block wx:if="{{showPoison}}">
-      <text class="label">女巫毒药<text class="help" data-key="poison" bindtap="showHelp">？</text></text>
-      <radio-group bindchange="onPoison">
-        <label style="display: block; margin-top: 12rpx;"><radio value="hitWolf" checked="{{poisonResult === 'hitWolf'}}" color="#e8b64c" /> 毒杀狼（+0.5）</label>
-        <label style="display: block; margin-top: 12rpx;"><radio value="hitGod" checked="{{poisonResult === 'hitGod'}}" color="#e8b64c" /> 毒杀神（-0.5，盲毒除外）</label>
-        <label style="display: block; margin-top: 12rpx;"><radio value="blind" checked="{{poisonResult === 'blind'}}" color="#e8b64c" /> 盲毒（首夜被首刀无信息开毒）</label>
-        <label style="display: block; margin-top: 12rpx;"><radio value="none" checked="{{poisonResult === 'none'}}" color="#e8b64c" /> 未开毒（+0）</label>
+      <text class="label">本局输赢</text>
+      <radio-group bindchange="onWinChange">
+        <label style="margin-right: 40rpx;"><radio value="1" checked="{{win}}" color="#e8b64c" /> 胜</label>
+        <label><radio value="0" checked="{{!win}}" color="#e8b64c" /> 负</label>
       </radio-group>
-    </block>
 
-    <block wx:if="{{showHunter}}">
-      <text class="label">猎人开枪<text class="help" data-key="hunter" bindtap="showHelp">？</text></text>
-      <radio-group bindchange="onHunter">
-        <label style="display: block; margin-top: 12rpx;"><radio value="hitWolf" checked="{{hunterResult === 'hitWolf'}}" color="#e8b64c" /> 枪杀狼（+0.5）</label>
-        <label style="display: block; margin-top: 12rpx;"><radio value="hitGod" checked="{{hunterResult === 'hitGod'}}" color="#e8b64c" /> 枪杀神（-0.5，盲枪除外）</label>
-        <label style="display: block; margin-top: 12rpx;"><radio value="blind" checked="{{hunterResult === 'blind'}}" color="#e8b64c" /> 盲枪（第一天被迫开枪）</label>
-        <label style="display: block; margin-top: 12rpx;"><radio value="none" checked="{{hunterResult === 'none'}}" color="#e8b64c" /> 未开枪（+0）</label>
-      </radio-group>
-    </block>
+      <text class="label">MVP 投票（必填）<text class="help" data-key="mvp" bindtap="showHelp">？</text></text>
+      <dropdown class="dd" name="mvp" options="{{playerNames}}" value="{{mvpIdx}}" placeholder="请选择 MVP" bind:change="onMvpChange" bind:open="onDdOpen" />
 
-    <block wx:if="{{showShield}}">
-      <text class="label">守卫守中次数<text class="help" data-key="shield" bindtap="showHelp">？</text></text>
-      <input class="input" type="number" placeholder="守中几次" value="{{shieldHits}}" bindinput="onShield" />
-    </block>
+      <text class="label">SVP 投票（选填）<text class="help" data-key="svp" bindtap="showHelp">？</text></text>
+      <dropdown class="dd" name="svp" options="{{svpOptions}}" value="{{svpIdx}}" placeholder="不选" bind:change="onSvpChange" bind:open="onDdOpen" />
 
-    <block wx:if="{{showWolf}}">
-      <label style="display: block; margin-top: 24rpx;"><checkbox checked="{{firstBloodWitch}}" bindchange="onFirstBlood" color="#e8b64c" /> 首刀女巫（+0.5）<text class="help" data-key="firstBlood" bindtap="showHelp">？</text></label>
-      <label style="display: block; margin-top: 16rpx;"><checkbox checked="{{wolfTubian}}" bindchange="onTubian" color="#e8b64c" /> 纯图边达成（+1）<text class="help" data-key="tubian" bindtap="showHelp">？</text></label>
-    </block>
+      <block wx:if="{{showVote}}">
+        <text class="label">投票：投对几票 / 应投几票<text class="help" data-key="vote" bindtap="showHelp">？</text></text>
+        <view class="row">
+          <input class="input" style="flex: 1; margin-right: 12rpx;" type="number" placeholder="投对" value="{{voteHit}}" bindinput="onVoteHit" />
+          <input class="input" style="flex: 1;" type="number" placeholder="应投" value="{{voteTotal}}" bindinput="onVoteTotal" />
+        </view>
+        <view class="subtitle">填"应投票数"而非"实投票数"；狼人牌均填 0</view>
+      </block>
 
-    <block wx:if="{{showBigBrother}}">
-      <label style="display: block; margin-top: 16rpx;"><checkbox checked="{{hitBigBrother}}" bindchange="onBigBrother" color="#e8b64c" /> 误刀大哥（-1）<text class="help" data-key="bigBrother" bindtap="showHelp">？</text></label>
-    </block>
+      <block wx:if="{{showPoison}}">
+        <text class="label">女巫毒药<text class="help" data-key="poison" bindtap="showHelp">？</text></text>
+        <radio-group bindchange="onPoison">
+          <label class="opt"><radio value="hitWolf" checked="{{poisonResult === 'hitWolf'}}" color="#e8b64c" /> 毒杀狼</label>
+          <label class="opt"><radio value="hitGod" checked="{{poisonResult === 'hitGod'}}" color="#e8b64c" /> 毒杀神</label>
+          <label class="opt"><radio value="blind" checked="{{poisonResult === 'blind'}}" color="#e8b64c" /> 盲毒</label>
+          <label class="opt"><radio value="none" checked="{{poisonResult === 'none'}}" color="#e8b64c" /> 未开毒</label>
+        </radio-group>
+      </block>
 
-    <block wx:if="{{showMech}}">
-      <text class="label">学到什么身份</text>
-      <dropdown class="dd" name="mech" options="{{mechLearns}}" value="{{mechIdx}}" placeholder="请选择" bind:change="onMech" bind:open="onDdOpen" />
-      <label wx:if="{{showBounce}}" style="display: block; margin-top: 16rpx;"><checkbox checked="{{poisonBounce}}" bindchange="onBounce" color="#e8b64c" /> 弹到毒（+1）<text class="help" data-key="bounce" bindtap="showHelp">？</text></label>
-    </block>
+      <block wx:if="{{showHunter}}">
+        <text class="label">猎人开枪<text class="help" data-key="hunter" bindtap="showHelp">？</text></text>
+        <radio-group bindchange="onHunter">
+          <label class="opt"><radio value="hitWolf" checked="{{hunterResult === 'hitWolf'}}" color="#e8b64c" /> 枪杀狼</label>
+          <label class="opt"><radio value="hitGod" checked="{{hunterResult === 'hitGod'}}" color="#e8b64c" /> 枪杀神</label>
+          <label class="opt"><radio value="blind" checked="{{hunterResult === 'blind'}}" color="#e8b64c" /> 盲枪</label>
+          <label class="opt"><radio value="none" checked="{{hunterResult === 'none'}}" color="#e8b64c" /> 未开枪</label>
+        </radio-group>
+      </block>
 
-    <view class="btn" bindtap="submit">{{submitting ? '提交中…' : (myEntry && myEntry.submitted ? '更新提交' : '提交')}}</view>
-  </view>
+      <block wx:if="{{showShield}}">
+        <text class="label">守卫守中次数<text class="help" data-key="shield" bindtap="showHelp">？</text></text>
+        <input class="input" type="number" placeholder="守中几次" value="{{shieldHits}}" bindinput="onShield" />
+      </block>
 
-  <!-- admin：删除（结算已移到提交公示页） -->
+      <block wx:if="{{showWolf}}">
+        <label class="opt"><checkbox checked="{{firstBloodWitch}}" bindchange="onFirstBlood" color="#e8b64c" /> 首刀女巫（+0.5）<text class="help" data-key="firstBlood" bindtap="showHelp">？</text></label>
+        <label class="opt"><checkbox checked="{{wolfTubian}}" bindchange="onTubian" color="#e8b64c" /> 纯图边达成（+1）<text class="help" data-key="tubian" bindtap="showHelp">？</text></label>
+      </block>
+
+      <block wx:if="{{showBigBrother}}">
+        <label class="opt"><checkbox checked="{{hitBigBrother}}" bindchange="onBigBrother" color="#e8b64c" /> 误刀大哥（-1）<text class="help" data-key="bigBrother" bindtap="showHelp">？</text></label>
+      </block>
+
+      <block wx:if="{{showMech}}">
+        <text class="label">学到什么身份</text>
+        <dropdown class="dd" name="mech" options="{{mechLearns}}" value="{{mechIdx}}" placeholder="请选择" bind:change="onMech" bind:open="onDdOpen" />
+        <label class="opt" wx:if="{{showBounce}}"><checkbox checked="{{poisonBounce}}" bindchange="onBounce" color="#e8b64c" /> 弹到毒（+1）<text class="help" data-key="bounce" bindtap="showHelp">？</text></label>
+      </block>
+
+      <view class="btn" bindtap="submit">{{submitting ? '提交中…' : (myEntry && myEntry.submitted ? '更新提交' : '提交')}}</view>
+    </view>
+  </block>
+
+  <!-- admin：删除 -->
   <view class="card" wx:if="{{isAdmin && status === 'open'}}">
     <view class="btn-ghost btn-danger" style="border-color: #c0392b; color: #ff8a8a;" bindtap="deleteGame">删除本局</view>
   </view>
