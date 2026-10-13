@@ -42,6 +42,9 @@
 >     - 狼王守卫特殊规则：改为"守卫：守中 N 次 +max(0,N-1) 分…"+"其余全部使用通用规则。"
 >     - ensureBoards 改为 upsert：以前只在空集合时播种，改文字后老数据不变；现在按 boardId 比对，文字变化自动更新。common.js 里"修改后自动生效"的注释现在才真正成立。
 >     - boardsel 跳转由 redirectTo 改为 navigateTo：之前选完板子进 game 页会替换掉选板子页，点返回直接回到 dashboard；现在返回会回到选板子页。
+> 19. 术语统一（2026-10-13 10:52，已 push `659d9ce`，需重传 boards 云函数——规则文字在库里）：
+>     毒中狼→毒杀狼、毒错神/毒中神→毒杀神、带走狼→枪杀狼、带走神→枪杀神、盲开枪→盲枪。
+>     改动覆盖：通用规则文本、计分引擎 labels、game 页帮助文案+表单选项、公示页映射、memberDetail 注释。盲毒、未开毒、未开枪保留原样。
 > v2 包：werewolf-miniprogram-v2.zip（2026-10-12 23:08），需重新上传的云函数：login、groupCreate、gameApply、gameApplyConfirm。
 > 待 Han 确认：①"狼王守卫"还是"狼枪守卫"→ 已确认为狼王守卫；②狼王守卫板子配置 → 已确认无误。
 

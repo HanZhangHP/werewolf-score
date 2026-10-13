@@ -7,5 +7,5 @@ module.exports = {
   name: '玉女猎白混',
   roles: ['预言家', '女巫', '猎人', '白痴', '混子', '平民', '小狼'],
   generalRules: GENERAL_RULES,
-  specialRules: '本板子无特殊规则，全部使用通用规则。',
+  specialRules: '• 本板子无特殊规则，全部使用通用规则。',
 };
