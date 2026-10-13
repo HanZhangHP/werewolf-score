@@ -9,7 +9,7 @@ exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
   try {
     const users = db.collection('users');
-    const data = { _openid: OPENID, updatedAt: db.serverDate() };
+    const data = { updatedAt: db.serverDate() };
     if (event.nickName) data.nickName = event.nickName;
     if (event.avatarUrl) data.avatarUrl = event.avatarUrl;
     try {
