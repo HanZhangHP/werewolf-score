@@ -2,8 +2,8 @@
 // admin 在 12 人齐后：先"计算 MVP/SVP"（只验证+计算，不落库），再"确认并 Apply"（落库）
 const { call } = require('../../utils/api');
 
-const POISON_TEXT = { hitWolf: '毒中狼', hitGod: '毒错神', blind: '盲毒', none: '未开毒' };
-const HUNTER_TEXT = { hitWolf: '带走狼', hitGod: '带走神', blind: '盲开枪', none: '未开枪' };
+const POISON_TEXT = { hitWolf: '毒杀狼', hitGod: '毒杀神', blind: '盲毒', none: '未开毒' };
+const HUNTER_TEXT = { hitWolf: '枪杀狼', hitGod: '枪杀神', blind: '盲枪', none: '未开枪' };
 
 function detailLines(p) {
   const lines = [];

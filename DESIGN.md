@@ -36,6 +36,12 @@
 >     - 新增 pages/submissions/submissions：提交后自动跳转；公示所有人提交的身份/输赢/专属数据（MVP/SVP 只显示已投/未投，永不公开投给谁）；admin 在 12/12 后先"计算 MVP/SVP"（调 gameApply，只验证+计算不落库），再"确认并 Apply"（调 gameApplyConfirm 落库）。game 页的 admin 结算卡已移除（保留删除本局），获胜阵营设置保留在 game 页。
 >     - 新增 components/dropdown 组件替代原生 picker：点开头展开内联选项列表（无底部滚轮弹窗），展开一个时自动收起其他。game 页 4 处已替换：身份、MVP、SVP、机械狼学到身份。
 >     - dashboard 最后一列：本人"查看个人数据"、他人公开"查看TA的数据"、隐藏"数据已隐藏"。
+> 18. 规则文字精简+返回链修复（2026-10-13 10:47，已 push `a7d5a1c`，需重传 boards 云函数）：
+>     - 通用规则删除：守卫计分行（移到各板子特殊规则）、"预言家无特殊加分"、"总分允许为负分"（保留"MVP 与 SVP 可兼得"）
+>     - 机械狼通灵师特殊规则：删除 6 选 1 说明行、删除"其余全部使用通用规则"、弹毒改为"机械守卫弹毒：+1 分"、新增守卫计分行（该板子有守卫身份）
+>     - 狼王守卫特殊规则：改为"守卫：守中 N 次 +max(0,N-1) 分…"+"其余全部使用通用规则。"
+>     - ensureBoards 改为 upsert：以前只在空集合时播种，改文字后老数据不变；现在按 boardId 比对，文字变化自动更新。common.js 里"修改后自动生效"的注释现在才真正成立。
+>     - boardsel 跳转由 redirectTo 改为 navigateTo：之前选完板子进 game 页会替换掉选板子页，点返回直接回到 dashboard；现在返回会回到选板子页。
 > v2 包：werewolf-miniprogram-v2.zip（2026-10-12 23:08），需重新上传的云函数：login、groupCreate、gameApply、gameApplyConfirm。
 > 待 Han 确认：①"狼王守卫"还是"狼枪守卫"→ 已确认为狼王守卫；②狼王守卫板子配置 → 已确认无误。
 

@@ -32,14 +32,14 @@ function bonusParts(p) {
   const parts = [];
   const r = p.role || '';
   if (r === '女巫') {
-    if (p.poisonResult === 'hitWolf') parts.push({ label: '毒中狼', delta: 0.5 });
-    else if (p.poisonResult === 'hitGod') parts.push({ label: '毒错神', delta: -0.5 });
+    if (p.poisonResult === 'hitWolf') parts.push({ label: '毒杀狼', delta: 0.5 });
+    else if (p.poisonResult === 'hitGod') parts.push({ label: '毒杀神', delta: -0.5 });
     // blind（盲毒）/ none（未开毒）：+0
   }
   if (r === '猎人') {
-    if (p.hunterResult === 'hitWolf') parts.push({ label: '带走狼', delta: 0.5 });
-    else if (p.hunterResult === 'hitGod') parts.push({ label: '带走神', delta: -0.5 });
-    // blind（盲开枪）/ none（未开枪）：+0
+    if (p.hunterResult === 'hitWolf') parts.push({ label: '枪杀狼', delta: 0.5 });
+    else if (p.hunterResult === 'hitGod') parts.push({ label: '枪杀神', delta: -0.5 });
+    // blind（盲枪）/ none（未开枪）：+0
   }
   if (r === '守卫') {
     const n = Math.max(0, parseInt(p.shieldHits || 0, 10) || 0);

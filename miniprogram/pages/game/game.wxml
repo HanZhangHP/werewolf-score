@@ -88,8 +88,8 @@
     <block wx:if="{{showPoison}}">
       <text class="label">女巫毒药<text class="help" data-key="poison" bindtap="showHelp">？</text></text>
       <radio-group bindchange="onPoison">
-        <label style="display: block; margin-top: 12rpx;"><radio value="hitWolf" checked="{{poisonResult === 'hitWolf'}}" color="#e8b64c" /> 毒中狼（+0.5）</label>
-        <label style="display: block; margin-top: 12rpx;"><radio value="hitGod" checked="{{poisonResult === 'hitGod'}}" color="#e8b64c" /> 毒错神（-0.5，盲毒除外）</label>
+        <label style="display: block; margin-top: 12rpx;"><radio value="hitWolf" checked="{{poisonResult === 'hitWolf'}}" color="#e8b64c" /> 毒杀狼（+0.5）</label>
+        <label style="display: block; margin-top: 12rpx;"><radio value="hitGod" checked="{{poisonResult === 'hitGod'}}" color="#e8b64c" /> 毒杀神（-0.5，盲毒除外）</label>
         <label style="display: block; margin-top: 12rpx;"><radio value="blind" checked="{{poisonResult === 'blind'}}" color="#e8b64c" /> 盲毒（首夜被首刀无信息开毒）</label>
         <label style="display: block; margin-top: 12rpx;"><radio value="none" checked="{{poisonResult === 'none'}}" color="#e8b64c" /> 未开毒（+0）</label>
       </radio-group>
@@ -98,9 +98,9 @@
     <block wx:if="{{showHunter}}">
       <text class="label">猎人开枪<text class="help" data-key="hunter" bindtap="showHelp">？</text></text>
       <radio-group bindchange="onHunter">
-        <label style="display: block; margin-top: 12rpx;"><radio value="hitWolf" checked="{{hunterResult === 'hitWolf'}}" color="#e8b64c" /> 带走狼（+0.5）</label>
-        <label style="display: block; margin-top: 12rpx;"><radio value="hitGod" checked="{{hunterResult === 'hitGod'}}" color="#e8b64c" /> 带走神（-0.5，盲开枪除外）</label>
-        <label style="display: block; margin-top: 12rpx;"><radio value="blind" checked="{{hunterResult === 'blind'}}" color="#e8b64c" /> 盲开枪（第一天被迫开枪）</label>
+        <label style="display: block; margin-top: 12rpx;"><radio value="hitWolf" checked="{{hunterResult === 'hitWolf'}}" color="#e8b64c" /> 枪杀狼（+0.5）</label>
+        <label style="display: block; margin-top: 12rpx;"><radio value="hitGod" checked="{{hunterResult === 'hitGod'}}" color="#e8b64c" /> 枪杀神（-0.5，盲枪除外）</label>
+        <label style="display: block; margin-top: 12rpx;"><radio value="blind" checked="{{hunterResult === 'blind'}}" color="#e8b64c" /> 盲枪（第一天被迫开枪）</label>
         <label style="display: block; margin-top: 12rpx;"><radio value="none" checked="{{hunterResult === 'none'}}" color="#e8b64c" /> 未开枪（+0）</label>
       </radio-group>
     </block>
