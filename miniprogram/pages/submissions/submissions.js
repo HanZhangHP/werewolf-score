@@ -11,7 +11,7 @@ function detailLines(p) {
   if (p.role === '猎人' && p.hunterResult) lines.push('开枪：' + (HUNTER_TEXT[p.hunterResult] || p.hunterResult));
   if (p.role === '守卫' && p.shieldHits !== '' && p.shieldHits != null) lines.push('守中 ' + p.shieldHits + ' 次');
   if (p.firstBloodWitch) lines.push('首刀女巫 ✓');
-  if (p.wolfTubian) lines.push('纯图边 ✓');
+  if (p.wolfTubian) lines.push('纯屠边 ✓');
   if (p.hitBigBrother) lines.push('误刀大哥 ✓');
   if (p.role === '机械狼' && p.mechLearn) lines.push('学到：' + p.mechLearn);
   if (p.poisonBounce) lines.push('弹毒 ✓');

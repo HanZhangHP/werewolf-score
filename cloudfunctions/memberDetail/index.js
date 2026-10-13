@@ -105,7 +105,7 @@ exports.main = async (event) => {
       } else if (role === '小狼') {
         d.push({ label: '首刀女巫', value: times(a.wolfFirstBlood) });
         d.push({ label: '误刀大哥', value: times(a.hitBrother) });
-        d.push({ label: '纯图边', value: times(a.tubian) });
+        d.push({ label: '纯屠边', value: times(a.tubian) });
       } else if (role === '机械狼') {
         const m = a.mech || {};
         for (const k of MECH_KEYS) d.push({ label: '机械' + k, value: times(m[k] || 0) });

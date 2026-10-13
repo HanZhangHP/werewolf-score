@@ -47,8 +47,8 @@ function bonusParts(p) {
   }
   if (isWolfRole(r)) {
     if (p.firstBloodWitch) parts.push({ label: '首刀女巫', delta: 0.5 });
-    // 纯图边：仅狼人身份，混子不吃；且本局狼人获胜才生效
-    if (p.wolfTubian && p.win) parts.push({ label: '纯图边', delta: 1 });
+    // 纯屠边：仅狼人身份，混子不吃；且本局狼人获胜才生效
+    if (p.wolfTubian && p.win) parts.push({ label: '纯屠边', delta: 1 });
     if (r === '小狼' && p.hitBigBrother) parts.push({ label: '误刀大哥', delta: -1 });
   }
   if (r === '机械狼' && p.mechLearn === '守卫' && p.poisonBounce) {

@@ -84,7 +84,7 @@
 
       <block wx:if="{{showWolf}}">
         <label class="opt"><checkbox checked="{{firstBloodWitch}}" bindchange="onFirstBlood" color="#e8b64c" /> 首刀女巫（+0.5）<text class="help" data-key="firstBlood" bindtap="showHelp">？</text></label>
-        <label class="opt"><checkbox checked="{{wolfTubian}}" bindchange="onTubian" color="#e8b64c" /> 纯图边达成（+1）<text class="help" data-key="tubian" bindtap="showHelp">？</text></label>
+        <label class="opt"><checkbox checked="{{wolfTubian}}" bindchange="onTubian" color="#e8b64c" /> 纯屠边达成（+1）<text class="help" data-key="tubian" bindtap="showHelp">？</text></label>
       </block>
 
       <block wx:if="{{showBigBrother}}">
