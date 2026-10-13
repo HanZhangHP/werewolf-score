@@ -35,7 +35,14 @@ Page({
   },
 
   goGroup(e) {
-    wx.navigateTo({ url: `/pages/group/group?groupId=${e.currentTarget.dataset.id}` });
+    const id = e.currentTarget.dataset.id;
+    // 已滑开时点一下先收起，不进局
+    const item = (this.data.list || []).find(g => g.groupId === id);
+    if (item && item._swipe) {
+      this.setData({ list: this.data.list.map(g => ({ ...g, _swipe: false })) });
+      return;
+    }
+    wx.navigateTo({ url: `/pages/group/group?groupId=${id}` });
   },
   async togglePin(e) {
     const { id, pinned } = e.currentTarget.dataset;
@@ -47,20 +54,32 @@ Page({
   goCreate() { wx.navigateTo({ url: '/pages/create/create' }); },
   goJoin() { wx.navigateTo({ url: '/pages/join/join' }); },
 
-  // 隐藏：只在自己手机上不显示
-  hideGroup(e) {
-    const { id, name } = e.currentTarget.dataset;
-    wx.showModal({
-      title: '隐藏积分局',
-      content: `在你的列表中隐藏「${name}」？局数据不受影响，其他人照常可见。`,
-      success: (res) => {
-        if (!res.confirm) return;
-        const hidden = this.getHidden();
-        if (!hidden.includes(id)) hidden.push(id);
-        this.setHidden(hidden);
-        this.load();
-      },
+  // 左滑手势：滑开"隐藏"按钮
+  onSwipeStart(e) {
+    this._sx = e.touches[0].clientX;
+    this._sy = e.touches[0].clientY;
+  },
+  onSwipeEnd(e) {
+    if (this._sx == null) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - this._sx;
+    const dy = t.clientY - this._sy;
+    this._sx = null;
+    // 横滑距离够大、且以横向为主，才算滑动（避免和上下滚动冲突）
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const id = e.currentTarget.dataset.id;
+    this.setData({
+      list: this.data.list.map(g => ({ ...g, _swipe: g.groupId === id ? dx < 0 : false })),
     });
+  },
+
+  // 隐藏：只在自己手机上不显示（左滑后直接生效，底部可恢复）
+  hideGroup(e) {
+    const { id } = e.currentTarget.dataset;
+    const hidden = this.getHidden();
+    if (!hidden.includes(id)) hidden.push(id);
+    this.setHidden(hidden);
+    this.load();
   },
   unhideGroup(e) {
     const { id } = e.currentTarget.dataset;

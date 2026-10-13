@@ -8,18 +8,24 @@
   <view wx:elif="{{list.length === 0}}" class="empty">还没有加入任何积分局\n点上方按钮创建或加入一个吧</view>
 
   <view wx:else>
-    <view class="card" wx:for="{{list}}" wx:key="groupId" bindtap="goGroup" data-id="{{item.groupId}}">
-      <view class="between">
-        <view class="title" style="margin-bottom: 0;">{{item.name}}</view>
-        <view class="between">
-          <view class="accent" style="font-size: 40rpx; font-weight: bold; margin-right: 16rpx;">{{item.myScore}} 分</view>
-          <view class="pin {{item.pinned ? 'pin-on' : ''}}" catchtap="togglePin" data-id="{{item.groupId}}" data-pinned="{{item.pinned}}">{{item.pinned ? '★' : '☆'}}</view>
-          <view class="pin" catchtap="hideGroup" data-id="{{item.groupId}}" data-name="{{item.name}}">×</view>
-        </view>
+    <view class="swipe-wrap" wx:for="{{list}}" wx:key="groupId">
+      <view class="swipe-actions">
+        <view class="swipe-btn" bindtap="hideGroup" data-id="{{item.groupId}}">隐藏</view>
       </view>
-      <view class="between" style="margin-top: 12rpx;">
-        <view class="subtitle">我的排名：第 {{item.myRank}} 名 · 共 {{item.memberCount}} 人</view>
-        <view class="subtitle">›</view>
+      <view class="card swipe-main {{item._swipe ? 'swiped' : ''}}" data-id="{{item.groupId}}"
+        bindtap="goGroup"
+        bindtouchstart="onSwipeStart" bindtouchend="onSwipeEnd">
+        <view class="between">
+          <view class="title" style="margin-bottom: 0;">{{item.name}}</view>
+          <view class="between">
+            <view class="accent" style="font-size: 40rpx; font-weight: bold; margin-right: 16rpx;">{{item.myScore}} 分</view>
+            <view class="pin {{item.pinned ? 'pin-on' : ''}}" catchtap="togglePin" data-id="{{item.groupId}}" data-pinned="{{item.pinned}}">{{item.pinned ? '★' : '☆'}}</view>
+          </view>
+        </view>
+        <view class="between" style="margin-top: 12rpx;">
+          <view class="subtitle">我的排名：第 {{item.myRank}} 名 · 共 {{item.memberCount}} 人</view>
+          <view class="subtitle">›</view>
+        </view>
       </view>
     </view>
   </view>
