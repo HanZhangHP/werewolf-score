@@ -48,8 +48,9 @@
         <text wx:else class="muted">-</text>
       </view>
       <view class="col" style="flex: 1.4;">
-        <text wx:if="{{item.isMe || item.isPublicDetail}}" class="sortable" bindtap="goMember" data-openid="{{item.targetOpenid}}" data-pub="1">个人数据</text>
-        <text wx:else class="muted" style="font-size: 22rpx;">隐藏</text>
+        <text wx:if="{{item.isMe}}" class="sortable" bindtap="goMember" data-openid="{{item.targetOpenid}}" data-pub="1">查看个人数据</text>
+        <text wx:elif="{{item.isPublicDetail}}" class="sortable" bindtap="goMember" data-openid="{{item.targetOpenid}}" data-pub="1">查看TA的数据</text>
+        <text wx:else class="muted" style="font-size: 22rpx;">数据已隐藏</text>
       </view>
     </view>
   </view>

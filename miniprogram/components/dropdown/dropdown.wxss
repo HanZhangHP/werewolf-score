@@ -1,0 +1,6 @@
+.dd-head { display: flex; justify-content: space-between; align-items: center; }
+.dd-arrow { color: #8a8f9e; font-size: 24rpx; }
+.dd-list { margin-top: 8rpx; border: 2rpx solid #2a3248; border-radius: 16rpx; max-height: 480rpx; background: #161b29; }
+.dd-item { padding: 20rpx 24rpx; font-size: 28rpx; color: #dfe3ee; border-bottom: 2rpx solid #1c2233; }
+.dd-item:last-child { border-bottom: none; }
+.dd-sel { color: #e8b64c; font-weight: bold; }

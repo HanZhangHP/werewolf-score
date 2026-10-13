@@ -1,1 +1,1 @@
-{"backgroundColor":"#10131c","enablePullDownRefresh":true,"navigationBarTitleText":"记分"}
+{"backgroundColor":"#10131c","enablePullDownRefresh":true,"navigationBarTitleText":"记分","usingComponents":{"dropdown":"/components/dropdown/dropdown"}}

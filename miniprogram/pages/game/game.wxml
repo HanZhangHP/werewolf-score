@@ -53,6 +53,7 @@
       </view>
     </view>
     <view class="subtitle" style="margin-top: 12rpx;">身份、输赢等为公开信息，互相 verify；MVP/SVP 投票匿名，提交后隐藏。</view>
+    <view class="btn-ghost" style="margin-top: 16rpx;" bindtap="goSubmissions">查看提交详情</view>
   </view>
 
   <!-- 我的填报 -->
@@ -60,9 +61,7 @@
     <view class="title">我的填报<text class="muted" style="font-weight: normal; font-size: 24rpx;">（提交后公开，可修改）</text></view>
 
     <text class="label">我的身份</text>
-    <picker mode="selector" range="{{roles}}" value="{{roleIdx}}" bindchange="onRoleChange">
-      <view class="input">{{roleIdx >= 0 ? roles[roleIdx] : '请选择身份'}}</view>
-    </picker>
+    <dropdown class="dd" name="role" options="{{roles}}" value="{{roleIdx}}" placeholder="请选择身份" bind:change="onRoleChange" bind:open="onDdOpen" />
     <view class="subtitle" style="margin-top: 8rpx;" wx:if="{{campText}}">阵营：{{campText}}</view>
 
     <text class="label">本局输赢</text>
@@ -72,14 +71,10 @@
     </radio-group>
 
     <text class="label">MVP 投票（必填）<text class="help" data-key="mvp" bindtap="showHelp">？</text></text>
-    <picker mode="selector" range="{{playerNames}}" value="{{mvpIdx}}" bindchange="onMvpChange">
-      <view class="input">{{mvpIdx >= 0 ? playerNames[mvpIdx] : '请选择 MVP'}}</view>
-    </picker>
+    <dropdown class="dd" name="mvp" options="{{playerNames}}" value="{{mvpIdx}}" placeholder="请选择 MVP" bind:change="onMvpChange" bind:open="onDdOpen" />
 
     <text class="label">SVP 投票（选填）<text class="help" data-key="svp" bindtap="showHelp">？</text></text>
-    <picker mode="selector" range="{{svpOptions}}" value="{{svpIdx}}" bindchange="onSvpChange">
-      <view class="input">{{svpIdx > 0 ? playerNames[svpIdx - 1] : '不选'}}</view>
-    </picker>
+    <dropdown class="dd" name="svp" options="{{svpOptions}}" value="{{svpIdx}}" placeholder="不选" bind:change="onSvpChange" bind:open="onDdOpen" />
 
     <block wx:if="{{showVote}}">
       <text class="label">投票：投对几票 / 应投几票<text class="help" data-key="vote" bindtap="showHelp">？</text></text>
@@ -126,26 +121,15 @@
 
     <block wx:if="{{showMech}}">
       <text class="label">学到什么身份</text>
-      <picker mode="selector" range="{{mechLearns}}" value="{{mechIdx}}" bindchange="onMech">
-        <view class="input">{{mechIdx >= 0 ? mechLearns[mechIdx] : '请选择'}}</view>
-      </picker>
+      <dropdown class="dd" name="mech" options="{{mechLearns}}" value="{{mechIdx}}" placeholder="请选择" bind:change="onMech" bind:open="onDdOpen" />
       <label wx:if="{{showBounce}}" style="display: block; margin-top: 16rpx;"><checkbox checked="{{poisonBounce}}" bindchange="onBounce" color="#e8b64c" /> 弹到毒（+1）<text class="help" data-key="bounce" bindtap="showHelp">？</text></label>
     </block>
 
     <view class="btn" bindtap="submit">{{submitting ? '提交中…' : (myEntry && myEntry.submitted ? '更新提交' : '提交')}}</view>
   </view>
 
-  <!-- admin 结算 -->
+  <!-- admin：删除（结算已移到提交公示页） -->
   <view class="card" wx:if="{{isAdmin && status === 'open'}}">
-    <view class="title">Admin 结算</view>
-    <view class="btn" bindtap="previewApply">预览结算（验证+算 MVP/SVP）</view>
-    <view wx:if="{{preview}}">
-      <view class="divider"></view>
-      <view class="subtitle">MVP：<text class="accent">{{preview.mvpText || '无（无人达 4 票）'}}</text></view>
-      <view class="subtitle">SVP：<text class="accent">{{preview.svpText || '无（无人达 5 票）'}}</text></view>
-      <view class="btn" style="background: #c0392b; color: #fff;" bindtap="confirmApply">确认无误，Apply</view>
-      <view class="subtitle" style="margin-top: 8rpx;">Apply 后锁定并写入排行榜，个人数据异步更新</view>
-    </view>
     <view class="btn-ghost btn-danger" style="border-color: #c0392b; color: #ff8a8a;" bindtap="deleteGame">删除本局</view>
   </view>
 

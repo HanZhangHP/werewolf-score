@@ -1,0 +1,9 @@
+<view class="dd-wrap">
+  <view class="input dd-head" bindtap="toggle">
+    <text class="{{value >= 0 ? '' : 'muted'}}">{{value >= 0 ? options[value] : placeholder}}</text>
+    <text class="dd-arrow">{{open ? '▲' : '▼'}}</text>
+  </view>
+  <scroll-view class="dd-list" scroll-y wx:if="{{open}}">
+    <view class="dd-item {{idx === value ? 'dd-sel' : ''}}" wx:for="{{options}}" wx:key="*this" data-idx="{{idx}}" bindtap="select">{{item}}</view>
+  </scroll-view>
+</view>

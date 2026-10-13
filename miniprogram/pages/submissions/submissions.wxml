@@ -1,0 +1,43 @@
+<view class="container">
+  <view class="card">
+    <view class="title">{{boardName}} · 提交情况（{{submittedCount}}/12）</view>
+    <view class="subtitle">除 MVP/SVP 投票匿名外，所有提交信息公开可查，互相 verify</view>
+  </view>
+
+  <view class="card" wx:for="{{players}}" wx:key="name" style="margin-bottom: 16rpx;">
+    <view class="between">
+      <view style="font-weight: bold;">{{item.name}}</view>
+      <text wx:if="{{item.submitted}}" class="badge-w">已提交</text>
+      <text wx:else class="muted">待提交</text>
+    </view>
+    <view wx:if="{{item.submitted}}" style="margin-top: 12rpx;">
+      <view class="between" style="margin-bottom: 8rpx;">
+        <text>身份：<text class="accent">{{item.role || '-'}}</text></text>
+        <text class="{{item.win ? 'badge-w' : 'badge-l'}}">{{item.win ? '胜' : '负'}}</text>
+      </view>
+      <view class="subtitle" wx:for="{{item.detailLines}}" wx:key="*this" wx:for-item="line">{{line}}</view>
+      <view class="subtitle">MVP：{{item.mvpVoted ? '已投' : '未投'}} · SVP：{{item.svpVoted ? '已投' : '未投'}}</view>
+    </view>
+  </view>
+
+  <!-- admin 结算：12 人齐后先算 MVP/SVP，再确认 Apply -->
+  <view class="card" wx:if="{{isAdmin && status === 'open'}}">
+    <view class="title">Admin 结算</view>
+    <view class="subtitle" wx:if="{{submittedCount < 12}}">还差 {{12 - submittedCount}} 人未提交</view>
+    <block wx:if="{{submittedCount >= 12}}">
+      <view class="btn" wx:if="{{!reveal}}" bindtap="revealMvpSvp">计算 MVP / SVP</view>
+      <block wx:if="{{reveal}}">
+        <view class="subtitle">MVP：<text class="accent">{{reveal.mvpText || '无（无人达 4 票）'}}</text></view>
+        <view class="subtitle">SVP：<text class="accent">{{reveal.svpText || '无（无人达 5 票）'}}</text></view>
+        <view class="btn" style="background: #c0392b; color: #fff; margin-top: 16rpx;" bindtap="confirmApply">确认无误，Apply</view>
+        <view class="subtitle" style="margin-top: 8rpx;">Apply 后锁定并写入排行榜，个人数据异步更新</view>
+      </block>
+    </block>
+  </view>
+
+  <view class="card" wx:if="{{status === 'applied'}}">
+    <view class="title">已结算</view>
+    <view class="subtitle">MVP：<text class="accent">{{mvpText || '无'}}</text></view>
+    <view class="subtitle">SVP：<text class="accent">{{svpText || '无'}}</text></view>
+  </view>
+</view>

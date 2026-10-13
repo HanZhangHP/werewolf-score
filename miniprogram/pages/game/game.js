@@ -41,7 +41,7 @@ Page({
     poisonResult: '', hunterResult: '', shieldHits: '',
     firstBloodWitch: false, wolfTubian: false,
     mechIdx: -1, poisonBounce: false, hitBigBrother: false,
-    preview: null, submitting: false,
+    submitting: false,
     mechLearns: MECH_LEARNS,
   },
 
@@ -169,10 +169,22 @@ Page({
     this.setData({ submitting: true });
     try {
       await call('gameSubmit', payload);
-      wx.showToast({ title: d.myEntry && d.myEntry.submitted ? '已更新' : '提交成功', icon: 'none' });
-      this.load();
+      // 提交后进入公示页：查看所有人提交的信息（MVP/SVP 匿名除外）
+      wx.navigateTo({ url: `/pages/submissions/submissions?gameId=${d.gameId}` });
     } catch (e) { /* 已 toast */ }
     this.setData({ submitting: false });
+  },
+
+  goSubmissions() {
+    wx.navigateTo({ url: `/pages/submissions/submissions?gameId=${this.data.gameId}` });
+  },
+
+  // dropdown 展开时关掉其他 dropdown
+  onDdOpen(e) {
+    const name = e.detail.name;
+    this.selectAllComponents('.dd').forEach(c => {
+      if (c.data.name !== name) c.setData({ open: false });
+    });
   },
 
   // ---- admin ----
@@ -182,35 +194,6 @@ Page({
       await call('gameSetCamp', { gameId: this.data.gameId, winnerCamp: camp });
       this.load();
     } catch (e) { /* 已 toast */ }
-  },
-
-  async previewApply() {
-    try {
-      const r = await call('gameApply', { gameId: this.data.gameId });
-      this.setData({
-        preview: {
-          ...r,
-          mvpText: (r.mvp || []).join('、'),
-          svpText: (r.svp || []).join('、'),
-        },
-      });
-    } catch (e) { this.setData({ preview: null }); }
-  },
-
-  confirmApply() {
-    wx.showModal({
-      title: '确认结算',
-      content: '结算后将按规则计算所有人分数并写入排行榜，是否继续？',
-      success: async (res) => {
-        if (!res.confirm) return;
-        try {
-          await call('gameApplyConfirm', { gameId: this.data.gameId });
-          wx.showToast({ title: '结算成功', icon: 'none' });
-          this.setData({ preview: null });
-          this.load();
-        } catch (e) { /* 已 toast */ }
-      },
-    });
   },
 
   deleteGame() {
