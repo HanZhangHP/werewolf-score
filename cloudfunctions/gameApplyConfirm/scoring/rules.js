@@ -91,6 +91,7 @@ function validateGame(players, winnerCamp) {
   if (!players.every(p => p.submitted)) errors.push('有人尚未提交');
   if (winnerCamp !== 'wolf' && winnerCamp !== 'good') errors.push('请先选择获胜阵营');
   const names = new Set(players.map(p => p.name));
+  const byName = new Map(players.map(p => [p.name, p]));
   players.forEach(p => {
     if (!p.role) errors.push(`${p.name}：未填身份`);
     if (!p.mvpVote) errors.push(`${p.name}：未投 MVP（必填）`);
@@ -99,6 +100,10 @@ function validateGame(players, winnerCamp) {
     if (isGoodRole(p.role) && p.win !== (winnerCamp === 'good')) errors.push(`${p.name}：身份为好人，输赢与获胜阵营矛盾`);
     if (p.mvpVote && !names.has(p.mvpVote)) errors.push(`${p.name}：MVP 投票对象不在本局`);
     if (p.svpVote && !names.has(p.svpVote)) errors.push(`${p.name}：SVP 投票对象不在本局`);
+    // SVP 只能投给失败方（按各自填报的输赢判定）
+    if (p.svpVote && byName.has(p.svpVote) && byName.get(p.svpVote).win) {
+      errors.push(`${p.name}：SVP 只能投给失败方（${p.svpVote} 获胜）`);
+    }
   });
   return errors;
 }
