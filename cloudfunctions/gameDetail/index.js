@@ -1,7 +1,7 @@
 // 云函数 gameDetail：一局 game 的详情
-// 入参：{ gameId }
-// 返回 { game, board, players（投票匿名：别人的 mvpVote/svpVote 隐藏，只显示是否已投；自己的完整返回）, myEntry, isAdmin }
-// MVP/SVP 投票在 apply 前对所有人保密。
+// 入参：{ gameId, asOpenid? }（asOpenid 仅管理员代填时传入）
+// 返回 { game, board, players（投票匿名：别人的 mvpVote/svpVote 隐藏，只显示是否已投；自己的完整返回）, myEntry, asEntry（管理员代填目标，完整返回）, isAdmin }
+// MVP/SVP 投票在 apply 前对所有人保密（管理员代填目标除外）。
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
@@ -37,6 +37,12 @@ exports.main = async (event) => {
       return pub;
     });
     const myEntry = (game.players || []).find(p => p._openid === OPENID) || null;
+    const isAdmin = game.createdBy === OPENID;
+    // 管理员代填：返回目标成员的完整记录（含其 MVP/SVP 投票对象，用于回填表单）
+    let asEntry = null;
+    if (event.asOpenid && isAdmin) {
+      asEntry = (game.players || []).find(p => p._openid === event.asOpenid) || null;
+    }
 
     return {
       code: 0,
@@ -51,7 +57,7 @@ exports.main = async (event) => {
           boardId: board.boardId, name: board.name, roles: board.roles || [],
           generalRules: board.generalRules || '', specialRules: board.specialRules || '',
         },
-        players, myEntry,
+        players, myEntry, asEntry,
         isAdmin: game.createdBy === OPENID,
       },
     };

@@ -6,14 +6,17 @@
 
   <!-- 一人一行 -->
   <view class="card">
-    <view class="srow" wx:for="{{players}}" wx:key="name">
-      <text class="sname">{{item.name}}</text>
-      <block wx:if="{{item.submitted}}">
-        <text class="muted"> · {{item.role}} · </text>
-        <text class="{{item.win ? 'badge-w' : 'badge-l'}}">{{item.win ? '胜' : '负'}}</text>
-        <text class="muted"> · {{item.oneLine}}</text>
-      </block>
-      <text wx:else class="muted"> · 待提交</text>
+    <view class="srow between" wx:for="{{players}}" wx:key="name">
+      <view style="flex: 1;">
+        <text class="sname">{{item.name}}</text>
+        <block wx:if="{{item.submitted}}">
+          <text class="muted"> · {{item.role}} · </text>
+          <text class="{{item.win ? 'badge-w' : 'badge-l'}}">{{item.win ? '胜' : '负'}}</text>
+          <text class="muted"> · {{item.oneLine}}</text>
+        </block>
+        <text wx:else class="muted"> · 待提交</text>
+      </view>
+      <view wx:if="{{isAdmin && !item.submitted && status === 'open'}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goDaifill" data-openid="{{item._openid}}" data-name="{{item.name}}">代填</view>
     </view>
   </view>
 

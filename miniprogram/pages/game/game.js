@@ -23,6 +23,8 @@ Page({
     gameId: '', status: 'open', winnerCamp: '',
     boardId: '', boardName: '', roles: [], generalRules: '', specialRules: '',
     players: [], myEntry: null, isAdmin: false, joined: false,
+    // 管理员代填模式：asOpenid 为代填目标
+    daifill: false, asOpenid: '', asName: '',
     showRules: false,
     // 表单
     roleIdx: -1, win: true,
@@ -35,32 +37,36 @@ Page({
     mechLearns: MECH_LEARNS,
   },
 
-  onLoad(options) { this.setData({ gameId: options.gameId }); },
+  onLoad(options) { this.setData({ gameId: options.gameId, asOpenid: options.as || '' }); },
   onShow() { this.load(); },
   onPullDownRefresh() { this.load().finally(() => wx.stopPullDownRefresh()); },
 
   async load() {
     try {
-      const d = await call('gameDetail', { gameId: this.data.gameId });
+      const d = await call('gameDetail', { gameId: this.data.gameId, asOpenid: this.data.asOpenid || undefined });
       const names = d.players.map(p => p.name);
       const details = (d.game.scoreDetails || []).map(s => ({
         ...s,
         detailText: (s.parts || []).map(x => `${x.label}${x.delta > 0 ? '+' : ''}${x.delta}`).join(' · '),
       }));
+      // 代填模式：表单对象为目标成员
+      const daifill = !!d.asEntry;
+      const formEntry = daifill ? d.asEntry : d.myEntry;
       this.setData({
         status: d.game.status, winnerCamp: d.game.winnerCamp,
         boardId: d.board.boardId, boardName: d.board.name, roles: d.board.roles,
         generalRules: d.board.generalRules, specialRules: d.board.specialRules,
-        players: d.players, myEntry: d.myEntry, isAdmin: d.isAdmin,
-        joined: !!d.myEntry,
+        players: d.players, myEntry: formEntry, isAdmin: d.isAdmin,
+        joined: daifill || !!d.myEntry,
+        daifill, asName: daifill ? d.asEntry.name : '',
         mvpList: d.game.mvp || [], svpList: d.game.svp || [],
         mvpText: (d.game.mvp || []).join('、'), svpText: (d.game.svp || []).join('、'),
         scoreDetails: details,
         playerNames: names,
         svpOptions: ['不选', ...names],
       });
-      wx.setNavigationBarTitle({ title: `${d.board.name}（${d.players.length}/12）` });
-      this.initForm(d.myEntry, names);
+      wx.setNavigationBarTitle({ title: daifill ? `代填 · ${d.asEntry.name}` : `${d.board.name}（${d.players.length}/12）` });
+      this.initForm(formEntry, names);
       this.refreshRoleFlags();
     } catch (e) { /* 已 toast */ }
   },
@@ -155,11 +161,17 @@ Page({
       mechLearn: d.mechIdx >= 0 ? MECH_LEARNS[d.mechIdx] : '',
       poisonBounce: d.poisonBounce, hitBigBrother: d.hitBigBrother,
     };
+    if (d.daifill) payload.asOpenid = d.asOpenid;
     this.setData({ submitting: true });
     try {
       await call('gameSubmit', payload);
-      // 提交后进入公示页：查看所有人提交的信息（MVP/SVP 匿名除外）
-      wx.navigateTo({ url: `/pages/submissions/submissions?gameId=${d.gameId}` });
+      if (d.daifill) {
+        // 代填完成，返回公示页
+        wx.navigateBack();
+      } else {
+        // 提交后进入公示页：查看所有人提交的信息（MVP/SVP 匿名除外）
+        wx.navigateTo({ url: `/pages/submissions/submissions?gameId=${d.gameId}` });
+      }
     } catch (e) { /* 已 toast */ }
     this.setData({ submitting: false });
   },
@@ -181,17 +193,4 @@ Page({
     } catch (e) { /* 已 toast */ }
   },
 
-  deleteGame() {
-    wx.showModal({
-      title: '删除本局',
-      content: '确定删除这一局吗？已结算的分数不会自动回滚，请谨慎。',
-      success: async (res) => {
-        if (!res.confirm) return;
-        try {
-          await call('gameDelete', { gameId: this.data.gameId });
-          wx.navigateBack();
-        } catch (e) { /* 已 toast */ }
-      },
-    });
-  },
 });

@@ -53,6 +53,12 @@ Page({
     } catch (e) { /* 已 toast */ }
   },
 
+  // admin 代填：进入 game 页代填模式
+  goDaifill(e) {
+    const { openid } = e.currentTarget.dataset;
+    wx.navigateTo({ url: `/pages/game/game?gameId=${this.data.gameId}&as=${openid}` });
+  },
+
   // admin 结算：12 人齐后可点，只验证+计算 MVP/SVP，不落库
   onSettle() {
     if (!this.data.canSettle) {

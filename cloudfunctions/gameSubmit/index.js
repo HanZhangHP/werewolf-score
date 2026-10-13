@@ -1,5 +1,5 @@
-// 云函数 gameSubmit：提交/更新自己本局的信息
-// 入参：{ gameId, role, win, mvpVote(必填), svpVote(选填), voteHit, voteTotal,
+// 云函数 gameSubmit：提交/更新本局的信息（本人提交，或管理员代填）
+// 入参：{ gameId, asOpenid?（管理员代填目标）, role, win, mvpVote(必填), svpVote(选填), voteHit, voteTotal,
 //         poisonResult, hunterResult, shieldHits, firstBloodWitch, wolfTubian,
 //         mechLearn, poisonBounce, hitBigBrother }
 // status=open 时可反复修改。返回 ok
@@ -25,8 +25,14 @@ exports.main = async (event) => {
     if (!event.mvpVote) throw new Error('MVP 投票必填');
 
     const players = game.players || [];
-    const idx = players.findIndex(p => p._openid === OPENID);
-    if (idx < 0) throw new Error('你尚未加入本局');
+    // 代填：仅管理员可为他人提交
+    let targetOpenid = OPENID;
+    if (event.asOpenid && event.asOpenid !== OPENID) {
+      if (game.createdBy !== OPENID) throw new Error('只有管理员可以代填');
+      targetOpenid = event.asOpenid;
+    }
+    const idx = players.findIndex(p => p._openid === targetOpenid);
+    if (idx < 0) throw new Error(targetOpenid === OPENID ? '你尚未加入本局' : '该成员不在本局');
 
     players[idx] = {
       ...players[idx],

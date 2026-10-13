@@ -14,15 +14,15 @@
   </view>
 
   <!-- 未加入：加入按钮 -->
-  <view class="card" wx:if="{{!joined && status === 'open'}}">
+  <view class="card" wx:if="{{!joined && status === 'open' && !daifill}}">
     <view class="empty" style="padding: 20rpx 0;">你是本局成员，点击加入这局游戏</view>
     <view class="btn" bindtap="joinGame">加入本局（{{players.length}}/12）</view>
   </view>
 
   <!-- 加入后才展示 -->
   <block wx:if="{{joined && status === 'open'}}">
-    <!-- admin：获胜阵营 -->
-    <view class="card" wx:if="{{isAdmin}}">
+    <!-- admin：获胜阵营（代填模式不显示） -->
+    <view class="card" wx:if="{{isAdmin && !daifill}}">
       <view class="title">获胜阵营</view>
       <view class="between">
         <view class="btn-ghost {{winnerCamp === 'good' ? 'sortable' : ''}}" style="flex: 1; margin-right: 12rpx; {{winnerCamp === 'good' ? 'border-color: #e8b64c;' : ''}}" bindtap="setCamp" data-camp="good">好人阵营胜</view>
@@ -33,7 +33,7 @@
 
     <!-- 填写本局数据 -->
     <view class="card form-card">
-      <view class="title">填写本局数据<text class="muted" style="font-weight: normal; font-size: 24rpx;">（提交后公开，可修改）</text></view>
+      <view class="title">{{daifill ? '代填 · ' + asName : '填写本局数据'}}<text class="muted" style="font-weight: normal; font-size: 24rpx;">（提交后公开，可修改）</text></view>
 
       <text class="label">我的身份</text>
       <dropdown class="dd" name="role" options="{{roles}}" value="{{roleIdx}}" placeholder="请选择身份" bind:change="onRoleChange" bind:open="onDdOpen" />
@@ -102,11 +102,6 @@
       <view class="btn" bindtap="submit">{{submitting ? '提交中…' : (myEntry && myEntry.submitted ? '更新提交' : '提交')}}</view>
     </view>
   </block>
-
-  <!-- admin：删除 -->
-  <view class="card" wx:if="{{isAdmin && status === 'open'}}">
-    <view class="btn-ghost btn-danger" style="border-color: #c0392b; color: #ff8a8a;" bindtap="deleteGame">删除本局</view>
-  </view>
 
   <!-- 已结算展示 -->
   <view class="card" wx:if="{{status === 'applied'}}">
