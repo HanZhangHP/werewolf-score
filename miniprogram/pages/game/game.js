@@ -25,7 +25,7 @@ Page({
     players: [], myEntry: null, isAdmin: false, joined: false,
     // 管理员代填模式：asOpenid 为代填目标
     daifill: false, asOpenid: '', asName: '',
-    showRules: false,
+    showRules: true,
     // 表单
     roleIdx: -1, win: true,
     mvpIdx: -1, svpIdx: 0,

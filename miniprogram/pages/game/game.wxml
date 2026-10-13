@@ -15,7 +15,7 @@
 
   <!-- 未加入：加入按钮 -->
   <view class="card" wx:if="{{!joined && status === 'open' && !daifill}}">
-    <view class="empty" style="padding: 20rpx 0;">你是本局成员，点击加入这局游戏</view>
+    <view class="empty" style="padding: 20rpx 0;">点击加入游戏</view>
     <view class="btn" bindtap="joinGame">加入本局（{{players.length}}/12）</view>
   </view>
 
