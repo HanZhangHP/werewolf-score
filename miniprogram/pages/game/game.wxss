@@ -1,2 +1,8 @@
 /* 记分页面样式复用全局 */
 radio-group label, .card label { font-size: 28rpx; }
+/* 填报区行高放宽 */
+.form-card .label { line-height: 48rpx; }
+.form-card .subtitle { line-height: 44rpx; }
+.form-card radio-group label { line-height: 56rpx; }
+.form-card .input { padding-top: 24rpx; padding-bottom: 24rpx; }
+.form-card .dd { margin-bottom: 8rpx; }

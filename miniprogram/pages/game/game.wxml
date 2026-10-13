@@ -29,7 +29,7 @@
     <view class="subtitle" style="margin-top: 12rpx;">当前：{{winnerCamp === 'wolf' ? '狼人阵营胜' : winnerCamp === 'good' ? '好人阵营胜' : '未选择'}}</view>
   </view>
 
-  <!-- 12 人 slots（公开信息，所有人互相 verify） -->
+  <!-- 12 人 slots（公开信息） -->
   <view class="card">
     <view class="title">本局成员（{{players.length}}/12）</view>
     <view class="table-header">
@@ -52,17 +52,16 @@
         <text wx:else class="muted">待提交</text>
       </view>
     </view>
-    <view class="subtitle" style="margin-top: 12rpx;">身份、输赢等为公开信息，互相 verify；MVP/SVP 投票匿名，提交后隐藏。</view>
+    <view class="subtitle" style="margin-top: 12rpx;">身份、输赢等提交后公开；MVP/SVP 投票匿名。</view>
     <view class="btn-ghost" style="margin-top: 16rpx;" bindtap="goSubmissions">查看提交详情</view>
   </view>
 
-  <!-- 我的填报 -->
-  <view class="card" wx:if="{{joined && status === 'open'}}">
-    <view class="title">我的填报<text class="muted" style="font-weight: normal; font-size: 24rpx;">（提交后公开，可修改）</text></view>
+  <!-- 填写本局数据 -->
+  <view class="card form-card" wx:if="{{joined && status === 'open'}}">
+    <view class="title">填写本局数据<text class="muted" style="font-weight: normal; font-size: 24rpx;">（提交后公开，可修改）</text></view>
 
     <text class="label">我的身份</text>
     <dropdown class="dd" name="role" options="{{roles}}" value="{{roleIdx}}" placeholder="请选择身份" bind:change="onRoleChange" bind:open="onDdOpen" />
-    <view class="subtitle" style="margin-top: 8rpx;" wx:if="{{campText}}">阵营：{{campText}}</view>
 
     <text class="label">本局输赢</text>
     <radio-group bindchange="onWinChange">

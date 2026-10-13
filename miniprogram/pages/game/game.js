@@ -1,4 +1,4 @@
-// 一局 game：填表 / 互相 verify / admin 预览结算
+// 一局 game：填表 / admin 预览结算
 const { call } = require('../../utils/api');
 
 const WOLF_ROLES = ['小狼', '狼王', '机械狼'];
@@ -17,16 +17,6 @@ const HELP = {
   bounce: '机械守卫守了女巫毒的同一人，女巫被反弹死，+1。',
   bigBrother: '小狼误刀大哥（小狼与大哥不见面），-1。',
 };
-
-function campOf(role) {
-  if (WOLF_ROLES.includes(role)) return 'wolf';
-  if (role === '混子') return 'flex';
-  if (role) return 'good';
-  return '';
-}
-function campText(c) {
-  return c === 'wolf' ? '狼人阵营' : c === 'good' ? '好人阵营' : c === 'flex' ? '混子（自定输赢）' : '未选';
-}
 
 Page({
   data: {
@@ -138,7 +128,6 @@ Page({
   refreshRoleFlags() {
     const role = this.curRole();
     this.setData({
-      campText: campText(campOf(role)),
       showPoison: role === '女巫',
       showHunter: role === '猎人',
       showShield: role === '守卫',

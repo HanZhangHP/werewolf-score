@@ -1,7 +1,7 @@
 <view class="container">
   <view class="card">
     <view class="title">{{boardName}} · 提交情况（{{submittedCount}}/12）</view>
-    <view class="subtitle">除 MVP/SVP 投票匿名外，所有提交信息公开可查，互相 verify</view>
+    <view class="subtitle">除 MVP/SVP 投票匿名外，所有提交信息公开可查</view>
   </view>
 
   <view class="card" wx:for="{{players}}" wx:key="name" style="margin-bottom: 16rpx;">
