@@ -1,0 +1,17 @@
+<view class="container">
+  <view class="card">
+    <view class="title">创建积分局</view>
+    <text class="label">积分局名称</text>
+    <input class="input" placeholder="请输入名称" value="{{name}}" bindinput="onNameInput" maxlength="30" />
+
+    <text class="label">你在局内的昵称<text class="muted">（局内唯一，创建后不可改）</text></text>
+    <input class="input" type="nickname" placeholder="点一下使用微信昵称" value="{{memberName}}" bindinput="onMemberNameInput" maxlength="20" />
+
+    <text class="label">头像（可选）</text>
+    <button class="btn-ghost" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">选择头像</button>
+    <image wx:if="{{avatarUrl}}" class="avatar-preview" src="{{avatarUrl}}" mode="aspectFill"></image>
+
+    <view class="btn" bindtap="submit">创建{{submitting ? '中…' : ''}}</view>
+  </view>
+  <view class="subtitle" style="text-align: center;">你将成为该局的群主，可移除成员</view>
+</view>

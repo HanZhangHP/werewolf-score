@@ -1,0 +1,92 @@
+// 云函数 groupDetail：积分局 dashboard 数据
+// 入参：{ groupId }
+// 返回 { group, overall{总局数，好人胜率，狼人胜率}, members（按总分倒序，含排名与近5场）, myRank, recentGames, isOwner }
+const cloud = require('wx-server-sdk');
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+const db = cloud.database();
+const { ensureBoards } = require('../scoring/rules');
+
+exports.main = async (event) => {
+  const { OPENID } = cloud.getWXContext();
+  try {
+    const { groupId } = event;
+    if (!groupId) throw new Error('缺少 groupId');
+
+    const me = await db.collection('members').where({ groupId, _openid: OPENID }).get();
+    if (!me.data.length) throw new Error('你不是该局成员');
+
+    const g = await db.collection('groups').doc(groupId).get();
+    const group = g.data;
+
+    const membersRes = await db.collection('members')
+      .where({ groupId }).orderBy('totalScore', 'desc').get();
+    const members = membersRes.data;
+
+    // 近5场走势：取最近 30 场 applied game
+    const gamesRes = await db.collection('games')
+      .where({ groupId, status: 'applied' })
+      .orderBy('date', 'desc').limit(30).get();
+    const formMap = {};
+    members.forEach(m => { formMap[m._openid] = []; });
+    for (const game of gamesRes.data) {
+      (game.players || []).forEach(p => {
+        if (formMap[p._openid] && formMap[p._openid].length < 5) {
+          formMap[p._openid].push(p.win ? 'W' : 'L');
+        }
+      });
+    }
+
+    const membersOut = members.map((m, i) => ({
+      name: m.name, avatarUrl: m.avatarUrl,
+      totalScore: m.totalScore, gamesPlayed: m.gamesPlayed, wins: m.wins,
+      winRate: m.gamesPlayed ? Math.round((m.wins / m.gamesPlayed) * 100) : 0,
+      mvps: m.mvps, svps: m.svps,
+      form: (formMap[m._openid] || []).join(''),
+      isPublicDetail: !!m.isPublicDetail,
+      isMe: m._openid === OPENID,
+      targetOpenid: m._openid,
+      rank: i + 1,
+    }));
+
+    // 整局 overall
+    const allGames = await db.collection('games')
+      .where({ groupId, status: 'applied' }).get();
+    const total = allGames.data.length;
+    const goodWins = allGames.data.filter(x => x.winnerCamp === 'good').length;
+    const wolfWins = allGames.data.filter(x => x.winnerCamp === 'wolf').length;
+    const overall = {
+      totalGames: total,
+      goodWinRate: total ? Math.round((goodWins / total) * 100) : 0,
+      wolfWinRate: total ? Math.round((wolfWins / total) * 100) : 0,
+    };
+
+    // 板子名映射
+    await ensureBoards(db);
+    const boardsRes = await db.collection('boards').get();
+    const boardNameMap = {};
+    boardsRes.data.forEach(b => { boardNameMap[b.boardId] = b.name; });
+
+    const recentGames = allGames.data
+      .sort((a, b) => new Date(b.date) - new Date(a.date))
+      .slice(0, 20)
+      .map(x => ({
+        gameId: x._id, date: x.date, boardName: boardNameMap[x.boardId] || x.boardId,
+        winnerCamp: x.winnerCamp,
+        mvpText: (x.mvp || []).join('、'), svpText: (x.svp || []).join('、'),
+      }));
+
+    return {
+      code: 0,
+      data: {
+        group: { groupId, name: group.name, inviteCode: group.inviteCode },
+        overall, members: membersOut,
+        myRank: membersOut.findIndex(m => m.isMe) + 1,
+        recentGames,
+        isOwner: group.ownerOpenid === OPENID,
+      },
+    };
+  } catch (e) {
+    console.error('groupDetail 失败', e);
+    return { code: 1, msg: e.message || '加载失败，请重试' };
+  }
+};

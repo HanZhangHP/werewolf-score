@@ -1,0 +1,56 @@
+// 云函数 gameSubmit：提交/更新自己本局的信息
+// 入参：{ gameId, role, win, mvpVote(必填), svpVote(选填), voteHit, voteTotal,
+//         poisonResult, hunterResult, shieldHits, firstBloodWitch, wolfTubian,
+//         mechLearn, poisonBounce, hitBigBrother }
+// status=open 时可反复修改。返回 ok
+const cloud = require('wx-server-sdk');
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+const db = cloud.database();
+const { ensureBoards } = require('../scoring/rules');
+
+exports.main = async (event) => {
+  const { OPENID } = cloud.getWXContext();
+  try {
+    const { gameId } = event;
+    if (!gameId) throw new Error('缺少 gameId');
+    const gRes = await db.collection('games').doc(gameId).get();
+    const game = gRes.data;
+    if (!game) throw new Error('该局不存在');
+    if (game.status !== 'open') throw new Error('该局已锁定，无法修改');
+
+    await ensureBoards(db);
+    const bRes = await db.collection('boards').where({ boardId: game.boardId }).get();
+    const roles = (bRes.data[0] && bRes.data[0].roles) || [];
+    if (!event.role || !roles.includes(event.role)) throw new Error('请选择身份');
+    if (!event.mvpVote) throw new Error('MVP 投票必填');
+
+    const players = game.players || [];
+    const idx = players.findIndex(p => p._openid === OPENID);
+    if (idx < 0) throw new Error('你尚未加入本局');
+
+    players[idx] = {
+      ...players[idx],
+      role: event.role,
+      win: !!event.win,
+      mvpVote: (event.mvpVote || '').trim(),
+      svpVote: (event.svpVote || '').trim(),
+      voteHit: Math.max(0, parseInt(event.voteHit || 0, 10) || 0),
+      voteTotal: Math.max(0, parseInt(event.voteTotal || 0, 10) || 0),
+      poisonResult: event.poisonResult || '',
+      hunterResult: event.hunterResult || '',
+      shieldHits: Math.max(0, parseInt(event.shieldHits || 0, 10) || 0),
+      firstBloodWitch: !!event.firstBloodWitch,
+      wolfTubian: !!event.wolfTubian,
+      mechLearn: event.mechLearn || '',
+      poisonBounce: !!event.poisonBounce,
+      hitBigBrother: !!event.hitBigBrother,
+      submitted: true,
+      updated: db.serverDate(),
+    };
+    await db.collection('games').doc(gameId).update({ data: { players } });
+    return { code: 0, data: {} };
+  } catch (e) {
+    console.error('gameSubmit 失败', e);
+    return { code: 1, msg: e.message || '提交失败，请重试' };
+  }
+};

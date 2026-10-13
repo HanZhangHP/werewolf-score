@@ -1,0 +1,60 @@
+<view class="container">
+  <view wx:if="{{hidden}}" class="card">
+    <view class="empty">{{name}} 隐藏了详细数据</view>
+  </view>
+
+  <view wx:else>
+    <view class="card" wx:if="{{isMe}}">
+      <view class="between">
+        <view>
+          <view class="title" style="margin-bottom: 0;">我的详细数据</view>
+          <view class="subtitle">允许局内其他人查看</view>
+        </view>
+        <switch checked="{{isPublicDetail}}" bindchange="onTogglePublic" color="#e8b64c" />
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="between">
+        <view class="col"><view class="accent" style="font-size: 36rpx; font-weight: bold;">{{totalScore}}</view><view class="subtitle">总分</view></view>
+        <view class="col"><view class="accent" style="font-size: 36rpx; font-weight: bold;">{{gamesPlayed}}</view><view class="subtitle">局数</view></view>
+        <view class="col"><view class="accent" style="font-size: 36rpx; font-weight: bold;">{{mvps}}</view><view class="subtitle">MVP</view></view>
+        <view class="col"><view class="accent" style="font-size: 36rpx; font-weight: bold;">{{svps}}</view><view class="subtitle">SVP</view></view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="title">分角色战绩</view>
+      <view wx:if="{{roleList.length === 0}}" class="empty">暂无对局数据</view>
+      <view class="table-header">
+        <view class="col col-left">角色</view><view class="col">局数</view><view class="col">胜场</view><view class="col">胜率</view>
+      </view>
+      <view class="table-row" wx:for="{{roleList}}" wx:key="role">
+        <view class="col col-left">{{item.role}}</view>
+        <view class="col">{{item.games}}</view>
+        <view class="col">{{item.wins}}</view>
+        <view class="col">{{item.rate}}%</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="title">专项数据</view>
+      <view class="table-row">
+        <view class="col col-left">女巫毒中狼</view>
+        <view class="col">{{poison.hit}} / {{poison.total}}</view>
+      </view>
+      <view class="table-row">
+        <view class="col col-left">好人投票正确率</view>
+        <view class="col">{{voteRateText}}<text class="muted">（{{voteRate.hit}}/{{voteRate.total}}）</text></view>
+      </view>
+      <view class="table-row">
+        <view class="col col-left">守卫守中总数</view>
+        <view class="col">{{shieldTotal}} 次</view>
+      </view>
+      <view class="table-row">
+        <view class="col col-left">猎人带走狼</view>
+        <view class="col">{{hunterHits}} 次</view>
+      </view>
+    </view>
+  </view>
+</view>

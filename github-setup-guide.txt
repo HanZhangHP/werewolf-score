@@ -1,0 +1,35 @@
+GitHub 协作说明（v1 到手之后按这几步走）
+
+第一步：建私有仓库
+1. 登录 github.com，右上角 + 号 → New repository
+2. Repository name 随便起，比如 werewolf-score
+3. 选 Private（私有），不要勾 Add a README（保持空仓库，后面最省事）
+4. 点 Create repository，建好后把页面上的仓库地址复制下来，
+   长这样：https://github.com/你的用户名/werewolf-score.git
+
+第二步：把本地项目推上去（Mac 终端里执行）
+cd 到你的小程序项目目录（就是开发者工具里导入的那个目录），然后逐行执行：
+
+git init
+git add .
+git commit -m "werewolf v1"
+git branch -M main
+git remote add origin https://github.com/你的用户名/werewolf-score.git
+git push -u origin main
+
+push 时会弹登录框：用户名填你的 GitHub 用户名，密码填 Personal Access Token（不是登录密码）。
+Token 获取：GitHub 右上角头像 → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token，
+Repository access 选 Only select repositories 勾上 werewolf-score，Permissions 里把 Contents 设为 Read and write，生成后复制下来。
+Token 只显示一次，丢了就重新生成一个。
+
+第三步：给我推送权限
+把上面那个 token 发我一次，我配好之后你随时可以在 GitHub 上 revoke 掉。
+之后流程就是：我改完告诉你 → 你在终端里 git pull → 回开发者工具点"编译"，即时看效果。
+你本地改了东西想同步给我：git add . / git commit -m "说明" / git push，我这边能看到。
+
+两条注意事项
+1. 云函数目录里 npm install 出来的 node_modules 不用进仓库，费时间。建仓库后在项目根目录加一个 .gitignore 文件，
+   里面写两行：node_modules/ 和 project.private.config.json（这个是你本机的工具配置，别人不需要）。
+   加完之后执行：git rm -r --cached . 2>/dev/null; git add .; git commit -m "add gitignore"; git push
+2. 以后我俩同时改代码：你 pull 之前先把你本地的改动 commit + push，或者告诉我一声，我先停手，
+   避免同一个文件两边一起改出冲突。大部分时候是你只管 pull，我只管 push，不会撞车。

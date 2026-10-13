@@ -1,0 +1,4 @@
+# .gitignore（狼人杀积分小程序）
+node_modules/
+project.private.config.json
+.DS_Store

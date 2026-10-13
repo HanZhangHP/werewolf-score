@@ -1,0 +1,76 @@
+<view class="container">
+  <!-- 局信息 -->
+  <view class="card">
+    <view class="between">
+      <view>
+        <view class="title">{{groupName}}</view>
+        <view class="subtitle">邀请码：<text class="accent">{{inviteCode}}</text>（点复制分享给朋友）</view>
+      </view>
+      <view class="btn-small btn-ghost" bindtap="copyCode">复制</view>
+    </view>
+    <view class="divider"></view>
+    <view class="between">
+      <view class="col"><view class="accent" style="font-size: 36rpx; font-weight: bold;">{{overall.totalGames}}</view><view class="subtitle">总局数</view></view>
+      <view class="col"><view class="accent" style="font-size: 36rpx; font-weight: bold;">{{overall.goodWinRate}}%</view><view class="subtitle">好人胜率</view></view>
+      <view class="col"><view class="accent" style="font-size: 36rpx; font-weight: bold;">{{overall.wolfWinRate}}%</view><view class="subtitle">狼人胜率</view></view>
+      <view class="col"><view class="accent" style="font-size: 36rpx; font-weight: bold;">{{myRank || '-'}}</view><view class="subtitle">我的排名</view></view>
+    </view>
+  </view>
+
+  <!-- 排行榜 -->
+  <view class="card">
+    <view class="title">积分榜</view>
+    <view class="table-header">
+      <view class="col" style="flex: 0.6;">排名</view>
+      <view class="col col-left" style="flex: 1.6;">昵称</view>
+      <view class="col sortable" bindtap="onSort" data-key="totalScore">分数{{sortKey === 'totalScore' ? (sortDesc ? '▼' : '▲') : ''}}</view>
+      <view class="col sortable" bindtap="onSort" data-key="gamesPlayed">局数{{sortKey === 'gamesPlayed' ? (sortDesc ? '▼' : '▲') : ''}}</view>
+      <view class="col sortable" bindtap="onSort" data-key="winRate">胜率{{sortKey === 'winRate' ? (sortDesc ? '▼' : '▲') : ''}}</view>
+      <view class="col sortable" bindtap="onSort" data-key="mvps">MVP{{sortKey === 'mvps' ? (sortDesc ? '▼' : '▲') : ''}}</view>
+      <view class="col sortable" bindtap="onSort" data-key="svps">SVP{{sortKey === 'svps' ? (sortDesc ? '▼' : '▲') : ''}}</view>
+      <view class="col" style="flex: 1.4;">近况</view>
+      <view class="col" style="flex: 1;">个人</view>
+    </view>
+    <view wx:if="{{members.length === 0}}" class="empty">还没有成员，快分享邀请码叫朋友来吧</view>
+    <view class="table-row" wx:for="{{members}}" wx:key="name" wx:for-index="idx">
+      <view class="col" style="flex: 0.6;">{{idx + 1}}</view>
+      <view class="col col-left" style="flex: 1.6;">
+        {{item.name}}<text wx:if="{{item.isMe}}" class="accent">（我）</text>
+        <text wx:if="{{isOwner && !item.isMe}}" class="muted" style="font-size: 22rpx;" bindtap="removeMember" data-openid="{{item.targetOpenid}}" data-name="{{item.name}}"> ·移除</text>
+      </view>
+      <view class="col accent" style="font-weight: bold;">{{item.totalScore}}</view>
+      <view class="col">{{item.gamesPlayed}}</view>
+      <view class="col">{{item.winRate}}%</view>
+      <view class="col">{{item.mvps}}</view>
+      <view class="col">{{item.svps}}</view>
+      <view class="col" style="flex: 1.4; font-size: 22rpx;">
+        <text wx:if="{{item.form}}" class="badge-w" style="letter-spacing: 2rpx;">{{item.form}}</text>
+        <text wx:else class="muted">-</text>
+      </view>
+      <view class="col" style="flex: 1;">
+        <text wx:if="{{item.isMe || item.isPublicDetail}}" class="sortable" bindtap="goMember" data-openid="{{item.targetOpenid}}" data-pub="1">查看</text>
+        <text wx:else class="muted" style="font-size: 22rpx;">隐藏</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="btn" bindtap="recordGame">记一场</view>
+  <button class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享邀请朋友</button>
+
+  <!-- 历史对局 -->
+  <view class="card" style="margin-top: 24rpx;" wx:if="{{recentGames.length > 0}}">
+    <view class="title">历史对局</view>
+    <view class="table-row" wx:for="{{recentGames}}" wx:key="gameId" bindtap="goGame" data-id="{{item.gameId}}">
+      <view class="col col-left" style="flex: 2;">{{item.boardName}}</view>
+      <view class="col" style="flex: 1.4;">
+        <text wx:if="{{item.winnerCamp === 'wolf'}}" class="tag tag-wolf">狼胜</text>
+        <text wx:else class="tag tag-good">好人胜</text>
+      </view>
+      <view class="col col-left" style="flex: 2.4; font-size: 24rpx;">
+        <text wx:if="{{item.mvpText}}">MVP:{{item.mvpText}}</text>
+        <text wx:if="{{item.svpText}}"> SVP:{{item.svpText}}</text>
+      </view>
+      <view class="col muted" style="flex: 0.6;">›</view>
+    </view>
+  </view>
+</view>

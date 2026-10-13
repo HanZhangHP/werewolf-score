@@ -1,0 +1,2 @@
+/* 记分页面样式复用全局 */
+radio-group label, .card label { font-size: 28rpx; }

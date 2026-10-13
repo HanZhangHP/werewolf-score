@@ -1,0 +1,22 @@
+<view class="container">
+  <view class="between" style="margin-bottom: 24rpx;">
+    <view class="btn" style="flex: 1; margin-right: 12rpx; margin-top: 0;" bindtap="goCreate">创建积分局</view>
+    <view class="btn-ghost" style="flex: 1; margin-left: 12rpx; margin-top: 0;" bindtap="goJoin">加入积分局</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+  <view wx:elif="{{list.length === 0}}" class="empty">还没有加入任何积分局\n点上方按钮创建或加入一个吧</view>
+
+  <view wx:else>
+    <view class="card" wx:for="{{list}}" wx:key="groupId" bindtap="goGroup" data-id="{{item.groupId}}">
+      <view class="between">
+        <view class="title" style="margin-bottom: 0;">{{item.name}}</view>
+        <view class="accent" style="font-size: 40rpx; font-weight: bold;">{{item.myScore}} 分</view>
+      </view>
+      <view class="between" style="margin-top: 12rpx;">
+        <view class="subtitle">我的排名：第 {{item.myRank}} 名 · 共 {{item.memberCount}} 人</view>
+        <view class="subtitle">›</view>
+      </view>
+    </view>
+  </view>
+</view>
