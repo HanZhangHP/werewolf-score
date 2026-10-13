@@ -1,0 +1,4 @@
+/* 提交公示页：一人一行 */
+.srow { padding: 18rpx 0; border-bottom: 2rpx solid #1c2233; font-size: 28rpx; line-height: 1.6; }
+.srow:last-child { border-bottom: none; }
+.sname { font-weight: bold; }

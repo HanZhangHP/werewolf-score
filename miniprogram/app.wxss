@@ -30,6 +30,7 @@ page {
   margin-top: 24rpx;
 }
 .btn:active { opacity: 0.85; }
+.btn-disabled { background: #3a4152; color: #8a8f9e; }
 .btn-ghost {
   background: transparent;
   color: #e8b64c;

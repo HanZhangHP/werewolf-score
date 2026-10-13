@@ -1,5 +1,5 @@
-// 提交公示页：所有人提交的信息公开可查（MVP/SVP 投票除外，始终匿名）
-// admin 在 12 人齐后：先"计算 MVP/SVP"（只验证+计算，不落库），再"确认并 Apply"（落库）
+// 提交公示页：所有人提交的信息公开可查（MVP/SVP 投票始终匿名，显示为"隐藏"）
+// admin 在 12 人齐后点"结算"（只验证+计算，不落库），再"确认结算"（落库）
 const { call } = require('../../utils/api');
 
 const POISON_TEXT = { hitWolf: '毒杀狼', hitGod: '毒杀神', blind: '盲毒', none: '未开毒' };
@@ -22,7 +22,7 @@ function detailLines(p) {
 Page({
   data: {
     gameId: '', boardName: '', status: 'open',
-    players: [], submittedCount: 0, isAdmin: false,
+    players: [], submittedCount: 0, isAdmin: false, canSettle: false,
     reveal: null, mvpText: '', svpText: '',
   },
 
@@ -33,16 +33,19 @@ Page({
   async load() {
     try {
       const d = await call('gameDetail', { gameId: this.data.gameId });
-      const players = (d.players || []).map(p => ({
-        ...p,
-        detailLines: p.submitted ? detailLines(p) : [],
-      }));
+      const players = (d.players || []).map(p => {
+        const lines = p.submitted ? detailLines(p) : [];
+        if (p.submitted) lines.push('MVP/SVP 隐藏');
+        return { ...p, oneLine: lines.join(' · ') };
+      });
+      const submittedCount = players.filter(p => p.submitted).length;
       this.setData({
         boardName: d.board.name,
         status: d.game.status,
         players,
-        submittedCount: players.filter(p => p.submitted).length,
+        submittedCount,
         isAdmin: d.isAdmin,
+        canSettle: d.isAdmin && d.game.status === 'open' && submittedCount >= 12,
         mvpText: (d.game.mvp || []).join('、'),
         svpText: (d.game.svp || []).join('、'),
       });
@@ -50,7 +53,15 @@ Page({
     } catch (e) { /* 已 toast */ }
   },
 
-  // admin 第一步：只验证+计算 MVP/SVP，不落库
+  // admin 结算：12 人齐后可点，只验证+计算 MVP/SVP，不落库
+  onSettle() {
+    if (!this.data.canSettle) {
+      wx.showToast({ title: `还有 ${12 - this.data.submittedCount} 人未提交`, icon: 'none' });
+      return;
+    }
+    this.revealMvpSvp();
+  },
+
   async revealMvpSvp() {
     try {
       const r = await call('gameApply', { gameId: this.data.gameId });
