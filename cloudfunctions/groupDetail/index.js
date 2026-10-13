@@ -6,6 +6,17 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const { ensureBoards } = require('../scoring/rules');
 
+// 集合可能尚不存在（新局还没建过 game）→ 查空集合会抛 DATABASE_COLLECTION_NOT_EXIST，视为查到空
+async function safeGet(q) {
+  try { return await q.get(); }
+  catch (e) {
+    const notExist = e && (e.errCode === -502005 ||
+      /DATABASE_COLLECTION_NOT_EXIST/.test(String(e.message || e.errMsg || '')));
+    if (notExist) return { data: [] };
+    throw e;
+  }
+}
+
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
   try {
@@ -23,9 +34,9 @@ exports.main = async (event) => {
     const members = membersRes.data;
 
     // 近5场走势：取最近 30 场 applied game
-    const gamesRes = await db.collection('games')
+    const gamesRes = await safeGet(db.collection('games')
       .where({ groupId, status: 'applied' })
-      .orderBy('date', 'desc').limit(30).get();
+      .orderBy('date', 'desc').limit(30));
     const formMap = {};
     members.forEach(m => { formMap[m._openid] = []; });
     for (const game of gamesRes.data) {
@@ -49,8 +60,8 @@ exports.main = async (event) => {
     }));
 
     // 整局 overall
-    const allGames = await db.collection('games')
-      .where({ groupId, status: 'applied' }).get();
+    const allGames = await safeGet(db.collection('games')
+      .where({ groupId, status: 'applied' }));
     const total = allGames.data.length;
     const goodWins = allGames.data.filter(x => x.winnerCamp === 'good').length;
     const wolfWins = allGames.data.filter(x => x.winnerCamp === 'wolf').length;

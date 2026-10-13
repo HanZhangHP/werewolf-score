@@ -4,11 +4,22 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
+// 集合可能尚不存在（新用户/新局）→ 查空集合会抛 DATABASE_COLLECTION_NOT_EXIST，视为查到空
+async function safeGet(q) {
+  try { return await q.get(); }
+  catch (e) {
+    const notExist = e && (e.errCode === -502005 ||
+      /DATABASE_COLLECTION_NOT_EXIST/.test(String(e.message || e.errMsg || '')));
+    if (notExist) return { data: [] };
+    throw e;
+  }
+}
+
 exports.main = async () => {
   const { OPENID } = cloud.getWXContext();
   try {
-    const myMembers = await db.collection('members')
-      .where({ _openid: OPENID }).orderBy('joinedAt', 'desc').get();
+    const myMembers = await safeGet(db.collection('members')
+      .where({ _openid: OPENID }).orderBy('joinedAt', 'desc'));
     const list = [];
     for (const m of myMembers.data) {
       const g = await db.collection('groups').doc(m.groupId).get().catch(() => null);
