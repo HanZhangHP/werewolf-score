@@ -1,12 +1,24 @@
 <view class="container">
   <view class="title">选择板子</view>
-  <view class="subtitle">共 {{boards.length}} 个板子，点选后创建本局</view>
+  <view class="subtitle">先选板子，再指定获胜阵营，然后创建本局</view>
   <view wx:if="{{boards.length === 0}}" class="empty">暂无板子</view>
-  <view wx:for="{{boards}}" wx:key="boardId" class="card" bindtap="onSelect" data-id="{{item.boardId}}">
+  <view wx:for="{{boards}}" wx:key="boardId"
+    class="card {{item.boardId === selectedBoardId ? 'card-sel' : ''}}"
+    bindtap="onSelect" data-id="{{item.boardId}}">
     <view class="between">
       <view class="title" style="margin: 0;">{{item.name}}</view>
-      <view class="accent">→</view>
+      <view class="accent">{{item.boardId === selectedBoardId ? '✓' : '→'}}</view>
     </view>
     <view class="subtitle">{{item.rolesText}}</view>
+  </view>
+
+  <!-- 获胜阵营：admin 开局一次指定，之后所有人共用 -->
+  <view class="card" wx:if="{{selectedBoardId}}">
+    <view class="title">获胜阵营</view>
+    <view class="between">
+      <view class="btn-ghost {{winnerCamp === 'good' ? 'sortable' : ''}}" style="flex: 1; margin-right: 12rpx; {{winnerCamp === 'good' ? 'border-color: #e8b64c;' : ''}}" bindtap="setCamp" data-camp="good">好人阵营胜</view>
+      <view class="btn-ghost {{winnerCamp === 'wolf' ? 'sortable' : ''}}" style="flex: 1; margin-left: 12rpx; {{winnerCamp === 'wolf' ? 'border-color: #e8b64c;' : ''}}" bindtap="setCamp" data-camp="wolf">狼人阵营胜</view>
+    </view>
+    <view class="btn" style="margin-top: 24rpx;" bindtap="onCreate">创建本局</view>
   </view>
 </view>

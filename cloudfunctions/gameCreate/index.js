@@ -1,5 +1,5 @@
-// 云函数 gameCreate：在积分局下创建一局 game（选板子）
-// 入参：{ groupId, boardId }
+// 云函数 gameCreate：在积分局下创建一局 game（选板子 + admin 指定获胜阵营）
+// 入参：{ groupId, boardId, winnerCamp: 'good' | 'wolf' }
 // 建 game 者即为该 game 的 admin。返回 { gameId }
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
@@ -9,8 +9,9 @@ const { ensureBoards, ensureCollection, BOARDS } = require('./scoring/rules');
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
   try {
-    const { groupId, boardId } = event;
+    const { groupId, boardId, winnerCamp } = event;
     if (!groupId) throw new Error('缺少 groupId');
+    if (winnerCamp !== 'good' && winnerCamp !== 'wolf') throw new Error('请选择获胜阵营');
     const me = await db.collection('members').where({ groupId, openid: OPENID }).get();
     if (!me.data.length) throw new Error('你不是该局成员');
 
@@ -23,7 +24,7 @@ exports.main = async (event) => {
     const g = await db.collection('games').add({
       data: {
         groupId, boardId, date: db.serverDate(), status: 'open',
-        winnerCamp: '', players: [], mvp: [], svp: [], scoreDetails: [],
+        winnerCamp, players: [], mvp: [], svp: [], scoreDetails: [],
         createdBy: OPENID, createdAt: db.serverDate(),
       },
     });

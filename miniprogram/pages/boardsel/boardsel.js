@@ -2,7 +2,7 @@
 const { call } = require('../../utils/api');
 
 Page({
-  data: { groupId: '', boards: [] },
+  data: { groupId: '', boards: [], selectedBoardId: '', winnerCamp: '' },
 
   onLoad(options) {
     this.setData({ groupId: options.groupId || '' });
@@ -22,11 +22,24 @@ Page({
     wx.hideLoading();
   },
 
-  async onSelect(e) {
-    const boardId = e.currentTarget.dataset.id;
+  // 第一步：选板子（只选中，不立即创建）
+  onSelect(e) {
+    this.setData({ selectedBoardId: e.currentTarget.dataset.id });
+  },
+
+  // 第二步：选获胜阵营（admin 开局指定，single source）
+  setCamp(e) {
+    this.setData({ winnerCamp: e.currentTarget.dataset.camp });
+  },
+
+  // 第三步：创建
+  async onCreate() {
+    const { selectedBoardId, winnerCamp, groupId } = this.data;
+    if (!selectedBoardId) return wx.showToast({ title: '请先选择板子', icon: 'none' });
+    if (!winnerCamp) return wx.showToast({ title: '请选择获胜阵营', icon: 'none' });
     wx.showLoading({ title: '创建中' });
     try {
-      const { gameId } = await call('gameCreate', { groupId: this.data.groupId, boardId });
+      const { gameId } = await call('gameCreate', { groupId, boardId: selectedBoardId, winnerCamp });
       wx.hideLoading();
       wx.navigateTo({ url: `/pages/game/game?gameId=${gameId}` });
     } catch (err) { wx.hideLoading(); }
