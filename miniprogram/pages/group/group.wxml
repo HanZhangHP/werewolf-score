@@ -62,7 +62,7 @@
   <view class="card" style="margin-top: 24rpx;" wx:if="{{recentGames.length > 0}}">
     <view class="title">历史对局</view>
     <view class="table-row" wx:for="{{recentGames}}" wx:key="gameId" bindtap="goGame" data-id="{{item.gameId}}">
-      <view class="col col-left" style="flex: 2;">{{item.boardName}}</view>
+      <view class="col col-left" style="flex: 2;">{{item.name || item.boardName}}</view>
       <view class="col" style="flex: 1.4;">
         <text wx:if="{{item.winnerCamp === 'wolf'}}" class="tag tag-wolf">狼胜</text>
         <text wx:else class="tag tag-good">好人胜</text>

@@ -66,7 +66,7 @@ Page({
       };
       this.setData({
         status: d.game.status, winnerCamp: d.game.winnerCamp,
-        boardId: d.board.boardId, boardName: d.board.name, roles: d.board.roles,
+        boardId: d.board.boardId, boardName: d.board.name, gameName: d.game.name || '', roles: d.board.roles,
         generalRules: d.board.generalRules, specialRules: d.board.specialRules,
         players: d.players, myEntry: formEntry, isAdmin: d.isAdmin,
         joined: daifill || !!d.myEntry,
@@ -78,7 +78,7 @@ Page({
         seatOptions: SEAT_OPTIONS,
         svpSeatOptions: ['不选', ...SEAT_OPTIONS],
       });
-      wx.setNavigationBarTitle({ title: daifill ? `代填 · ${d.asEntry.name}` : `${d.board.name}（${d.players.length}/12）` });
+      wx.setNavigationBarTitle({ title: daifill ? `代填 · ${d.asEntry.name}` : `${d.game.name || d.board.name}（${d.players.length}/12）` });
       this.initForm(formEntry);
       this.refreshRoleFlags();
     } catch (e) { /* 已 toast */ }
@@ -219,7 +219,7 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: `狼人杀记分 · ${this.data.boardName}（${this.data.players.length}/12）`,
+      title: `狼人杀记分 · ${this.data.gameName || this.data.boardName}（${this.data.players.length}/12）`,
       path: `/pages/game/game?gameId=${this.data.gameId}`,
     };
   },

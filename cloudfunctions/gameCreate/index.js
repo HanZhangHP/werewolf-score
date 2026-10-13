@@ -1,5 +1,5 @@
-// 云函数 gameCreate：在积分局下创建一局 game（选板子 + admin 指定获胜阵营）
-// 入参：{ groupId, boardId, winnerCamp: 'good' | 'wolf' }
+// 云函数 gameCreate：在积分局下创建一局 game（选板子 + admin 指定获胜阵营 + 对局名称）
+// 入参：{ groupId, boardId, winnerCamp: 'good' | 'wolf', name?（对局名称，如 1011-01；不填则自动生成） }
 // 建 game 者即为该 game 的 admin。返回 { gameId }
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
@@ -18,12 +18,25 @@ exports.main = async (event) => {
     await ensureBoards(db);
     if (!boardId || !BOARDS[boardId]) throw new Error('请选择板子');
 
+    // 对局名称：不填则按当天序号自动生成（如 1011-01）
+    let name = (event.name || '').trim();
+    if (!name) {
+      const now = new Date();
+      const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const c = await db.collection('games').where({
+        groupId, createdAt: db.command.gte(dayStart),
+      }).count();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      name = `${mm}${dd}-${String(c.total + 1).padStart(2, '0')}`;
+    }
+
     // games 集合可能尚不存在 → 显式创建（本环境 add 不会自动建集合）
     await ensureCollection(db, 'games');
 
     const g = await db.collection('games').add({
       data: {
-        groupId, boardId, date: db.serverDate(), status: 'open',
+        groupId, boardId, name, date: db.serverDate(), status: 'open',
         winnerCamp, players: [], mvp: [], svp: [], scoreDetails: [],
         createdBy: OPENID, createdAt: db.serverDate(),
       },

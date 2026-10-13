@@ -81,7 +81,7 @@ exports.main = async (event) => {
       .sort((a, b) => new Date(b.date) - new Date(a.date))
       .slice(0, 20)
       .map(x => ({
-        gameId: x._id, date: x.date, boardName: boardNameMap[x.boardId] || x.boardId,
+        gameId: x._id, name: x.name || '', date: x.date, boardName: boardNameMap[x.boardId] || x.boardId,
         winnerCamp: x.winnerCamp,
         mvpText: (x.mvp || []).join('、'), svpText: (x.svp || []).join('、'),
       }));

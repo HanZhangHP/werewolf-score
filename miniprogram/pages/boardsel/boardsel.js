@@ -2,7 +2,7 @@
 const { call } = require('../../utils/api');
 
 Page({
-  data: { groupId: '', boards: [], selectedBoardId: '', winnerCamp: '' },
+  data: { groupId: '', boards: [], selectedBoardId: '', winnerCamp: '', gameName: '' },
 
   onLoad(options) {
     this.setData({ groupId: options.groupId || '' });
@@ -32,14 +32,16 @@ Page({
     this.setData({ winnerCamp: e.currentTarget.dataset.camp });
   },
 
+  onNameInput(e) { this.setData({ gameName: e.detail.value }); },
+
   // 第三步：创建
   async onCreate() {
-    const { selectedBoardId, winnerCamp, groupId } = this.data;
+    const { selectedBoardId, winnerCamp, groupId, gameName } = this.data;
     if (!selectedBoardId) return wx.showToast({ title: '请先选择板子', icon: 'none' });
     if (!winnerCamp) return wx.showToast({ title: '请选择获胜阵营', icon: 'none' });
     wx.showLoading({ title: '创建中' });
     try {
-      const { gameId } = await call('gameCreate', { groupId, boardId: selectedBoardId, winnerCamp });
+      const { gameId } = await call('gameCreate', { groupId, boardId: selectedBoardId, winnerCamp, name: (gameName || '').trim() });
       wx.hideLoading();
       wx.navigateTo({ url: `/pages/game/game?gameId=${gameId}` });
     } catch (err) { wx.hideLoading(); }

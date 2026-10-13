@@ -21,7 +21,7 @@ function detailLines(p) {
 
 Page({
   data: {
-    gameId: '', groupId: '', boardName: '', status: 'open',
+    gameId: '', groupId: '', boardName: '', gameName: '', status: 'open',
     players: [], submittedCount: 0, isAdmin: false, canSettle: false,
     unjoinedMembers: [], showUnjoined: false, myOpenid: '', reveal: null, mvpText: '', svpText: '',
   },
@@ -51,6 +51,7 @@ Page({
       };
       this.setData({
         boardName: d.board.name,
+        gameName: d.game.name || '',
         groupId: d.game.groupId,
         status: d.game.status,
         players,
