@@ -12,6 +12,7 @@
 > 6. 选择头像后无预览：create/join 页只有"选择头像"按钮，没有已选头像的显示。→ v2 已修（加 avatar-preview）
 > 7. 登录失败请重试：login 云函数里 `users.doc(OPENID).set()` 在 users 集合不存在时抛错（同根因）。→ v2 已修（改 update-then-add，add 自动建集合）
 > 8. 登录仍失败（2026-10-12 23:42）：根因是三处云函数手动写入了 `_openid`（login、groupCreate、groupJoin）——这是数据库系统保留字段，自动填创建者，手动写直接报 DB 错。→ 已修（去掉手动写入，靠系统自动填），已 push。需重传 login、groupCreate、groupJoin。
+> 9. groupList 加载失败（2026-10-12 23:47）：新用户 `members` 集合不存在，`.get()` 报错；groupDetail 里 `games` 集合同理（新局没建过 game）。→ 已修（safeGet 兜底返回空数组），已 push。需重传 groupList、groupDetail。
 > v2 包：werewolf-miniprogram-v2.zip（2026-10-12 23:08），需重新上传的云函数：login、groupCreate、gameApply、gameApplyConfirm。
 > 待 Han 确认：①"狼王守卫"还是"狼枪守卫"→ 已确认为狼王守卫；②狼王守卫板子配置 → 已确认无误。
 

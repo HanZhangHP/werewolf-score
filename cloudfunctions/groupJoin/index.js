@@ -24,6 +24,9 @@ exports.main = async (event) => {
     const dup = await members.where({ groupId: group._id, name: memberName }).get();
     if (dup.data.length) throw new Error('该昵称已被占用，请换一个');
 
+    // members 集合可能尚不存在 → 显式创建（本环境 add 不会自动建集合）
+    try { await db.createCollection('members'); } catch (e) { /* 已存在，忽略 */ }
+
     await members.add({
       data: {
         groupId: group._id, name: memberName,

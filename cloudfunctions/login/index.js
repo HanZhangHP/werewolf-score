@@ -8,6 +8,8 @@ const db = cloud.database();
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
   try {
+    // users 集合可能尚不存在 → 显式创建（本环境 add 不会自动建集合）
+    try { await db.createCollection('users'); } catch (e) { /* 已存在，忽略 */ }
     const users = db.collection('users');
     const data = { updatedAt: db.serverDate() };
     if (event.nickName) data.nickName = event.nickName;

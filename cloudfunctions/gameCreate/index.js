@@ -4,7 +4,7 @@
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
-const { ensureBoards, BOARDS } = require('../scoring/rules');
+const { ensureBoards, ensureCollection, BOARDS } = require('../scoring/rules');
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
@@ -16,6 +16,9 @@ exports.main = async (event) => {
 
     await ensureBoards(db);
     if (!boardId || !BOARDS[boardId]) throw new Error('请选择板子');
+
+    // games 集合可能尚不存在 → 显式创建（本环境 add 不会自动建集合）
+    await ensureCollection(db, 'games');
 
     const g = await db.collection('games').add({
       data: {

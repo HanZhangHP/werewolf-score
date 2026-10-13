@@ -16,6 +16,12 @@ const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民
 function isWolfRole(role) { return WOLF_ROLES.includes(role); }
 function isGoodRole(role) { return GOOD_ROLES.includes(role); }
 
+// 集合可能尚不存在 → 显式创建（已存在则忽略报错）
+// 注意：本环境 add() 不会自动建集合，必须先 createCollection，否则报 -502005
+async function ensureCollection(db, name) {
+  try { await db.createCollection(name); } catch (e) { /* 已存在，忽略 */ }
+}
+
 // 单人基础分：赢+3 / 输+0
 function baseParts(p) {
   return [{ label: p.win ? '获胜' : '战败', delta: p.win ? 3 : 0 }];
@@ -98,18 +104,10 @@ function validateGame(players, winnerCamp) {
 }
 
 // 确保 boards 集合有三块板子配置（game 创建时调用，幂等）
-// 注意：boards 集合可能尚不存在（第一次建 game），count 会抛 DATABASE_COLLECTION_NOT_EXIST → 视为 0 继续 seed
 async function ensureBoards(db) {
+  await ensureCollection(db, 'boards');
   const col = db.collection('boards');
-  let total = 0;
-  try {
-    const r = await col.count();
-    total = r.total;
-  } catch (e) {
-    const notExist = e && (e.errCode === -502005 ||
-      /DATABASE_COLLECTION_NOT_EXIST/.test(String(e.message || e.errMsg || '')));
-    if (!notExist) throw e;
-  }
+  const { total } = await col.count();
   if (total > 0) return;
   for (const b of Object.values(BOARDS)) {
     await col.add({
@@ -128,5 +126,5 @@ module.exports = {
   BOARDS, WOLF_ROLES, GOOD_ROLES,
   isWolfRole, isGoodRole,
   baseParts, bonusParts, calcMvpSvp, scoreGame, validateGame,
-  ensureBoards,
+  ensureBoards, ensureCollection,
 };

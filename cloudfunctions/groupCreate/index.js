@@ -40,6 +40,11 @@ exports.main = async (event) => {
     if (!name) throw new Error('请填写积分局名称');
     if (!memberName) throw new Error('请填写你在局内的昵称');
 
+    // groups/members 集合可能尚不存在 → 显式创建（本环境 add 不会自动建集合）
+    for (const c of ['groups', 'members']) {
+      try { await db.createCollection(c); } catch (e) { /* 已存在，忽略 */ }
+    }
+
     const inviteCode = await genInviteCode();
     const g = await db.collection('groups').add({
       data: { name, ownerOpenid: OPENID, inviteCode, createdAt: db.serverDate() },
