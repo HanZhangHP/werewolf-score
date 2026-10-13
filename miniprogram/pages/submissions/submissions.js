@@ -23,7 +23,7 @@ Page({
   data: {
     gameId: '', groupId: '', boardName: '', status: 'open',
     players: [], submittedCount: 0, isAdmin: false, canSettle: false,
-    myOpenid: '', reveal: null, mvpText: '', svpText: '',
+    unjoinedMembers: [], showUnjoined: false, myOpenid: '', reveal: null, mvpText: '', svpText: '',
   },
 
   onLoad(options) { this.setData({ gameId: options.gameId }); },
@@ -47,6 +47,7 @@ Page({
         submittedCount,
         isAdmin: d.isAdmin,
         canSettle: d.isAdmin && d.game.status === 'open' && submittedCount >= 12,
+        unjoinedMembers: d.unjoinedMembers || [],
         myOpenid: (d.myEntry && d.myEntry._openid) || '',
         mvpText: (d.game.mvp || []).join('、'),
         svpText: (d.game.svp || []).join('、'),
@@ -57,6 +58,13 @@ Page({
 
   // admin 代填：进入 game 页代填模式
   goDaifill(e) {
+    const { openid } = e.currentTarget.dataset;
+    wx.navigateTo({ url: `/pages/game/game?gameId=${this.data.gameId}&as=${openid}` });
+  },
+
+  // admin 代填未加入本局的成员：展开名单选人
+  toggleUnjoined() { this.setData({ showUnjoined: !this.data.showUnjoined }); },
+  goDaifillUnjoined(e) {
     const { openid } = e.currentTarget.dataset;
     wx.navigateTo({ url: `/pages/game/game?gameId=${this.data.gameId}&as=${openid}` });
   },

@@ -39,9 +39,26 @@ exports.main = async (event) => {
     const myEntry = (game.players || []).find(p => p._openid === OPENID) || null;
     const isAdmin = game.createdBy === OPENID;
     // 管理员代填：返回目标成员的完整记录（含其 MVP/SVP 投票对象，用于回填表单）
+    // 目标未加入本局时返回占位（name 取自 members 表），代填提交时自动建档
     let asEntry = null;
     if (event.asOpenid && isAdmin) {
       asEntry = (game.players || []).find(p => p._openid === event.asOpenid) || null;
+      if (!asEntry) {
+        const mRes = await db.collection('members')
+          .where({ groupId: game.groupId, openid: event.asOpenid }).get();
+        if (mRes.data.length) {
+          asEntry = { _openid: event.asOpenid, name: mRes.data[0].name, submitted: false };
+        }
+      }
+    }
+    // 未加入本局的成员名单（admin 代填用）
+    let unjoinedMembers = [];
+    if (isAdmin && game.status === 'open') {
+      const joinedSet = new Set((game.players || []).map(p => p._openid));
+      const allM = await db.collection('members').where({ groupId: game.groupId }).get();
+      unjoinedMembers = allM.data
+        .filter(m => !joinedSet.has(m.openid))
+        .map(m => ({ openid: m.openid, name: m.name }));
     }
 
     return {
@@ -57,7 +74,7 @@ exports.main = async (event) => {
           boardId: board.boardId, name: board.name, roles: board.roles || [],
           generalRules: board.generalRules || '', specialRules: board.specialRules || '',
         },
-        players, myEntry, asEntry,
+        players, myEntry, asEntry, unjoinedMembers,
         isAdmin: game.createdBy === OPENID,
       },
     };

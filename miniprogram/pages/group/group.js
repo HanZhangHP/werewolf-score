@@ -63,7 +63,8 @@ Page({
   },
 
   goGame(e) {
-    wx.navigateTo({ url: `/pages/game/game?gameId=${e.currentTarget.dataset.id}` });
+    // 历史对局（已结算）：进公示页看 MVP/SVP 与每人提交明细
+    wx.navigateTo({ url: `/pages/submissions/submissions?gameId=${e.currentTarget.dataset.id}` });
   },
 
   // 群主移除成员

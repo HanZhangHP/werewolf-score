@@ -25,14 +25,22 @@ exports.main = async (event) => {
     if (!event.mvpVote) throw new Error('MVP 投票必填');
 
     const players = game.players || [];
-    // 代填：仅管理员可为他人提交
+    // 代填：仅管理员可为他人提交；目标未加入本局时自动建档
     let targetOpenid = OPENID;
     if (event.asOpenid && event.asOpenid !== OPENID) {
       if (game.createdBy !== OPENID) throw new Error('只有管理员可以代填');
       targetOpenid = event.asOpenid;
     }
-    const idx = players.findIndex(p => p._openid === targetOpenid);
-    if (idx < 0) throw new Error(targetOpenid === OPENID ? '你尚未加入本局' : '该成员不在本局');
+    let idx = players.findIndex(p => p._openid === targetOpenid);
+    if (idx < 0) {
+      if (targetOpenid === OPENID) throw new Error('你尚未加入本局');
+      if (players.length >= 12) throw new Error('本局已满 12 人');
+      const mRes = await db.collection('members')
+        .where({ groupId: game.groupId, openid: targetOpenid }).get();
+      if (!mRes.data.length) throw new Error('该成员不在积分局中');
+      players.push({ _openid: targetOpenid, name: mRes.data[0].name, submitted: false });
+      idx = players.length - 1;
+    }
 
     players[idx] = {
       ...players[idx],

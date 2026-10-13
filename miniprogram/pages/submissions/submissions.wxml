@@ -24,6 +24,15 @@
   <!-- admin 结算：12 人齐后可点 -->
   <view class="card" wx:if="{{isAdmin && status === 'open'}}">
     <view class="btn {{canSettle ? '' : 'btn-disabled'}}" bindtap="onSettle">结算</view>
+    <block wx:if="{{unjoinedMembers.length > 0}}">
+      <view class="btn-ghost" bindtap="toggleUnjoined">代填（{{unjoinedMembers.length}} 人未加入本局）{{showUnjoined ? ' ▲' : ' ▼'}}</view>
+      <block wx:if="{{showUnjoined}}">
+        <view class="srow between" wx:for="{{unjoinedMembers}}" wx:key="openid" style="margin-top: 8rpx;">
+          <text>{{item.name}}</text>
+          <view class="btn-small btn-ghost" style="flex-shrink: 0;" bindtap="goDaifillUnjoined" data-openid="{{item.openid}}">代填</view>
+        </view>
+      </block>
+    </block>
     <block wx:if="{{reveal}}">
       <view class="subtitle" style="margin-top: 16rpx;">MVP：<text class="accent">{{reveal.mvpText || '无（无人达 4 票）'}}</text></view>
       <view class="subtitle">SVP：<text class="accent">{{reveal.svpText || '无（无人达 5 票）'}}</text></view>
@@ -38,8 +47,8 @@
     <view class="subtitle">SVP：<text class="accent">{{svpText || '无'}}</text></view>
   </view>
 
-  <!-- 离开公示页 -->
-  <view style="padding-bottom: 40rpx;">
+  <!-- 离开公示页：普通用户可直接走；admin 结算前不放行 -->
+  <view wx:if="{{!isAdmin || status === 'applied'}}" style="padding-bottom: 40rpx;">
     <view class="btn-ghost" bindtap="finish">完成</view>
   </view>
 </view>
