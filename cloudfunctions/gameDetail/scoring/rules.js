@@ -91,18 +91,19 @@ function scoreGame(players, mvpList, svpList) {
 }
 
 // apply 前 validation，返回中文错误数组（空数组 = 通过）
-function validateGame(players, winnerCamp) {
+function validateGame(players, winnerCamp, playerCount) {
+  const N = playerCount || 12;
   const errors = [];
-  if (players.length !== 12) errors.push(`人数为 ${players.length}，必须为 12 人`);
+  if (players.length !== N) errors.push(`人数为 ${players.length}，必须为 ${N} 人`);
   if (!players.every(p => p.submitted)) errors.push('有人尚未提交');
   if (winnerCamp !== 'wolf' && winnerCamp !== 'good') errors.push('请先选择获胜阵营');
   const bySeat = new Map(players.map(p => [p.seat, p]));
   const seats = players.map(p => p.seat);
-  if (seats.some(s => !s || s < 1 || s > 12)) errors.push('有人未填座位号');
+  if (seats.some(s => !s || s < 1 || s > N)) errors.push('有人未填座位号');
   if (new Set(seats).size !== players.length) errors.push('座位号重复');
   players.forEach(p => {
     if (!p.role) errors.push(`${p.name}：未填身份`);
-    if (!p.mvpSeat || p.mvpSeat < 1 || p.mvpSeat > 12) errors.push(`${p.name}：未投 MVP（必填）`);
+    if (!p.mvpSeat || p.mvpSeat < 1 || p.mvpSeat > N) errors.push(`${p.name}：未投 MVP（必填）`);
     // 混子阵营自定，不校验；狼/好人身份的输赢必须与获胜阵营一致
     if (isWolfRole(p.role) && p.win !== (winnerCamp === 'wolf')) errors.push(`${p.name}：身份为狼，输赢与获胜阵营矛盾`);
     if (isGoodRole(p.role) && p.win !== (winnerCamp === 'good')) errors.push(`${p.name}：身份为好人，输赢与获胜阵营矛盾`);

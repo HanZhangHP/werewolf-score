@@ -1,8 +1,8 @@
 // 云函数 gameSubmit：提交/更新本局的信息（本人提交，或管理员代填）
-// 入参：{ gameId, asOpenid?（管理员代填目标）, role, win, seat(1-12), mvpSeat(必填 1-12), svpSeat(选填 1-12), voteHit, voteTotal,
+// 入参：{ gameId, asOpenid?（管理员代填目标）, role, win, seat(1-N), mvpSeat(必填 1-N), svpSeat(选填 1-N), voteHit, voteTotal,
 //         poisonResult, hunterResult, shieldHits, firstBloodWitch, wolfTubian,
 //         mechLearn, poisonBounce, hitBigBrother }
-// status=open 时可反复修改。返回 ok
+// N = 该局总人数（admin 创建时指定，12/13/14/15）。status=open 时可反复修改。返回 ok
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
@@ -22,12 +22,13 @@ exports.main = async (event) => {
     const bRes = await db.collection('boards').where({ boardId: game.boardId }).get();
     const roles = (bRes.data[0] && bRes.data[0].roles) || [];
     if (!event.role || !roles.includes(event.role)) throw new Error('请选择身份');
+    const N = game.playerCount || 12;
     const seat = parseInt(event.seat, 10);
-    if (!seat || seat < 1 || seat > 12) throw new Error('请选择座位号');
+    if (!seat || seat < 1 || seat > N) throw new Error('请选择座位号');
     const mvpSeat = parseInt(event.mvpSeat, 10);
-    if (!mvpSeat || mvpSeat < 1 || mvpSeat > 12) throw new Error('MVP 投票必填');
+    if (!mvpSeat || mvpSeat < 1 || mvpSeat > N) throw new Error('MVP 投票必填');
     const svpSeat = parseInt(event.svpSeat, 10) || 0;
-    if (event.svpSeat && (!svpSeat || svpSeat < 1 || svpSeat > 12)) throw new Error('SVP 投票座位号无效');
+    if (event.svpSeat && (!svpSeat || svpSeat < 1 || svpSeat > N)) throw new Error('SVP 投票座位号无效');
 
     // 阵营输赢 vs admin 开局指定的获胜阵营（混子不校验）
     if (game.winnerCamp === 'good' || game.winnerCamp === 'wolf') {
@@ -52,7 +53,7 @@ exports.main = async (event) => {
     let idx = players.findIndex(p => p._openid === targetOpenid);
     if (idx < 0) {
       if (targetOpenid === OPENID) throw new Error('你尚未加入本局');
-      if (players.length >= 12) throw new Error('本局已满 12 人');
+      if (players.length >= N) throw new Error(`本局已满 ${N} 人`);
       const mRes = await db.collection('members')
         .where({ groupId: game.groupId, openid: targetOpenid }).get();
       if (!mRes.data.length) throw new Error('该成员不在积分局中');

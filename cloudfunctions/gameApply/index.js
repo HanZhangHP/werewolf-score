@@ -1,6 +1,6 @@
 // 云函数 gameApply：apply 前预览（只验证+计算，不落库）
 // 入参：{ gameId }。仅 game admin。
-// 先跑 validation（12人、全员提交、阵营一致性等），不通过则 throw 中文 error；
+// 先跑 validation（人数、全员提交、阵营一致性等），不通过则 throw 中文 error；
 // 通过后计算 MVP/SVP 并返回，供前端展示确认界面。
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
@@ -18,7 +18,7 @@ exports.main = async (event) => {
     if (game.createdBy !== OPENID) throw new Error('只有该局 admin 可以操作');
     if (game.status !== 'open') throw new Error('该局已结算');
 
-    const errors = validateGame(game.players || [], game.winnerCamp);
+    const errors = validateGame(game.players || [], game.winnerCamp, game.playerCount || 12);
     if (errors.length) throw new Error(errors.join('；'));
 
     const { mvp, svp, mvpCount, svpCount, mvpSeats, svpSeats } = calcMvpSvp(game.players);

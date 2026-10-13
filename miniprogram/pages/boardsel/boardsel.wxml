@@ -1,6 +1,6 @@
 <view class="container">
   <view class="title">选择板子</view>
-  <view class="subtitle">先选板子，再指定获胜阵营，然后创建本局</view>
+  <view class="subtitle">先选板子，再指定获胜阵营和总人数，然后创建本局</view>
   <view wx:if="{{boards.length === 0}}" class="empty">暂无板子</view>
   <view wx:for="{{boards}}" wx:key="boardId"
     class="card {{item.boardId === selectedBoardId ? 'card-sel' : ''}}"
@@ -18,6 +18,10 @@
     <view class="between">
       <view class="btn-ghost {{winnerCamp === 'good' ? 'sortable' : ''}}" style="flex: 1; margin-right: 12rpx; {{winnerCamp === 'good' ? 'border-color: #e8b64c;' : ''}}" bindtap="setCamp" data-camp="good">好人阵营胜</view>
       <view class="btn-ghost {{winnerCamp === 'wolf' ? 'sortable' : ''}}" style="flex: 1; margin-left: 12rpx; {{winnerCamp === 'wolf' ? 'border-color: #e8b64c;' : ''}}" bindtap="setCamp" data-camp="wolf">狼人阵营胜</view>
+    </view>
+    <text class="label" style="margin-top: 16rpx;">总人数</text>
+    <view class="between">
+      <view wx:for="{{[12, 13, 14, 15]}}" wx:key="*this" class="btn-ghost {{playerCount === item ? 'sortable' : ''}}" style="flex: 1; {{index > 0 ? 'margin-left: 12rpx;' : ''}} {{playerCount === item ? 'border-color: #e8b64c;' : ''}}" bindtap="setCount" data-n="{{item}}">{{item}}人</view>
     </view>
     <text class="label" style="margin-top: 16rpx;">对局名称</text>
     <input class="input" placeholder="如：1011-01，不填自动生成" value="{{gameName}}" bindinput="onNameInput" maxlength="20" />

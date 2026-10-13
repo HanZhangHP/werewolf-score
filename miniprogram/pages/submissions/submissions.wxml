@@ -1,6 +1,6 @@
 <view class="container">
   <view class="card">
-    <view class="title">{{gameName || boardName}} · 提交情况（{{submittedCount}}/12）</view>
+    <view class="title">{{gameName || boardName}} · 提交情况（{{submittedCount}}/{{playerCount}}）</view>
     <view class="subtitle">除 MVP/SVP 投票匿名外，所有提交信息公开可查 · 下拉可刷新</view>
   </view>
 
@@ -21,7 +21,7 @@
     </view>
   </view>
 
-  <!-- admin 结算：12 人齐后可点 -->
+  <!-- admin 结算：全员齐后可点 -->
   <view class="card" wx:if="{{isAdmin && status === 'open'}}">
     <view class="btn {{canSettle ? '' : 'btn-disabled'}}" bindtap="onSettle">结算</view>
     <block wx:if="{{unjoinedMembers.length > 0}}">

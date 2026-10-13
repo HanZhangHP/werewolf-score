@@ -4,7 +4,7 @@ const { call } = require('../../utils/api');
 const WOLF_ROLES = ['小狼', '狼王', '机械狼'];
 const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师'];
 const MECH_LEARNS = ['平民', '双刀狼', '通灵师', '女巫', '猎人', '守卫'];
-const SEAT_OPTIONS = Array.from({ length: 12 }, (_, i) => `${i + 1}号`);
+const seatOptionsFor = n => Array.from({ length: n }, (_, i) => `${i + 1}号`);
 
 const HELP = {
   mvp: 'MVP 按座位号投票。每人必须投。得票最高且≥4票的座位号为 MVP（可多人并列）；无人达 4 票则本局无 MVP。',
@@ -21,7 +21,7 @@ const HELP = {
 
 Page({
   data: {
-    gameId: '', status: 'open', winnerCamp: '',
+    gameId: '', status: 'open', winnerCamp: '', playerCount: 12,
     boardId: '', boardName: '', roles: [], generalRules: '', specialRules: '',
     players: [], myEntry: null, isAdmin: false, joined: false,
     // 管理员代填模式：asOpenid 为代填目标
@@ -68,6 +68,7 @@ Page({
       this.setData({
         status: d.game.status, winnerCamp: d.game.winnerCamp,
         boardId: d.board.boardId, boardName: d.board.name, gameName: d.game.name || '', roles: d.board.roles,
+        playerCount: d.game.playerCount || 12,
         generalRules: d.board.generalRules, specialRules: d.board.specialRules,
         players: d.players, myEntry: formEntry, isAdmin: d.isAdmin,
         joined: daifill || !!d.myEntry,
@@ -76,10 +77,10 @@ Page({
         mvpText: (d.game.mvp || []).map(seatName).join('、'),
         svpText: (d.game.svp || []).map(seatName).join('、'),
         scoreDetails: details,
-        seatOptions: SEAT_OPTIONS,
-        svpSeatOptions: ['不选', ...SEAT_OPTIONS],
+        seatOptions: seatOptionsFor(d.game.playerCount || 12),
+        svpSeatOptions: ['不选', ...seatOptionsFor(d.game.playerCount || 12)],
       });
-      wx.setNavigationBarTitle({ title: daifill ? `代填 · ${d.asEntry.name}` : `${d.game.name || d.board.name}（${d.players.length}/12）` });
+      wx.setNavigationBarTitle({ title: daifill ? `代填 · ${d.asEntry.name}` : `${d.game.name || d.board.name}（${d.players.length}/${d.game.playerCount || 12}）` });
       this.initForm(formEntry);
       this.refreshRoleFlags();
     } catch (e) { /* 已 toast */ }
@@ -235,7 +236,7 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: `狼人杀记分 · ${this.data.gameName || this.data.boardName}（${this.data.players.length}/12）`,
+      title: `狼人杀记分 · ${this.data.gameName || this.data.boardName}（${this.data.players.length}/${this.data.playerCount || 12}）`,
       path: `/pages/game/game?gameId=${this.data.gameId}`,
     };
   },

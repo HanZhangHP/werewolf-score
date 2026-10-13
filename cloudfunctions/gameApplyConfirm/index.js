@@ -20,7 +20,7 @@ exports.main = async (event) => {
     if (game.status !== 'open') throw new Error('该局已结算，请勿重复提交');
 
     const players = game.players || [];
-    const errors = validateGame(players, game.winnerCamp);
+    const errors = validateGame(players, game.winnerCamp, game.playerCount || 12);
     if (errors.length) throw new Error(errors.join('；'));
 
     const { mvp, svp } = calcMvpSvp(players);

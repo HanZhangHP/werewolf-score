@@ -1,5 +1,5 @@
 // 提交公示页：所有人提交的信息公开可查（MVP/SVP 投票始终匿名，显示为"隐藏"）
-// admin 在 12 人齐后点"结算"（只验证+计算，不落库），再"确认结算"（落库）
+// admin 在全员齐后点"结算"（只验证+计算，不落库），再"确认结算"（落库）
 const { call } = require('../../utils/api');
 
 const POISON_TEXT = { hitWolf: '毒杀狼', hitGod: '毒杀神', blind: '盲毒', none: '未开毒' };
@@ -21,7 +21,7 @@ function detailLines(p) {
 
 Page({
   data: {
-    gameId: '', groupId: '', boardName: '', gameName: '', status: 'open',
+    gameId: '', groupId: '', boardName: '', gameName: '', playerCount: 12, status: 'open',
     players: [], submittedCount: 0, isAdmin: false, canSettle: false,
     unjoinedMembers: [], showUnjoined: false, myOpenid: '', reveal: null, mvpText: '', svpText: '',
   },
@@ -52,12 +52,13 @@ Page({
       this.setData({
         boardName: d.board.name,
         gameName: d.game.name || '',
+        playerCount: d.game.playerCount || 12,
         groupId: d.game.groupId,
         status: d.game.status,
         players,
         submittedCount,
         isAdmin: d.isAdmin,
-        canSettle: d.isAdmin && d.game.status === 'open' && submittedCount >= 12,
+        canSettle: d.isAdmin && d.game.status === 'open' && submittedCount >= (d.game.playerCount || 12),
         unjoinedMembers: d.unjoinedMembers || [],
         myOpenid: (d.myEntry && d.myEntry._openid) || '',
         mvpText: (d.game.mvp || []).map(seatName).join('、'),
@@ -90,10 +91,11 @@ Page({
     wx.reLaunch({ url: `/pages/group/group?groupId=${this.data.groupId}` });
   },
 
-  // admin 结算：12 人齐后可点，只验证+计算 MVP/SVP，不落库
+  // admin 结算：全员齐后可点，只验证+计算 MVP/SVP，不落库
   onSettle() {
     if (!this.data.canSettle) {
-      wx.showToast({ title: `还有 ${12 - this.data.submittedCount} 人未提交`, icon: 'none' });
+      const N = this.data.playerCount || 12;
+      wx.showToast({ title: `还有 ${N - this.data.submittedCount} 人未提交`, icon: 'none' });
       return;
     }
     this.revealMvpSvp();

@@ -1,5 +1,5 @@
-// 云函数 gameCreate：在积分局下创建一局 game（选板子 + admin 指定获胜阵营 + 对局名称）
-// 入参：{ groupId, boardId, winnerCamp: 'good' | 'wolf', name?（对局名称，如 1011-01；不填则自动生成） }
+// 云函数 gameCreate：在积分局下创建一局 game（选板子 + admin 指定获胜阵营 + 对局名称 + 总人数）
+// 入参：{ groupId, boardId, winnerCamp: 'good' | 'wolf', name?, playerCount?: 12 | 13 | 14 | 15 }
 // 建 game 者即为该 game 的 admin。返回 { gameId }
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
@@ -17,6 +17,10 @@ exports.main = async (event) => {
 
     await ensureBoards(db);
     if (!boardId || !BOARDS[boardId]) throw new Error('请选择板子');
+
+    // 总人数：只允许 12/13/14/15
+    const playerCount = parseInt(event.playerCount, 10) || 12;
+    if (![12, 13, 14, 15].includes(playerCount)) throw new Error('总人数只能是 12/13/14/15');
 
     // 对局名称：不填则按当天序号自动生成（如 1011-01）
     let name = (event.name || '').trim();
@@ -36,7 +40,7 @@ exports.main = async (event) => {
 
     const g = await db.collection('games').add({
       data: {
-        groupId, boardId, name, date: db.serverDate(), status: 'open',
+        groupId, boardId, name, playerCount, date: db.serverDate(), status: 'open',
         winnerCamp, players: [], mvp: [], svp: [], scoreDetails: [],
         createdBy: OPENID, createdAt: db.serverDate(),
       },
