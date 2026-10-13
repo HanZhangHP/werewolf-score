@@ -35,8 +35,8 @@
     <view class="card" wx:if="{{isAdmin && !daifill}}">
       <view class="title">获胜阵营</view>
       <view class="between">
-        <view class="btn-ghost {{winnerCamp === 'good' ? 'sortable' : ''}}" style="flex: 1; margin-right: 12rpx; {{winnerCamp === 'good' ? 'border-color: #e8b64c;' : ''}}" bindtap="setCamp" data-camp="good">好人阵营胜</view>
-        <view class="btn-ghost" style="flex: 1; margin-left: 12rpx;" bindtap="setCamp" data-camp="wolf">狼人阵营胜</view>
+        <view class="btn-ghost {{winnerCamp === 'good' ? 'pill-sel' : ''}}" style="flex: 1; margin-right: 12rpx;" bindtap="setCamp" data-camp="good">{{winnerCamp === 'good' ? '✓ ' : ''}}好人阵营胜</view>
+        <view class="btn-ghost {{winnerCamp === 'wolf' ? 'pill-sel' : ''}}" style="flex: 1; margin-left: 12rpx;" bindtap="setCamp" data-camp="wolf">{{winnerCamp === 'wolf' ? '✓ ' : ''}}狼人阵营胜</view>
       </view>
       <view class="subtitle" style="margin-top: 12rpx;">当前：{{winnerCamp === 'wolf' ? '狼人阵营胜' : winnerCamp === 'good' ? '好人阵营胜' : '未选择'}}</view>
     </view>

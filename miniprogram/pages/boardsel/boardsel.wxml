@@ -16,12 +16,12 @@
   <view class="card" wx:if="{{selectedBoardId}}">
     <view class="title">获胜阵营</view>
     <view class="between">
-      <view class="btn-ghost {{winnerCamp === 'good' ? 'sortable' : ''}}" style="flex: 1; margin-right: 12rpx; {{winnerCamp === 'good' ? 'border-color: #e8b64c;' : ''}}" bindtap="setCamp" data-camp="good">好人阵营胜</view>
-      <view class="btn-ghost {{winnerCamp === 'wolf' ? 'sortable' : ''}}" style="flex: 1; margin-left: 12rpx; {{winnerCamp === 'wolf' ? 'border-color: #e8b64c;' : ''}}" bindtap="setCamp" data-camp="wolf">狼人阵营胜</view>
+      <view class="btn-ghost {{winnerCamp === 'good' ? 'pill-sel' : ''}}" style="flex: 1; margin-right: 12rpx;" bindtap="setCamp" data-camp="good">{{winnerCamp === 'good' ? '✓ ' : ''}}好人阵营胜</view>
+      <view class="btn-ghost {{winnerCamp === 'wolf' ? 'pill-sel' : ''}}" style="flex: 1; margin-left: 12rpx;" bindtap="setCamp" data-camp="wolf">{{winnerCamp === 'wolf' ? '✓ ' : ''}}狼人阵营胜</view>
     </view>
     <text class="label" style="margin-top: 16rpx;">总人数</text>
     <view class="between">
-      <view wx:for="{{[12, 13, 14, 15]}}" wx:key="*this" class="btn-ghost {{playerCount === item ? 'sortable' : ''}}" style="flex: 1; {{index > 0 ? 'margin-left: 12rpx;' : ''}} {{playerCount === item ? 'border-color: #e8b64c;' : ''}}" bindtap="setCount" data-n="{{item}}">{{item}}人</view>
+      <view wx:for="{{[12, 13, 14, 15]}}" wx:key="*this" class="btn-ghost {{playerCount === item ? 'pill-sel' : ''}}" style="flex: 1; {{index > 0 ? 'margin-left: 12rpx;' : ''}}" bindtap="setCount" data-n="{{item}}">{{playerCount === item ? '✓ ' : ''}}{{item}}人</view>
     </view>
     <text class="label" style="margin-top: 16rpx;">对局名称</text>
     <input class="input" placeholder="如：1011-01，不填自动生成" value="{{gameName}}" bindinput="onNameInput" maxlength="20" />
