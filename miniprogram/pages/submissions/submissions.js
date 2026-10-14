@@ -4,11 +4,13 @@ const { call } = require('../../utils/api');
 
 const POISON_TEXT = { hitWolf: '毒杀狼', hitGod: '毒杀神', blind: '盲毒', none: '未开毒' };
 const HUNTER_TEXT = { hitWolf: '枪杀狼', hitGod: '枪杀神', blind: '盲枪', none: '未开枪' };
+const KNIGHT_TEXT = { hitWolf: '命中狼人', miss: '未命中' };
 
 function detailLines(p) {
   const lines = [];
   if (p.role === '女巫' && p.poisonResult) lines.push('毒药：' + (POISON_TEXT[p.poisonResult] || p.poisonResult));
   if (p.role === '猎人' && p.hunterResult) lines.push('开枪：' + (HUNTER_TEXT[p.hunterResult] || p.hunterResult));
+  if (p.role === '骑士' && p.knightResult) lines.push('决斗：' + (KNIGHT_TEXT[p.knightResult] || p.knightResult));
   if (p.role === '守卫' && p.shieldHits !== '' && p.shieldHits != null) lines.push('守中 ' + p.shieldHits + ' 次');
   if (p.firstBloodWitch) lines.push('首刀女巫 ✓');
   if (p.wolfTubian) lines.push('刀刀走神/刀刀走民 ✓');

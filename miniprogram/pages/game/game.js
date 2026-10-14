@@ -2,7 +2,7 @@
 const { call } = require('../../utils/api');
 
 const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人'];
-const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师'];
+const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士'];
 const MECH_LEARNS = ['平民', '双刀狼', '通灵师', '女巫', '猎人', '守卫'];
 const seatOptionsFor = n => Array.from({ length: n }, (_, i) => `${i + 1}号`);
 
@@ -10,6 +10,7 @@ const HELP = {
   vote: '填"应投票数"而非"实投票数"（防弃票刷正确率）。狼人牌与混子不填投票，默认为 0。',
   poison: '毒杀狼 +0.5；毒杀神 -0.5。毒平民/盲毒不加不减（盲毒指首夜被首刀无信息开毒）。',
   hunter: '枪杀狼 +0.5；枪杀神 -0.5。枪平民/盲枪不加不减（盲枪指第一天被迫开枪）。',
+  knight: '骑士决斗：命中狼人 +0.5；未命中 -0.5。',
   shield: '守中 N 次得 max(0,N-1) 分：0次不扣分，1次0分，2次+1分，3次+2分。',
   tubian: '纯屠边：狼人刀杀的好人全部在同一边，全为平民或全为神职，且本局狼人获胜，狼队每人 +1。',
   firstBlood: '狼人首刀刀中女巫，+0.5。',
@@ -31,7 +32,7 @@ Page({
     roleIdx: -1, win: true,
     seatIdx: -1, mvpSeatIdx: -1, svpSeatIdx: 0,
     voteHit: '', voteTotal: '',
-    poisonResult: '', hunterResult: '', shieldHits: '',
+    poisonResult: '', hunterResult: '', shieldHits: '', knightResult: '',
     firstBloodWitch: false, wolfTubian: false,
     mechIdx: -1, poisonBounce: false, hitBigBrother: false,
     submitting: false,
@@ -101,8 +102,8 @@ Page({
       svpSeatIdx: myEntry.svpSeat ? myEntry.svpSeat : 0,
       voteHit: myEntry.voteHit ? String(myEntry.voteHit) : '',
       voteTotal: myEntry.voteTotal ? String(myEntry.voteTotal) : '',
-      poisonResult: myEntry.poisonResult || '',
-      hunterResult: myEntry.hunterResult || '',
+      poisonResult: myEntry.poisonResult || '',      hunterResult: myEntry.hunterResult || '',
+      knightResult: myEntry.knightResult || '',
       shieldHits: myEntry.shieldHits ? String(myEntry.shieldHits) : '',
       firstBloodWitch: !!myEntry.firstBloodWitch,
       wolfTubian: !!myEntry.wolfTubian,
@@ -146,6 +147,7 @@ Page({
   onUnload() { wx.hideKeyboard(); },
   onPoison(e) { this.setData({ poisonResult: e.detail.value }); },
   onHunter(e) { this.setData({ hunterResult: e.detail.value }); },
+  onKnight(e) { this.setData({ knightResult: e.detail.value }); },
   onShield(e) { this.setData({ shieldHits: e.detail.value }); },
   onFirstBlood(e) { this.setData({ firstBloodWitch: (e.detail.value || []).includes('fb') }); },
   onTubian(e) { this.setData({ wolfTubian: (e.detail.value || []).includes('tb') }); },
@@ -165,6 +167,7 @@ Page({
       showPoison: role === '女巫',
       showHunter: role === '猎人',
       showShield: role === '守卫',
+      showKnight: role === '骑士',
       showWolf: WOLF_ROLES.includes(role),
       // 首刀女巫：小狼/狼王/狼美人能拿（参夜刀人）；机械狼与小狼不见面，不参与刀人
       showFirstBlood: role === '小狼' || role === '狼王' || role === '狼美人',
@@ -188,6 +191,7 @@ Page({
       svpSeat: d.svpSeatIdx > 0 ? d.svpSeatIdx : 0,
       voteHit: d.showVote ? d.voteHit : 0, voteTotal: d.showVote ? d.voteTotal : 0,
       poisonResult: d.poisonResult, hunterResult: d.hunterResult,
+      knightResult: d.knightResult,
       shieldHits: d.shieldHits,
       firstBloodWitch: d.firstBloodWitch, wolfTubian: d.wolfTubian,
       mechLearn: d.mechIdx >= 0 ? MECH_LEARNS[d.mechIdx] : '',

@@ -52,6 +52,7 @@ exports.main = async (event) => {
       games: 0, wins: 0,
       poisonHit: 0, firstBlooded: 0,   // 女巫：毒杀狼人、被首刀
       shots: 0, hunterHit: 0,          // 猎人：开枪、枪杀狼（算带对率）
+      knightDuels: 0, knightHit: 0,    // 骑士：决斗、命中狼人（算命中率）
       shieldHits: 0,                   // 守卫：守中总计
       wolfFirstBlood: 0, tubian: 0, hitBrother: 0,  // 小狼
       mech: null, bounce: 0,           // 机械狼：学到各身份次数、弹毒
@@ -76,6 +77,10 @@ exports.main = async (event) => {
         else if (p.hunterResult === 'hitGod' || p.hunterResult === 'blind') a.shots += 1;
       }
       if (p.role === '守卫') a.shieldHits += Math.max(0, parseInt(p.shieldHits || 0, 10) || 0);
+      if (p.role === '骑士' && p.knightResult) {
+        a.knightDuels += 1;
+        if (p.knightResult === 'hitWolf') a.knightHit += 1;
+      }
       if (p.role === '小狼') {
         if (p.firstBloodWitch) a.wolfFirstBlood += 1;
         if (p.wolfTubian) a.tubian += 1;
@@ -102,6 +107,8 @@ exports.main = async (event) => {
         d.push({ label: '带对率', value: pct(a.hunterHit, a.shots) });
       } else if (role === '守卫') {
         d.push({ label: '守中总计', value: times(a.shieldHits) });
+      } else if (role === '骑士') {
+        d.push({ label: '决斗命中率', value: pct(a.knightHit, a.knightDuels) });
       } else if (role === '小狼') {
         d.push({ label: '首刀女巫', value: times(a.wolfFirstBlood) });
         d.push({ label: '误刀大哥', value: times(a.hitBrother) });

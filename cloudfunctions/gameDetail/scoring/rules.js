@@ -7,11 +7,12 @@ const yujiang = require('./boards/yujiang');
 const langwang = require('./boards/langwang');
 const jixielang = require('./boards/jixielang');
 const langmeirenshouwei = require('./boards/langmeirenshouwei');
+const langmeirenqishi = require('./boards/langmeirenqishi');
 
-const BOARDS = { yujiang, langwang, jixielang, langmeirenshouwei };
+const BOARDS = { yujiang, langwang, jixielang, langmeirenshouwei, langmeirenqishi };
 
 const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人'];
-const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师'];
+const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士'];
 // 可重复的身份（其他身份每局只能有一人）
 const MULTI_ROLES = ['平民', '小狼'];
 // 混子：阵营由 user 自行申报输赢，后端不判断
@@ -47,6 +48,10 @@ function bonusParts(p) {
   if (r === '守卫') {
     const n = Math.max(0, parseInt(p.shieldHits || 0, 10) || 0);
     parts.push({ label: `守中${n}次`, delta: Math.max(0, n - 1) });
+  }
+  if (r === '骑士') {
+    if (p.knightResult === 'hitWolf') parts.push({ label: '决斗命中狼人', delta: 0.5 });
+    else if (p.knightResult === 'miss') parts.push({ label: '决斗未命中', delta: -0.5 });
   }
   if (isWolfRole(r)) {
     // 首刀女巫：只有小狼/狼王能拿，机械狼不参与刀人不加分
