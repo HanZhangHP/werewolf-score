@@ -33,7 +33,7 @@
     </view>
     <!-- 选中后配置区直接在这张卡片下方展开 -->
     <view wx:if="{{b.boardId === selectedBoardId}}" class="card config-inline">
-      <template is="configForm" data="{{winnerCamp: winnerCamp, playerCount: playerCount, gameName: gameName, isCustom: false}}" />
+      <template is="configForm" data="{{winnerCamp: winnerCamp, gameName: gameName, isCustom: false}}" />
     </view>
   </block>
 
