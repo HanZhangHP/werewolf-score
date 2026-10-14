@@ -30,7 +30,7 @@ exports.main = async (event) => {
     await members.add({
       data: {
         groupId: group._id, openid: OPENID, name: memberName,
-        avatarUrl: event.avatarUrl || '',
+        avatarUrl: event.avatarUrl || '', motto: '',
         totalScore: 0, gamesPlayed: 0, wins: 0, mvps: 0, svps: 0,
         isPublicDetail: true, joinedAt: db.serverDate(),
       },

@@ -14,8 +14,8 @@ const ROLE_ICONS = {
 Page({
   data: {
     groupId: '', targetOpenid: '',
-    hidden: false, isMe: false, name: '', nameInitial: '', avatarUrl: '',
-    isPublicDetail: true,
+    hidden: false, isMe: false, name: '', nameInitial: '', avatarUrl: '', motto: '',
+    editingMotto: false,    isPublicDetail: true,
     totalScore: 0, gamesPlayed: 0, mvps: 0, svps: 0,
     vote: { hit: 0, total: 0 }, voteRateText: '-',
     roles: [], selIdx: 0,
@@ -37,7 +37,7 @@ Page({
       const v = d.vote || { hit: 0, total: 0 };
       this.setData({
         hidden: false,
-        isMe: d.isMe, name: d.name, nameInitial: (d.name || '').slice(0, 1), avatarUrl: d.avatarUrl,
+        isMe: d.isMe, name: d.name, nameInitial: (d.name || '').slice(0, 1), avatarUrl: d.avatarUrl, motto: d.motto || '',
         isPublicDetail: d.isPublicDetail,
         totalScore: d.totalScore, gamesPlayed: d.gamesPlayed,
         mvps: d.mvps, svps: d.svps,
@@ -67,6 +67,27 @@ Page({
       getApp().updateProfile('', fileID);
       this.setData({ avatarUrl: fileID });
       wx.showToast({ title: '头像已更新', icon: 'success' });
+    } catch (err) { /* 已弹窗 */ }
+  },
+
+  // 本人编辑宣言：25字内，可清空；输入时不 setData（拼音组词保护），保存时读变量
+  startEditMotto() {
+    this._mottoDraft = undefined;
+    this.setData({ editingMotto: true, mottoDraft: this.data.motto || '' });
+  },
+  cancelEditMotto() {
+    this._mottoDraft = undefined;
+    this.setData({ editingMotto: false });
+  },
+  onMottoInput(e) { this._mottoDraft = e.detail.value; },
+  async saveMotto() {
+    const motto = ((this._mottoDraft !== undefined ? this._mottoDraft : this.data.mottoDraft) || '').trim();
+    if (motto.length > 25) return wx.showToast({ title: '宣言最多25个字', icon: 'none' });
+    try {
+      await call('updateMotto', { groupId: this.data.groupId, motto });
+      this._mottoDraft = undefined;
+      this.setData({ motto, editingMotto: false });
+      wx.showToast({ title: motto ? '宣言已更新' : '宣言已清空', icon: 'none' });
     } catch (err) { /* 已弹窗 */ }
   },
 

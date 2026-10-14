@@ -15,9 +15,17 @@
         <image wx:if="{{avatarUrl}}" class="profile-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
         <view wx:else class="profile-avatar profile-avatar-empty">{{nameInitial}}</view>
       </block>
-      <view>
+      <view class="profile-info">
         <view class="profile-name">{{name}}</view>
-        <view class="subtitle">局内昵称</view>
+        <view wx:if="{{motto && !editingMotto}}" class="subtitle">{{motto}}</view>
+        <view wx:if="{{isMe && !editingMotto}}" class="motto-action" bindtap="startEditMotto">{{motto ? '编辑宣言' : '＋ 添加宣言'}}</view>
+        <block wx:if="{{isMe && editingMotto}}">
+          <input class="input motto-input" value="{{mottoDraft}}" bindinput="onMottoInput" maxlength="25" placeholder="写一句宣言（最多25字，可清空）" confirm-type="done" />
+          <view class="row" style="margin-top: 12rpx;">
+            <view class="btn-ghost btn-small" style="margin-right: 12rpx;" bindtap="cancelEditMotto">取消</view>
+            <view class="btn-ghost btn-small" bindtap="saveMotto">保存</view>
+          </view>
+        </block>
       </view>
     </view>
 

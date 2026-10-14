@@ -4,6 +4,9 @@
 .profile-avatar { width: 128rpx; height: 128rpx; border-radius: 50%; border: 4rpx solid #e8b64c; margin-right: 28rpx; flex-shrink: 0; background: #2a2f42; }
 .profile-avatar-empty { display: flex; align-items: center; justify-content: center; font-size: 52rpx; font-weight: bold; color: #e8b64c; }
 .profile-name { font-size: 38rpx; font-weight: bold; margin-bottom: 8rpx; }
+.profile-info { flex: 1; min-width: 0; }
+.motto-action { color: #e8b64c; font-size: 24rpx; margin-top: 8rpx; }
+.motto-input { margin-top: 12rpx; min-height: 80rpx; font-size: 28rpx; }
 /* 本人点头像更换：去掉 button 默认样式 */
 .avatar-btn { position: relative; margin: 0 28rpx 0 0; padding: 0; background: transparent; border: 0; flex-shrink: 0; line-height: 1; }
 .avatar-btn::after { border: 0; }

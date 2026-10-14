@@ -148,7 +148,7 @@ exports.main = async (event) => {
       code: 0,
       data: {
         hidden: false, isMe,
-        name: target.name, avatarUrl: target.avatarUrl,
+        name: target.name, avatarUrl: target.avatarUrl, motto: target.motto || '',
         isPublicDetail: !!target.isPublicDetail,
         totalScore: target.totalScore, gamesPlayed: target.gamesPlayed,
         mvps: target.mvps, svps: target.svps,
