@@ -35,7 +35,7 @@
       <view class="title">身份数据</view>
       <view wx:if="{{roles.length === 0}}" class="empty">暂无对局数据</view>
       <scroll-view wx:else scroll-x class="role-tabs">
-        <view wx:for="{{roles}}" wx:key="role" data-idx="{{idx}}"
+        <view wx:for="{{roles}}" wx:for-index="idx" wx:key="role" data-idx="{{idx}}"
           class="role-tab {{idx === selIdx ? 'role-tab-sel' : ''}}" bindtap="onSelectRole">
           <image class="role-icon" src="{{item.icon}}" mode="aspectFill"></image>
           <text class="role-games">{{item.games}}局</text>

@@ -53,7 +53,7 @@ Page({
   },
 
   onSelectRole(e) {
-    this.setData({ selIdx: e.currentTarget.dataset.idx });
+    this.setData({ selIdx: +e.currentTarget.dataset.idx || 0 });
   },
 
   onTogglePublic(e) {
