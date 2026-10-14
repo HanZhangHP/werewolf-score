@@ -23,7 +23,7 @@ const CUSTOM_MULTI = ['平民', '小狼'];
 const CUSTOM_WOLVES = ['小狼', '狼王', '石像鬼'];
 
 function buildCustomBoard(cb) {
-  const roles = (cb && cb.roles) || [];
+  const roles = [...new Set((cb && cb.roles) || [])];
   const has = r => roles.includes(r);
   const specials = [];
   if (has('女巫')) specials.push('• 女巫：毒杀狼 +0.5 分；毒杀神 -0.5 分（盲毒不扣分）');
