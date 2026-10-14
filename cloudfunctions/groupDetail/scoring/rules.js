@@ -6,11 +6,12 @@
 const yujiang = require('./boards/yujiang');
 const langwang = require('./boards/langwang');
 const jixielang = require('./boards/jixielang');
+const langmeirenqishi = require('./boards/langmeirenqishi');
 
-const BOARDS = { yujiang, langwang, jixielang };
+const BOARDS = { yujiang, langwang, jixielang, langmeirenqishi };
 
-const WOLF_ROLES = ['小狼', '狼王', '机械狼'];
-const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师'];
+const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人'];
+const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士'];
 // 可重复的身份（其他身份每局只能有一人）
 const MULTI_ROLES = ['平民', '小狼'];
 // 混子：阵营由 user 自行申报输赢，后端不判断
@@ -122,8 +123,8 @@ function validateGame(players, winnerCamp, playerCount) {
   // ---- 跨玩家一致性（结算时）----
   const wolves = players.filter(p => isWolfRole(p.role));
   const witch = players.find(p => p.role === '女巫');
-  // 狼队对首刀女巫/纯屠边口径必须一致（首刀只看小狼/狼王：机械狼不参与刀人）
-  const killWolves = players.filter(p => p.role === '小狼' || p.role === '狼王');
+  // 狼队对首刀女巫/纯屠边口径必须一致（首刀只看小狼/狼王/狼美人：机械狼不参与刀人）
+  const killWolves = players.filter(p => p.role === '小狼' || p.role === '狼王' || p.role === '狼美人');
   const fbw = killWolves.filter(p => p.firstBloodWitch);
   if (fbw.length > 0 && fbw.length < killWolves.length)
     errors.push('狼队对"首刀女巫"口径不一致（有人勾选、有人没选）');
