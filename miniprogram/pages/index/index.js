@@ -5,9 +5,9 @@ const { call } = require('../../utils/api');
 const HIDE_KEY = 'hiddenGroups';
 
 Page({
-  data: { list: [], hiddenList: [], showHidden: false, loading: true },
+  data: { list: [], hiddenList: [], showHidden: false, loading: true, showPrivacy: false },
 
-  onLoad() { this.load(); },
+  onLoad() { this.checkPrivacy(); this.load(); },
 
   // 注意：onShow 不刷新数据。但 group 页会改掉导航栏标题，返回时要恢复。
   onShow() {
@@ -16,6 +16,31 @@ Page({
 
   onPullDownRefresh() {
     this.load().finally(() => wx.stopPullDownRefresh());
+  },
+
+  // ---- 隐私授权弹窗（提审要求）：未同意前头像选择等接口不可用 ----
+  checkPrivacy() {
+    if (!wx.getPrivacySetting) return;
+    wx.getPrivacySetting({
+      success: res => {
+        if (res.needAuthorization) this.setData({ showPrivacy: true });
+      },
+      fail: () => { /* 忽略 */ },
+    });
+  },
+  onAgreePrivacy() {
+    this.setData({ showPrivacy: false });
+  },
+  onDisagreePrivacy() {
+    this.setData({ showPrivacy: false });
+    wx.showModal({
+      title: '提示',
+      content: '需要同意《隐私保护指引》才能使用头像等功能，之后可在小程序右上角设置中重新授权。',
+      showCancel: false,
+    });
+  },
+  openPrivacyContract() {
+    if (wx.openPrivacyContract) wx.openPrivacyContract();
   },
 
   getHidden() {
