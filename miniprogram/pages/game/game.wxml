@@ -29,7 +29,7 @@
   <button wx:if="{{joined && !daifill}}" class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享本局</button>
 
   <!-- 未加入：加入按钮（从分享链接进来时强制先点加入） -->
-  <view class="card" wx:if="{{(!joined || forceJoinGate) && status === 'open' && !daifill}}">
+  <view class="card" wx:if="{{!notMember && (!joined || forceJoinGate) && status === 'open' && !daifill}}">
     <view class="empty" style="padding: 20rpx 0;">点击加入游戏</view>
     <view class="btn" bindtap="joinGame">加入本局（{{players.length}}/{{playerCount}}）</view>
   </view>
