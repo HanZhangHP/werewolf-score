@@ -18,7 +18,7 @@
         <text wx:else class="muted"> · 待提交</text>
       </view>
       <view wx:if="{{item._openid === myOpenid && status === 'open'}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goEdit">修改</view>
-      <view wx:elif="{{isAdmin && !item.submitted && status === 'open'}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goDaifill" data-openid="{{item._openid}}" data-name="{{item.name}}">代填</view>
+      <view wx:elif="{{isAdmin && status === 'open'}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goDaifill" data-openid="{{item._openid}}" data-name="{{item.name}}">{{item.submitted ? '修改' : '代填'}}</view>
     </view>
   </view>
 

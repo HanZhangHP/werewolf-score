@@ -76,6 +76,8 @@ Page({
   // admin 代填：进入 game 页代填模式
   goDaifill(e) {
     const { openid } = e.currentTarget.dataset;
+    // 收起未加入名单（回来时默认收起）
+    this.setData({ showUnjoined: false });
     wx.navigateTo({ url: `/pages/game/game?gameId=${this.data.gameId}&as=${openid}` });
   },
 
@@ -83,6 +85,7 @@ Page({
   toggleUnjoined() { this.setData({ showUnjoined: !this.data.showUnjoined }); },
   goDaifillUnjoined(e) {
     const { openid } = e.currentTarget.dataset;
+    this.setData({ showUnjoined: false });
     wx.navigateTo({ url: `/pages/game/game?gameId=${this.data.gameId}&as=${openid}` });
   },
 
