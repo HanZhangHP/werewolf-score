@@ -38,9 +38,10 @@ exports.main = async (event) => {
       if (isGoodRole(event.role) && win !== (game.winnerCamp === 'good'))
         throw new Error('身份为好人，输赢与获胜阵营矛盾');
     }
-    // 投票数：投对不能超过应投
-    const voteHit = Math.max(0, parseInt(event.voteHit || 0, 10) || 0);
-    const voteTotal = Math.max(0, parseInt(event.voteTotal || 0, 10) || 0);
+    // 投票数：只有好人身份需要填；狼/混子强制为 0（防先选好人填数再切身份带入旧值）
+    let voteHit = Math.max(0, parseInt(event.voteHit || 0, 10) || 0);
+    let voteTotal = Math.max(0, parseInt(event.voteTotal || 0, 10) || 0);
+    if (!isGoodRole(event.role)) { voteHit = 0; voteTotal = 0; }
     if (voteHit > voteTotal) throw new Error('投对票数不能超过应投票数');
 
     const players = game.players || [];

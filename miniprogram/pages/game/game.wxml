@@ -127,7 +127,7 @@
           <input class="input" style="flex: 1; margin-right: 12rpx;" type="number" placeholder="投对" value="{{voteHit}}" bindinput="onVoteHit" />
           <input class="input" style="flex: 1;" type="number" placeholder="应投" value="{{voteTotal}}" bindinput="onVoteTotal" />
         </view>
-        <view class="subtitle">填"应投票数"而非"实投票数"；狼人牌均填 0</view>
+        <view class="subtitle">填"应投票数"而非"实投票数"</view>
       </block>
 
       <view class="btn" bindtap="submit">{{submitting ? '提交中…' : (myEntry && myEntry.submitted ? '更新提交' : '提交')}}</view>

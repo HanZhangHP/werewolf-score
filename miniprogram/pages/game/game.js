@@ -9,7 +9,7 @@ const seatOptionsFor = n => Array.from({ length: n }, (_, i) => `${i + 1}号`);
 const HELP = {
   mvp: 'MVP 按座位号投票。每人必须投。得票最高且≥4票的座位号为 MVP（可多人并列）；无人达 4 票则本局无 MVP。',
   svp: 'SVP 按座位号投票。可不投。得票≥5票的座位号为 SVP（可多人并列）；无人达 5 票则本局无 SVP；只能投给失败方。',
-  vote: '填"应投票数"而非"实投票数"（防弃票刷正确率）。拿狼时填 0。',
+  vote: '填"应投票数"而非"实投票数"（防弃票刷正确率）。狼人牌与混子不填投票，默认为 0。',
   poison: '毒杀狼 +0.5；毒杀神 -0.5（盲毒除外：仅首夜被首刀无信息开毒）。',
   hunter: '枪杀狼 +0.5；枪杀神 -0.5（盲枪除外：第一天被迫开枪）。',
   shield: '守中 N 次得 max(0,N-1) 分：0次不扣分，1次0分，2次+1分，3次+2分。',
@@ -177,7 +177,7 @@ Page({
       seat: d.seatIdx + 1,
       mvpSeat: d.mvpSeatIdx + 1,
       svpSeat: d.svpSeatIdx > 0 ? d.svpSeatIdx : 0,
-      voteHit: d.voteHit, voteTotal: d.voteTotal,
+      voteHit: d.showVote ? d.voteHit : 0, voteTotal: d.showVote ? d.voteTotal : 0,
       poisonResult: d.poisonResult, hunterResult: d.hunterResult,
       shieldHits: d.shieldHits,
       firstBloodWitch: d.firstBloodWitch, wolfTubian: d.wolfTubian,
