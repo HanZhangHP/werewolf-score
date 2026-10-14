@@ -6,7 +6,7 @@
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
-const { ensureBoards, isWolfRole, isGoodRole } = require('./scoring/rules');
+const { ensureBoards, isWolfRole, isGoodRole, MULTI_ROLES } = require('./scoring/rules');
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
@@ -65,6 +65,12 @@ exports.main = async (event) => {
     // 座位号冲突：已被本局其他人占用
     const taker = players.find((q, qi) => qi !== idx && q.seat === seat);
     if (taker) throw new Error(`座位号 ${seat} 已被 ${taker.name} 占用`);
+
+    // 唯一身份冲突：平民/小狼除外，其他身份每局只能有一人
+    if (!MULTI_ROLES.includes(event.role)) {
+      const dup = players.find((q, qi) => qi !== idx && q.role === event.role);
+      if (dup) throw new Error(`${event.role}已由 ${dup.name} 选择`);
+    }
 
     players[idx] = {
       ...players[idx],

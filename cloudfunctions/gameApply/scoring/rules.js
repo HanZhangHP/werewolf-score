@@ -11,6 +11,8 @@ const BOARDS = { yujiang, langwang, jixielang };
 
 const WOLF_ROLES = ['小狼', '狼王', '机械狼'];
 const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师'];
+// 可重复的身份（其他身份每局只能有一人）
+const MULTI_ROLES = ['平民', '小狼'];
 // 混子：阵营由 user 自行申报输赢，后端不判断
 
 function isWolfRole(role) { return WOLF_ROLES.includes(role); }
@@ -139,6 +141,14 @@ function validateGame(players, winnerCamp, playerCount) {
   if (players.some(p => p.hitBigBrother) && !players.some(p => p.role === '机械狼'))
     errors.push('有人勾选"误刀大哥"，但本局没有机械狼');
   // 注：弹毒不校验女巫是否开毒——被弹死的女巫可以选"未开毒"（毒被弹回不算毒神）
+  // 唯一身份不可重复（平民/小狼除外）
+  const seenRole = {};
+  players.forEach(p => {
+    if (p.role && !MULTI_ROLES.includes(p.role)) {
+      if (seenRole[p.role]) errors.push(`${p.role}重复（${seenRole[p.role]}、${p.name}）`);
+      else seenRole[p.role] = p.name;
+    }
+  });
 
   return errors;
 }
@@ -171,7 +181,7 @@ async function ensureBoards(db) {
 }
 
 module.exports = {
-  BOARDS, WOLF_ROLES, GOOD_ROLES,
+  BOARDS, WOLF_ROLES, GOOD_ROLES, MULTI_ROLES,
   isWolfRole, isGoodRole,
   baseParts, bonusParts, calcMvpSvp, scoreGame, validateGame,
   ensureBoards, ensureCollection,
