@@ -9,6 +9,7 @@ Page({
     members: [], recentGames: [], myRank: 0, isOwner: false,
     sortKey: 'totalScore', sortDesc: true,
     tab: 'board',
+    editingName: false, renameDraft: '',
   },
 
   switchTab(e) { this.setData({ tab: e.currentTarget.dataset.tab }); },
@@ -52,6 +53,22 @@ Page({
 
   copyCode() {
     wx.setClipboardData({ data: this.data.inviteCode, success: () => wx.showToast({ title: '邀请码已复制', icon: 'none' }) });
+  },
+
+  // 群主改积分局名称
+  startRename() { this._renameDraft = undefined; this.setData({ editingName: true, renameDraft: this.data.groupName || '' }); },
+  cancelRename() { this._renameDraft = undefined; this.setData({ editingName: false, renameDraft: '' }); },
+  onRenameInput(e) { this._renameDraft = e.detail.value; },
+  async saveRename() {
+    const name = ((this._renameDraft !== undefined ? this._renameDraft : this.data.renameDraft) || '').trim();
+    if (!name) { wx.showToast({ title: '名称不能为空', icon: 'none' }); return; }
+    try {
+      await call('groupRename', { groupId: this.data.groupId, name });
+      this._renameDraft = undefined;
+      this.setData({ editingName: false, renameDraft: '', groupName: name });
+      wx.setNavigationBarTitle({ title: name });
+      wx.showToast({ title: '已改名', icon: 'none' });
+    } catch (e) { /* 已 toast */ }
   },
 
   goMember(e) {
