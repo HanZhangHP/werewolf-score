@@ -34,12 +34,6 @@
         </view>
       </block>
     </block>
-    <block wx:if="{{reveal}}">
-      <view class="subtitle" style="margin-top: 16rpx;">MVP：<text class="accent">{{reveal.mvpText || '无（无人达 4 票）'}}</text></view>
-      <view class="subtitle">SVP：<text class="accent">{{reveal.svpText || '无（无人达 5 票）'}}</text></view>
-      <view class="btn btn-danger" style="margin-top: 16rpx;" bindtap="confirmApply">确认结算</view>
-      <view class="subtitle" style="margin-top: 8rpx;">结算后锁定并写入排行榜</view>
-    </block>
   </view>
 
   <view class="card" wx:if="{{status === 'applied'}}">
@@ -51,5 +45,19 @@
   <!-- 离开公示页：普通用户可直接走；admin 结算前不放行 -->
   <view wx:if="{{!isAdmin || status === 'applied'}}" style="padding-bottom: 40rpx;">
     <view class="btn-ghost" bindtap="finish">完成</view>
+  </view>
+
+  <!-- 结算确认弹窗 -->
+  <view class="modal-mask" wx:if="{{showSettleModal}}" bindtap="closeSettleModal">
+    <view class="modal" catchtap="noop">
+      <view class="title">确认结算</view>
+      <view class="mrow">MVP：<text class="accent">{{reveal.mvpText || '无（无人达 4 票）'}}</text></view>
+      <view class="mrow">SVP：<text class="accent">{{reveal.svpText || '无（无人达 5 票）'}}</text></view>
+      <view class="subtitle" style="margin-top: 12rpx;">结算后锁定并写入排行榜</view>
+      <view class="between" style="margin-top: 24rpx;">
+        <view class="btn-ghost" style="flex: 1; margin-right: 12rpx; margin-top: 0;" bindtap="closeSettleModal">取消</view>
+        <view class="btn" style="flex: 1; margin-left: 12rpx; margin-top: 0;" bindtap="confirmApply">确认结算</view>
+      </view>
+    </view>
   </view>
 </view>

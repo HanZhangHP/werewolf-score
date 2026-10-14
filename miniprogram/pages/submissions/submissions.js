@@ -24,6 +24,7 @@ Page({
     gameId: '', groupId: '', boardName: '', gameName: '', playerCount: 12, status: 'open',
     players: [], submittedCount: 0, isAdmin: false, canSettle: false,
     unjoinedMembers: [], showUnjoined: false, myOpenid: '', reveal: null, mvpText: '', svpText: '',
+    showSettleModal: false,
   },
 
   onLoad(options) {
@@ -118,25 +119,21 @@ Page({
           mvpText: (r.mvpText || []).join('、'),
           svpText: (r.svpText || []).join('、'),
         },
+        showSettleModal: true,
       });
-    } catch (e) { this.setData({ reveal: null }); }
+    } catch (e) { this.setData({ reveal: null, showSettleModal: false }); }
   },
 
-  // admin 第二步：确认后落库
-  confirmApply() {
-    wx.showModal({
-      title: '确认结算',
-      content: '结算后将按规则计算所有人分数并写入排行榜，是否继续？',
-      success: async (res) => {
-        if (!res.confirm) return;
-        try {
-          await call('gameApplyConfirm', { gameId: this.data.gameId });
-          wx.showToast({ title: '结算成功', icon: 'none' });
-          this.setData({ reveal: null });
-          this.load();
-        } catch (e) { /* 已 toast */ }
-      },
-    });
+  closeSettleModal() { this.setData({ showSettleModal: false }); },
+
+  // admin 第二步：弹窗里确认后落库
+  async confirmApply() {
+    try {
+      await call('gameApplyConfirm', { gameId: this.data.gameId });
+      wx.showToast({ title: '结算成功', icon: 'none' });
+      this.setData({ reveal: null, showSettleModal: false });
+      this.load();
+    } catch (e) { /* 已 toast */ }
   },
 
   // 分享本局：有人找不到链接时可在此重发
