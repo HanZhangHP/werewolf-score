@@ -16,6 +16,7 @@ function detailLines(p) {
     if (p.dreamGods) lines.push('摄杀 ' + p.dreamGods + ' 名神职');
     if (p.dreamGuards !== '' && p.dreamGuards != null) lines.push('守中 ' + p.dreamGuards + ' 次');
   }
+  if (p.role === '魔术师' && p.magicHits !== '' && p.magicHits != null) lines.push('换中 ' + p.magicHits + ' 次');
   if (p.role === '守卫' && p.shieldHits !== '' && p.shieldHits != null) lines.push('守中 ' + p.shieldHits + ' 次');
   if (p.firstBloodWitch) lines.push('首刀女巫 ✓');
   if (p.wolfTubian) lines.push('刀刀走神/刀刀走民 ✓');

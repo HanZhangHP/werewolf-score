@@ -54,6 +54,7 @@ exports.main = async (event) => {
       shots: 0, hunterHit: 0,          // 猎人：开枪、枪杀狼（算带对率）
       knightDuels: 0, knightHit: 0,    // 骑士：决斗、命中狼人（算命中率）
       dreamKills: 0, dreamGods: 0, dreamGuards: 0,    // 摄梦人：摄杀狼数、摄杀神职数、守中次数
+      magicHits: 0,    // 魔术师：换中次数
       shieldHits: 0,                   // 守卫：守中总计
       wolfFirstBlood: 0, tubian: 0, hitBrother: 0,  // 小狼
       mech: null, bounce: 0,           // 机械狼：学到各身份次数、弹毒
@@ -87,6 +88,7 @@ exports.main = async (event) => {
         a.dreamGods += Math.max(0, parseInt(p.dreamGods || 0, 10) || 0);
         a.dreamGuards += Math.max(0, parseInt(p.dreamGuards || 0, 10) || 0);
       }
+      if (p.role === '魔术师') a.magicHits += Math.max(0, parseInt(p.magicHits || 0, 10) || 0);
       if (p.role === '小狼') {
         if (p.firstBloodWitch) a.wolfFirstBlood += 1;
         if (p.wolfTubian) a.tubian += 1;
@@ -119,6 +121,8 @@ exports.main = async (event) => {
         d.push({ label: '摄杀狼总计', value: times(a.dreamKills) });
         d.push({ label: '摄杀神总计', value: times(a.dreamGods) });
         d.push({ label: '守中总计', value: times(a.dreamGuards) });
+      } else if (role === '魔术师') {
+        d.push({ label: '换中总计', value: times(a.magicHits) });
       } else if (role === '小狼') {
         d.push({ label: '首刀女巫', value: times(a.wolfFirstBlood) });
         d.push({ label: '误刀大哥', value: times(a.hitBrother) });

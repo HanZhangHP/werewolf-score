@@ -116,6 +116,11 @@
         <input class="input" type="number" placeholder="守中几次" value="{{dreamGuards}}" bindinput="onDreamGuards" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
       </block>
 
+      <block wx:if="{{showMagic}}">
+        <text class="label">魔术师换中次数<text class="help" data-key="magic" bindtap="showHelp">？</text></text>
+        <input class="input" type="number" placeholder="换中几次" value="{{magicHits}}" bindinput="onMagic" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
+      </block>
+
       <block wx:if="{{showWolf}}">
         <label class="opt" wx:if="{{showFirstBlood}}"><checkbox-group bindchange="onFirstBlood"><checkbox value="fb" checked="{{firstBloodWitch}}" color="#e8b64c" /></checkbox-group> 首刀女巫（+0.5）<text class="help" data-key="firstBlood" bindtap="showHelp">？</text></label>
         <label class="opt"><checkbox-group bindchange="onTubian"><checkbox value="tb" checked="{{wolfTubian}}" color="#e8b64c" /></checkbox-group> 刀刀走神/刀刀走民（+1）<text class="help" data-key="tubian" bindtap="showHelp">？</text></label>

@@ -8,7 +8,7 @@ const ROLE_ICONS = {
   '白痴': 'baichi.png', '混子': 'hunzi.png', '平民': 'pingmin.png',
   '小狼': 'xiaolang.png', '狼王': 'langwang.png', '守卫': 'shouwei.png',
   '通灵师': 'tonglingshi.png', '机械狼': 'jixielang.png', '狼美人': 'langmeiren.png', '骑士': 'qishi.png',
-  '守墓人': 'shoumuren.png', '石像鬼': 'shixiangui.png', '摄梦人': 'shemengren.png',
+  '守墓人': 'shoumuren.png', '石像鬼': 'shixiangui.png', '摄梦人': 'shemengren.png', '魔术师': 'moshushi.png',
 };
 
 Page({
