@@ -8,7 +8,10 @@ Page({
     overall: { totalGames: 0, goodWinRate: 0, wolfWinRate: 0 },
     members: [], recentGames: [], myRank: 0, isOwner: false,
     sortKey: 'totalScore', sortDesc: true,
+    tab: 'board',
   },
+
+  switchTab(e) { this.setData({ tab: e.currentTarget.dataset.tab }); },
 
   onLoad(options) { this.setData({ groupId: options.groupId }); },
   onShow() { this.load(); },

@@ -1,1 +1,4 @@
-/* 榜单页样式复用全局 */
+/* 榜单页样式复用全局 *//* tab 切换 */
+.tabs { display: flex; background: #1a1f2e; border-radius: 12rpx; padding: 8rpx; margin: 24rpx 0; }
+.tab { flex: 1; text-align: center; padding: 16rpx 0; font-size: 30rpx; color: #8a8f9e; border-radius: 8rpx; }
+.tab-sel { background: #e8b64c; color: #14161d; font-weight: bold; }

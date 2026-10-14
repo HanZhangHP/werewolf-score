@@ -17,9 +17,15 @@
     </view>
   </view>
 
+  <!-- tab：积分榜 / 历史对局 -->
+  <view class="tabs">
+    <view class="tab {{tab === 'board' ? 'tab-sel' : ''}}" bindtap="switchTab" data-tab="board">积分榜</view>
+    <view class="tab {{tab === 'history' ? 'tab-sel' : ''}}" bindtap="switchTab" data-tab="history">历史对局</view>
+  </view>
+
   <!-- 排行榜 -->
+  <block wx:if="{{tab === 'board'}}">
   <view class="card">
-    <view class="title">积分榜</view>
     <view class="table-header">
       <view class="col" style="flex: 0.6;">排名</view>
       <view class="col col-left" style="flex: 1.6;">昵称</view>
@@ -54,13 +60,12 @@
       </view>
     </view>
   </view>
-
-  <view class="btn" bindtap="recordGame">记一场</view>
-  <button class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享邀请朋友</button>
+  </block>
 
   <!-- 历史对局 -->
-  <view class="card" style="margin-top: 24rpx;" wx:if="{{recentGames.length > 0}}">
-    <view class="title">历史对局</view>
+  <block wx:if="{{tab === 'history'}}">
+  <view class="card">
+    <view wx:if="{{recentGames.length === 0}}" class="empty">还没有历史对局</view>
     <view class="table-row" wx:for="{{recentGames}}" wx:key="gameId" bindtap="goGame" data-id="{{item.gameId}}">
       <view class="col col-left" style="flex: 2;">{{item.name || item.boardName}}</view>
       <view class="col" style="flex: 1.4;">
@@ -68,10 +73,13 @@
         <text wx:else class="tag tag-good">好人胜</text>
       </view>
       <view class="col col-left" style="flex: 2.4; font-size: 24rpx;">
-        <text wx:if="{{item.mvpText}}">MVP:{{item.mvpText}}</text>
-        <text wx:if="{{item.svpText}}"> SVP:{{item.svpText}}</text>
+        MVP:{{item.mvpText || '无'}} SVP:{{item.svpText || '无'}}
       </view>
       <view class="col muted" style="flex: 0.6;">›</view>
     </view>
   </view>
+  </block>
+
+  <view class="btn" bindtap="recordGame">记一场</view>
+  <button class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享邀请朋友</button>
 </view>
