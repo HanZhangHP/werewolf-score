@@ -131,12 +131,10 @@ function validateGame(players, winnerCamp, playerCount) {
   // 首刀女巫需要女巫在场
   if (fbw.length > 0 && !witch)
     errors.push('有人勾选"首刀女巫"，但本局没有女巫身份');
-  // 女巫盲毒 ⟺ 狼首刀
-  if (witch && witch.poisonResult === 'blind' && fbw.length === 0)
-    errors.push('女巫选择盲毒（首夜被首刀），但狼队无人勾选首刀女巫');
-  // 狼首刀 + 女巫毒杀神 ⟹ 矛盾（应选盲毒）；毒杀狼不互斥
+  // 女巫盲毒 ⟺ 狼首刀（注："毒平民/盲毒"为合并选项，无法区分毒平民与真盲毒，不校验）
+  // 狼首刀 + 女巫毒杀神 ⟹ 矛盾（应选毒平民/盲毒）；毒杀狼不互斥
   if (witch && fbw.length > 0 && witch.poisonResult === 'hitGod')
-    errors.push('狼队首刀女巫，女巫毒杀神应选"盲毒"而非"毒杀神"');
+    errors.push('狼队首刀女巫，女巫毒杀神应选"毒平民/盲毒"而非"毒杀神"');
   // 误刀大哥需要机械狼在场
   if (players.some(p => p.hitBigBrother) && !players.some(p => p.role === '机械狼'))
     errors.push('有人勾选"误刀大哥"，但本局没有机械狼');

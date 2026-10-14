@@ -80,7 +80,7 @@
         <radio-group bindchange="onPoison" class="opt-grid">
           <label class="opt"><radio value="hitWolf" checked="{{poisonResult === 'hitWolf'}}" color="#e8b64c" /> 毒杀狼</label>
           <label class="opt"><radio value="hitGod" checked="{{poisonResult === 'hitGod'}}" color="#e8b64c" /> 毒杀神</label>
-          <label class="opt"><radio value="blind" checked="{{poisonResult === 'blind'}}" color="#e8b64c" /> 盲毒</label>
+          <label class="opt"><radio value="blind" checked="{{poisonResult === 'blind'}}" color="#e8b64c" /> 毒平民/盲毒</label>
           <label class="opt"><radio value="none" checked="{{poisonResult === 'none'}}" color="#e8b64c" /> 未开毒</label>
         </radio-group>
       </block>
@@ -90,7 +90,7 @@
         <radio-group bindchange="onHunter" class="opt-grid">
           <label class="opt"><radio value="hitWolf" checked="{{hunterResult === 'hitWolf'}}" color="#e8b64c" /> 枪杀狼</label>
           <label class="opt"><radio value="hitGod" checked="{{hunterResult === 'hitGod'}}" color="#e8b64c" /> 枪杀神</label>
-          <label class="opt"><radio value="blind" checked="{{hunterResult === 'blind'}}" color="#e8b64c" /> 盲枪</label>
+          <label class="opt"><radio value="blind" checked="{{hunterResult === 'blind'}}" color="#e8b64c" /> 枪平民/盲枪</label>
           <label class="opt"><radio value="none" checked="{{hunterResult === 'none'}}" color="#e8b64c" /> 未开枪</label>
         </radio-group>
       </block>
