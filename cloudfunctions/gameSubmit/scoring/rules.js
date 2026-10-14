@@ -15,6 +15,36 @@ const mengyan = require('./boards/mengyan');
 
 const BOARDS = { yujiang, langwang, jixielang, langmeirenshouwei, langmeirenqishi, shixiangui, shemengren, moshushi, mengyan };
 
+const { GENERAL_RULES } = require('./common');
+
+// 自定义板子（初版）：角色池固定，admin 自由搭配；角色专属规则与正式板子保持 static 一致
+const CUSTOM_POOL = ['预言家', '女巫', '猎人', '白痴', '守墓人', '守卫', '混子', '平民', '小狼', '狼王', '石像鬼'];
+const CUSTOM_MULTI = ['平民', '小狼'];
+const CUSTOM_WOLVES = ['小狼', '狼王', '石像鬼'];
+
+function buildCustomBoard(cb) {
+  const roles = (cb && cb.roles) || [];
+  const has = r => roles.includes(r);
+  const specials = [];
+  if (has('女巫')) specials.push('• 女巫：毒杀狼 +0.5 分；毒杀神 -0.5 分（盲毒不扣分）');
+  if (has('猎人')) specials.push('• 猎人：枪杀狼 +0.5 分；枪杀神 -0.5 分（盲开枪不扣分）');
+  if (has('守卫')) specials.push('• 守卫：守中 N 次 +max(0, N-1) 分（0 次不扣分，1 次 0 分，2 次 +1 分，3 次 +2 分）');
+  if (has('女巫')) specials.push('• 狼人首刀女巫 +0.5 分');
+  specials.push('• 刀刀走神/刀刀走民：狼人刀杀的好人全部在同一边，全为平民或全为神职，且本局狼人获胜，狼队每人 +1 分');
+  return {
+    boardId: 'custom',
+    name: (cb && cb.name) || '自定义',
+    roles,
+    generalRules: GENERAL_RULES,
+    specialRules: specials.join('\n'),
+  };
+}
+
+function resolveBoard(boardId, game) {
+  if (boardId === 'custom' && game && game.customBoard) return buildCustomBoard(game.customBoard);
+  return BOARDS[boardId];
+}
+
 const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人', '石像鬼', '梦魇'];
 // 不见面的狼大哥（不入狼队）：不吃首刀女巫，但吃刀刀走神/走民（政策，全板子通用）
 const LONE_WOLVES = ['机械狼', '石像鬼'];
@@ -206,7 +236,9 @@ async function ensureBoards(db) {
 
 module.exports = {
   BOARDS, WOLF_ROLES, GOOD_ROLES, MULTI_ROLES,
+  CUSTOM_POOL, CUSTOM_MULTI, CUSTOM_WOLVES,
   isWolfRole, isGoodRole,
   baseParts, bonusParts, calcMvpSvp, scoreGame, validateGame,
+  buildCustomBoard, resolveBoard,
   ensureBoards, ensureCollection,
 };

@@ -5,7 +5,7 @@
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
-const { ensureBoards } = require('./scoring/rules');
+const { ensureBoards, buildCustomBoard } = require('./scoring/rules');
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
@@ -33,8 +33,11 @@ exports.main = async (event) => {
     const inGameSet = new Set((game.players || []).map(p => p._openid));
 
     await ensureBoards(db);
-    const bRes = await db.collection('boards').where({ boardId: game.boardId }).get();
-    const board = bRes.data[0] || { boardId: game.boardId, name: game.boardId, roles: [], generalRules: '', specialRules: '' };
+    // 自定义板子：按 game.customBoard 动态拼装；正式板子走 boards 集合
+    const board = game.boardId === 'custom'
+      ? buildCustomBoard(game.customBoard)
+      : (await db.collection('boards').where({ boardId: game.boardId }).get()).data[0]
+        || { boardId: game.boardId, name: game.boardId, roles: [], generalRules: '', specialRules: '' };
 
     const players = (game.players || []).map(p => {
       const isMe = p._openid === OPENID;
