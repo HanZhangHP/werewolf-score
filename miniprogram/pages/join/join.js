@@ -1,6 +1,6 @@
 // 加入积分局：邀请码 + 我在局内的昵称（局内唯一、不可改）
 // 支持分享链接带 code 参数自动填入
-const { call } = require('../../utils/api');
+const { call, uploadAvatar } = require('../../utils/api');
 
 Page({
   data: { code: '', memberName: '', avatarUrl: '', submitting: false, gameId: '' },
@@ -8,10 +8,15 @@ Page({
   onLoad(options) {
     if (options.code) this.setData({ code: options.code });
     if (options.gameId) this.setData({ gameId: options.gameId });
-    this.setData({ avatarUrl: getApp().globalData.avatarUrl || '' });
+    const cached = getApp().globalData.avatarUrl || '';
+    this.setData({ avatarUrl: cached.startsWith('cloud://') ? cached : '' });
   },
 
-  onChooseAvatar(e) { this.setData({ avatarUrl: e.detail.avatarUrl }); },
+  async onChooseAvatar(e) {
+    const temp = e.detail.avatarUrl;
+    if (!temp) return;
+    try { this.setData({ avatarUrl: await uploadAvatar(temp) }); } catch (err) { /* 已弹窗 */ }
+  },
   onCodeInput(e) { this.setData({ code: e.detail.value }); },
   onMemberNameInput(e) { this.setData({ memberName: e.detail.value }); },
 

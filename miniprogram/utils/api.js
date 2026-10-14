@@ -28,4 +28,18 @@ function call(name, data = {}) {
   });
 }
 
-module.exports = { call, showErr };
+module.exports = { call, showErr, uploadAvatar };
+
+// 头像上传云存储：chooseAvatar 返回的是本机临时路径，直接存库别人打不开、过期也失效；
+// 统一传云存储，存 fileID。
+function uploadAvatar(tempPath) {
+  return new Promise((resolve, reject) => {
+    wx.showLoading({ title: '上传头像…' });
+    wx.cloud.uploadFile({
+      cloudPath: 'avatars/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg',
+      filePath: tempPath,
+      success: res => { wx.hideLoading(); resolve(res.fileID); },
+      fail: e => { wx.hideLoading(); showErr('头像上传失败', e && e.errMsg); reject(new Error('头像上传失败')); },
+    });
+  });
+}

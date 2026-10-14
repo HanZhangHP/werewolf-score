@@ -1,18 +1,19 @@
 // 创建积分局：局名 + 我在局内的昵称（局内唯一、不可改）
-const { call } = require('../../utils/api');
+const { call, uploadAvatar } = require('../../utils/api');
 
 Page({
   data: { name: '', memberName: '', avatarUrl: '', submitting: false },
 
   onLoad() {
     const app = getApp();
-    this.setData({ avatarUrl: app.globalData.avatarUrl || '' });
+    const cached = app.globalData.avatarUrl || '';
+    this.setData({ avatarUrl: cached.startsWith('cloud://') ? cached : '' });
   },
 
-  onChooseAvatar(e) {
-    const { avatarUrl } = e.detail;
-    this.setData({ avatarUrl });
-    // 上传到云存储后再同步（MVP：直接用临时路径，提交时一并传后端）
+  async onChooseAvatar(e) {
+    const temp = e.detail.avatarUrl;
+    if (!temp) return;
+    try { this.setData({ avatarUrl: await uploadAvatar(temp) }); } catch (err) { /* 已弹窗 */ }
   },
 
   onNameInput(e) { this.setData({ name: e.detail.value }); },

@@ -1,6 +1,6 @@
 // 个人数据页：顶部总览 + 好人投票正确率 + 按身份查看专属数据
 // 身份列表只包含该成员实际玩过的身份；受 public/private 开关控制
-const { call } = require('../../utils/api');
+const { call, uploadAvatar } = require('../../utils/api');
 
 // 身份 -> 头像文件（miniprogram/images/roles/，图上已带名字）
 const ROLE_ICONS = {
@@ -54,6 +54,19 @@ Page({
 
   onSelectRole(e) {
     this.setData({ selIdx: +e.currentTarget.dataset.idx || 0 });
+  },
+
+  // 本人更换头像：传云存储 → 更新局内成员记录 + 全局资料
+  async onChooseAvatar(e) {
+    const temp = e.detail.avatarUrl;
+    if (!temp) return;
+    try {
+      const fileID = await uploadAvatar(temp);
+      await call('updateAvatar', { groupId: this.data.groupId, avatarUrl: fileID });
+      getApp().updateProfile('', fileID);
+      this.setData({ avatarUrl: fileID });
+      wx.showToast({ title: '头像已更新', icon: 'success' });
+    } catch (err) { /* 已弹窗 */ }
   },
 
   onTogglePublic(e) {
