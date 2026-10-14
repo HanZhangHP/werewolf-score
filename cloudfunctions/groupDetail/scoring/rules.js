@@ -11,10 +11,11 @@ const langmeirenqishi = require('./boards/langmeirenqishi');
 const shixiangui = require('./boards/shixiangui');
 const shemengren = require('./boards/shemengren');
 const moshushi = require('./boards/moshushi');
+const mengyan = require('./boards/mengyan');
 
-const BOARDS = { yujiang, langwang, jixielang, langmeirenshouwei, langmeirenqishi, shixiangui, shemengren, moshushi };
+const BOARDS = { yujiang, langwang, jixielang, langmeirenshouwei, langmeirenqishi, shixiangui, shemengren, moshushi, mengyan };
 
-const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人', '石像鬼'];
+const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人', '石像鬼', '梦魇'];
 // 不见面的狼大哥（不入狼队）：不吃首刀女巫，但吃刀刀走神/走民（政策，全板子通用）
 const LONE_WOLVES = ['机械狼', '石像鬼'];
 const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士', '守墓人', '摄梦人', '魔术师'];
