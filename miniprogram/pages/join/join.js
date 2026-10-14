@@ -6,8 +6,6 @@ Page({
   data: { code: '', memberName: '', avatarUrl: '', submitting: false, gameId: '' },
 
   onLoad(options) {
-    const pp = this.selectComponent('#privacyPopup');
-    if (pp) pp.check();
     if (options.code) this.setData({ code: options.code });
     if (options.gameId) this.setData({ gameId: options.gameId });
     const cached = getApp().globalData.avatarUrl || '';

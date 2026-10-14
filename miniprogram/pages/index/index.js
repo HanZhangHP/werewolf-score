@@ -8,8 +8,6 @@ Page({
   data: { list: [], hiddenList: [], showHidden: false, loading: true },
 
   onLoad() {
-    const pp = this.selectComponent('#privacyPopup');
-    if (pp) pp.check();
     this.load();
   },
 

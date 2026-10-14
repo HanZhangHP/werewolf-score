@@ -22,8 +22,6 @@ Page({
   },
 
   onLoad(options) {
-    const pp = this.selectComponent('#privacyPopup');
-    if (pp) pp.check();
     this.setData({ groupId: options.groupId, targetOpenid: options.targetOpenid });
   },
   onShow() { this.load(); },

@@ -45,5 +45,4 @@
     </block>
   </view>
 
-  <privacy-popup id="privacyPopup" />
 </view>

@@ -14,5 +14,4 @@
     <view class="btn" bindtap="submit">创建{{submitting ? '中…' : ''}}</view>
   </view>
   <view class="subtitle" style="text-align: center;">你将成为该局的群主，可移除成员</view>
-  <privacy-popup id="privacyPopup" />
 </view>

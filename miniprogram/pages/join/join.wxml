@@ -14,5 +14,4 @@
     <view class="btn" bindtap="submit">加入{{submitting ? '中…' : ''}}</view>
   </view>
   <view class="subtitle" style="text-align: center;">加入后即可查看该局积分榜</view>
-  <privacy-popup id="privacyPopup" />
 </view>

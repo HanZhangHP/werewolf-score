@@ -5,8 +5,6 @@ Page({
   data: { name: '', memberName: '', avatarUrl: '', submitting: false },
 
   onLoad() {
-    const pp = this.selectComponent('#privacyPopup');
-    if (pp) pp.check();
     const app = getApp();
     const cached = app.globalData.avatarUrl || '';
     this.setData({ avatarUrl: cached.startsWith('cloud://') ? cached : '' });

@@ -79,5 +79,4 @@
       </view>
     </view>
   </view>
-  <privacy-popup id="privacyPopup" />
 </view>
