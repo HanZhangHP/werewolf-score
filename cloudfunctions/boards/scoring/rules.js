@@ -59,7 +59,9 @@ function bonusParts(p) {
   }
   if (r === '摄梦人') {
     const k = Math.max(0, parseInt(p.dreamKills || 0, 10) || 0);
-    if (k > 0) parts.push({ label: `射杀${k}匹狼`, delta: k });
+    if (k > 0) parts.push({ label: `摄杀${k}匹狼`, delta: k });
+    const g = Math.max(0, parseInt(p.dreamGods || 0, 10) || 0);
+    if (g > 0) parts.push({ label: `摄杀${g}名神职`, delta: -0.5 * g });
     const n = Math.max(0, parseInt(p.dreamGuards || 0, 10) || 0);
     parts.push({ label: `守中${n}次`, delta: Math.max(0, n - 1) });
   }
