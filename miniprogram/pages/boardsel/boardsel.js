@@ -11,7 +11,7 @@ const CUSTOM_STEPPERS = ['平民', '小狼'];
 
 Page({
   data: {
-    groupId: '', boards: [], selectedBoardId: '', winnerCamp: '', gameName: '', playerCount: 12,
+    groupId: '', boards: [], selectedBoardId: '', winnerCamp: '', gameName: '',
     customGroups: CUSTOM_GROUPS,
     customPopup: false, customName: '', customCounts: {}, popupTotal: 0, customError: '',
     customBoard: null, customTotal: 0, customRolesText: '',
@@ -110,11 +110,9 @@ Page({
 
   onNameInput(e) { this.setData({ gameName: e.detail.value }); },
 
-  setCount(e) { this.setData({ playerCount: parseInt(e.currentTarget.dataset.n, 10) || 12 }); },
-
   // 第三步：创建
   async onCreate() {
-    const { selectedBoardId, winnerCamp, groupId, gameName, playerCount, customBoard } = this.data;
+    const { selectedBoardId, winnerCamp, groupId, gameName, customBoard } = this.data;
     if (!selectedBoardId) return wx.showToast({ title: '请先选择板子', icon: 'none' });
     if (selectedBoardId === 'custom' && !customBoard) return wx.showToast({ title: '请先配置自定义板子', icon: 'none' });
     if (!winnerCamp) return wx.showToast({ title: '请选择获胜阵营', icon: 'none' });
@@ -124,7 +122,8 @@ Page({
       const { gameId } = await call('gameCreate', {
         groupId, boardId: selectedBoardId, winnerCamp,
         name: (gameName || '').trim(),
-        playerCount: isCustom ? this.sumCounts(customBoard.counts) : playerCount,
+        // 正式板子固定 12 人；自定义板子总人数=身份总数
+        playerCount: isCustom ? this.sumCounts(customBoard.counts) : 12,
         ...(isCustom ? { customBoard } : {}),
       });
       wx.hideLoading();

@@ -12,11 +12,6 @@
       <view class="btn-ghost btn-small" bindtap="editCustom">修改</view>
     </view>
   </block>
-  <block wx:else>
-    <view class="between">
-      <view wx:for="{{[12, 13, 14, 15]}}" wx:key="*this" wx:for-item="n" class="btn-ghost {{playerCount === n ? 'pill-sel' : ''}}" style="flex: 1; margin-top: 0; {{index > 0 ? 'margin-left: 12rpx;' : ''}}" bindtap="setCount" data-n="{{n}}">{{playerCount === n ? '✓ ' : ''}}{{n}}人</view>
-    </view>
-  </block>
   <text class="label" style="margin-top: 16rpx;">对局名称</text>
   <input class="input" placeholder="如：1011-01，不填自动生成" value="{{gameName}}" bindinput="onNameInput" maxlength="20" />
   <view class="btn" style="margin-top: 24rpx;" bindtap="onCreate">创建本局</view>
@@ -24,7 +19,7 @@
 
 <view class="container">
   <view class="title">选择板子</view>
-  <view class="subtitle">先选板子，再指定获胜阵营和总人数，然后创建本局</view>
+  <view class="subtitle">先选板子，再指定获胜阵营，然后创建本局</view>
   <view wx:if="{{boards.length === 0}}" class="empty">暂无板子</view>
 
   <block wx:for="{{boards}}" wx:key="boardId" wx:for-item="b">
