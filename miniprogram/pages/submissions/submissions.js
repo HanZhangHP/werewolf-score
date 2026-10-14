@@ -68,6 +68,8 @@ Page({
         svpText: (d.game.svp || []).map(seatName).join('、'),
       });
       wx.setNavigationBarTitle({ title: '提交情况' });
+      // 加入本局后才可分享（与 game 页一致）
+      if (d.myEntry) wx.showShareMenu(); else wx.hideShareMenu();
     } catch (e) { /* 已 toast */ }
   },
 
@@ -132,5 +134,13 @@ Page({
         } catch (e) { /* 已 toast */ }
       },
     });
+  },
+
+  // 分享本局：有人找不到链接时可在此重发
+  onShareAppMessage() {
+    return {
+      title: `狼人杀记分 · ${this.data.gameName || this.data.boardName}（${this.data.submittedCount}/${this.data.playerCount || 12}）`,
+      path: `/pages/game/game?gameId=${this.data.gameId}`,
+    };
   },
 });

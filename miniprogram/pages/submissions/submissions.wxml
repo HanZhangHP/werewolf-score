@@ -2,6 +2,7 @@
   <view class="card">
     <view class="title">{{gameName || boardName}} · 提交情况（{{submittedCount}}/{{playerCount}}）</view>
     <view class="subtitle">除 MVP/SVP 投票匿名外，所有提交信息公开可查 · 下拉可刷新</view>
+    <button wx:if="{{myOpenid}}" class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享本局</button>
   </view>
 
   <!-- 一人一行 -->
