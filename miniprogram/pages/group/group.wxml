@@ -4,9 +4,9 @@
     <view class="between">
       <view style="flex: 1;">
         <block wx:if="{{!editingName}}">
-          <view class="between">
-            <view class="title" style="margin-bottom: 0; flex: 1;">{{groupName}}</view>
-            <view wx:if="{{isOwner}}" class="btn-small btn-ghost" style="margin-left: 12rpx;" bindtap="startRename">改名</view>
+          <view class="group-title-row">
+            <view class="title" style="margin-bottom: 0;">{{groupName}}</view>
+            <view wx:if="{{isOwner}}" class="rename-link" bindtap="startRename">改名</view>
           </view>
         </block>
         <block wx:else>
