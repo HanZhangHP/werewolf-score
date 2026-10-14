@@ -138,6 +138,12 @@ Page({
   onSvpSeatChange(e) { this.setData({ svpSeatIdx: +e.detail.value }); },
   onVoteHit(e) { this.setData({ voteHit: e.detail.value }); },
   onVoteTotal(e) { this.setData({ voteTotal: e.detail.value }); },
+
+  // 收起键盘：点页面空白处或输入法"完成"键；页面隐藏/卸载时强制收（防键盘卡在系统层）
+  dismissKb() { wx.hideKeyboard(); },
+  noop() {},
+  onHide() { wx.hideKeyboard(); },
+  onUnload() { wx.hideKeyboard(); },
   onPoison(e) { this.setData({ poisonResult: e.detail.value }); },
   onHunter(e) { this.setData({ hunterResult: e.detail.value }); },
   onShield(e) { this.setData({ shieldHits: e.detail.value }); },

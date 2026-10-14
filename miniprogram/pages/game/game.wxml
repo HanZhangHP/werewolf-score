@@ -1,4 +1,4 @@
-<view class="container">
+<view class="container" bindtap="dismissKb">
   <!-- 点分享链接进来但还不是积分局成员 -->
   <view class="card" wx:if="{{notMember}}">
     <view class="title">先加入积分局</view>
@@ -51,7 +51,7 @@
         </view>
       </block>
       <block wx:else>
-        <input class="input" placeholder="如：1011-01" value="{{renameDraft}}" bindinput="onRenameInput" maxlength="20" />
+        <input class="input" placeholder="如：1011-01" value="{{renameDraft}}" bindinput="onRenameInput" maxlength="20" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
         <view class="between" style="margin-top: 16rpx;">
           <view class="btn" style="flex: 1; margin-right: 12rpx;" bindtap="saveRename">保存</view>
           <view class="btn-ghost" style="flex: 1; margin-left: 12rpx;" bindtap="cancelRename">取消</view>
@@ -97,7 +97,7 @@
 
       <block wx:if="{{showShield}}">
         <text class="label">守卫守中次数<text class="help" data-key="shield" bindtap="showHelp">？</text></text>
-        <input class="input" type="number" placeholder="守中几次" value="{{shieldHits}}" bindinput="onShield" />
+        <input class="input" type="number" placeholder="守中几次" value="{{shieldHits}}" bindinput="onShield" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
       </block>
 
       <block wx:if="{{showWolf}}">
@@ -124,8 +124,8 @@
       <block wx:if="{{showVote}}">
         <text class="label">投票：投对几票 / 应投几票<text class="help" data-key="vote" bindtap="showHelp">？</text></text>
         <view class="row">
-          <input class="input" style="flex: 1; margin-right: 12rpx;" type="number" placeholder="投对" value="{{voteHit}}" bindinput="onVoteHit" />
-          <input class="input" style="flex: 1;" type="number" placeholder="应投" value="{{voteTotal}}" bindinput="onVoteTotal" />
+          <input class="input" style="flex: 1; margin-right: 12rpx;" type="number" placeholder="投对" value="{{voteHit}}" bindinput="onVoteHit" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
+          <input class="input" style="flex: 1;" type="number" placeholder="应投" value="{{voteTotal}}" bindinput="onVoteTotal" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
         </view>
         <view class="subtitle">填"应投票数"而非"实投票数"</view>
       </block>
