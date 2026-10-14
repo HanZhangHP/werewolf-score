@@ -65,7 +65,7 @@ function bonusParts(p) {
   }
   if (r === '摄梦人') {
     const k = Math.max(0, parseInt(p.dreamKills || 0, 10) || 0);
-    if (k > 0) parts.push({ label: `摄杀${k}匹狼`, delta: k });
+    if (k > 0) parts.push({ label: `摄杀${k}匹狼`, delta: 0.5 * k });
     const g = Math.max(0, parseInt(p.dreamGods || 0, 10) || 0);
     if (g > 0) parts.push({ label: `摄杀${g}名神职`, delta: -0.5 * g });
     const n = Math.max(0, parseInt(p.dreamGuards || 0, 10) || 0);
@@ -74,8 +74,8 @@ function bonusParts(p) {
   if (isWolfRole(r)) {
     // 首刀女巫：只有小狼/狼王能拿，机械狼不参与刀人不加分
     if (p.firstBloodWitch && !LONE_WOLVES.includes(r)) parts.push({ label: '首刀女巫', delta: 0.5 });
-    // 纯屠边：仅狼人身份，混子不吃；且本局狼人获胜才生效
-    if (p.wolfTubian && p.win) parts.push({ label: '纯屠边', delta: 1 });
+    // 刀刀走神/刀刀走民：仅狼人身份，混子不吃；且本局狼人获胜才生效
+    if (p.wolfTubian && p.win) parts.push({ label: '刀刀走神/刀刀走民', delta: 1 });
     if (r === '小狼' && p.hitBigBrother) parts.push({ label: '误刀大哥', delta: -1 });
   }
   if (r === '机械狼' && p.mechLearn === '守卫' && p.poisonBounce) {
@@ -146,14 +146,14 @@ function validateGame(players, winnerCamp, playerCount) {
   // ---- 跨玩家一致性（结算时）----
   const wolves = players.filter(p => isWolfRole(p.role));
   const witch = players.find(p => p.role === '女巫');
-  // 狼队对首刀女巫/纯屠边口径必须一致（首刀只看参夜刀人的狼：不见面的狼大哥不参与）
+  // 狼队对首刀女巫/刀刀走神/刀刀走民口径必须一致（首刀只看参夜刀人的狼：不见面的狼大哥不参与）
   const killWolves = players.filter(p => p.role === '小狼' || p.role === '狼王' || p.role === '狼美人');
   const fbw = killWolves.filter(p => p.firstBloodWitch);
   if (fbw.length > 0 && fbw.length < killWolves.length)
     errors.push('狼队对"首刀女巫"口径不一致（有人勾选、有人没选）');
   const tb = wolves.filter(p => p.wolfTubian);
   if (tb.length > 0 && tb.length < wolves.length)
-    errors.push('狼队对"纯屠边"口径不一致（有人勾选、有人没选）');
+    errors.push('狼队对"刀刀走神/刀刀走民"口径不一致（有人勾选、有人没选）');
   // 首刀女巫需要女巫在场
   if (fbw.length > 0 && !witch)
     errors.push('有人勾选"首刀女巫"，但本局没有女巫身份');

@@ -110,7 +110,7 @@
 
       <block wx:if="{{showDream}}">
         <text class="label">摄梦人摄杀<text class="help" data-key="dream" bindtap="showHelp">？</text></text>
-        <input class="input" type="number" placeholder="摄死几匹狼（每匹+1）" value="{{dreamKills}}" bindinput="onDreamKills" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
+        <input class="input" type="number" placeholder="摄死几匹狼（每匹+0.5）" value="{{dreamKills}}" bindinput="onDreamKills" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
         <input class="input" type="number" placeholder="摄死几名神职（每名-0.5）" value="{{dreamGods}}" bindinput="onDreamGods" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" style="margin-top: 12rpx;" />
         <text class="label" style="margin-top: 16rpx;">摄梦人守中次数</text>
         <input class="input" type="number" placeholder="守中几次" value="{{dreamGuards}}" bindinput="onDreamGuards" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />

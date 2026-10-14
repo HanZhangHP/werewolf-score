@@ -6,11 +6,19 @@
 const yujiang = require('./boards/yujiang');
 const langwang = require('./boards/langwang');
 const jixielang = require('./boards/jixielang');
+const langmeirenshouwei = require('./boards/langmeirenshouwei');
+const langmeirenqishi = require('./boards/langmeirenqishi');
+const shixiangui = require('./boards/shixiangui');
+const shemengren = require('./boards/shemengren');
+const moshushi = require('./boards/moshushi');
+const mengyan = require('./boards/mengyan');
 
-const BOARDS = { yujiang, langwang, jixielang };
+const BOARDS = { yujiang, langwang, jixielang, langmeirenshouwei, langmeirenqishi, shixiangui, shemengren, moshushi, mengyan };
 
-const WOLF_ROLES = ['小狼', '狼王', '机械狼'];
-const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师'];
+const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人', '石像鬼', '梦魇'];
+// 不见面的狼大哥（不入狼队）：不吃首刀女巫，但吃刀刀走神/走民（政策，全板子通用）
+const LONE_WOLVES = ['机械狼', '石像鬼'];
+const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士', '守墓人', '摄梦人', '魔术师'];
 // 可重复的身份（其他身份每局只能有一人）
 const MULTI_ROLES = ['平民', '小狼'];
 // 混子：阵营由 user 自行申报输赢，后端不判断
@@ -47,11 +55,27 @@ function bonusParts(p) {
     const n = Math.max(0, parseInt(p.shieldHits || 0, 10) || 0);
     parts.push({ label: `守中${n}次`, delta: Math.max(0, n - 1) });
   }
+  if (r === '骑士') {
+    if (p.knightResult === 'hitWolf') parts.push({ label: '决斗命中狼人', delta: 0.5 });
+    else if (p.knightResult === 'miss') parts.push({ label: '决斗未命中', delta: -0.5 });
+  }
+  if (r === '魔术师') {
+    const n = Math.max(0, parseInt(p.magicHits || 0, 10) || 0);
+    parts.push({ label: `换中${n}次`, delta: 0.5 * n });
+  }
+  if (r === '摄梦人') {
+    const k = Math.max(0, parseInt(p.dreamKills || 0, 10) || 0);
+    if (k > 0) parts.push({ label: `摄杀${k}匹狼`, delta: 0.5 * k });
+    const g = Math.max(0, parseInt(p.dreamGods || 0, 10) || 0);
+    if (g > 0) parts.push({ label: `摄杀${g}名神职`, delta: -0.5 * g });
+    const n = Math.max(0, parseInt(p.dreamGuards || 0, 10) || 0);
+    parts.push({ label: `守中${n}次`, delta: Math.max(0, n - 1) });
+  }
   if (isWolfRole(r)) {
     // 首刀女巫：只有小狼/狼王能拿，机械狼不参与刀人不加分
-    if (p.firstBloodWitch && r !== '机械狼') parts.push({ label: '首刀女巫', delta: 0.5 });
-    // 纯屠边：仅狼人身份，混子不吃；且本局狼人获胜才生效
-    if (p.wolfTubian && p.win) parts.push({ label: '纯屠边', delta: 1 });
+    if (p.firstBloodWitch && !LONE_WOLVES.includes(r)) parts.push({ label: '首刀女巫', delta: 0.5 });
+    // 刀刀走神/刀刀走民：仅狼人身份，混子不吃；且本局狼人获胜才生效
+    if (p.wolfTubian && p.win) parts.push({ label: '刀刀走神/刀刀走民', delta: 1 });
     if (r === '小狼' && p.hitBigBrother) parts.push({ label: '误刀大哥', delta: -1 });
   }
   if (r === '机械狼' && p.mechLearn === '守卫' && p.poisonBounce) {
@@ -122,14 +146,14 @@ function validateGame(players, winnerCamp, playerCount) {
   // ---- 跨玩家一致性（结算时）----
   const wolves = players.filter(p => isWolfRole(p.role));
   const witch = players.find(p => p.role === '女巫');
-  // 狼队对首刀女巫/纯屠边口径必须一致（首刀只看小狼/狼王：机械狼不参与刀人）
-  const killWolves = players.filter(p => p.role === '小狼' || p.role === '狼王');
+  // 狼队对首刀女巫/刀刀走神/刀刀走民口径必须一致（首刀只看参夜刀人的狼：不见面的狼大哥不参与）
+  const killWolves = players.filter(p => p.role === '小狼' || p.role === '狼王' || p.role === '狼美人');
   const fbw = killWolves.filter(p => p.firstBloodWitch);
   if (fbw.length > 0 && fbw.length < killWolves.length)
     errors.push('狼队对"首刀女巫"口径不一致（有人勾选、有人没选）');
   const tb = wolves.filter(p => p.wolfTubian);
   if (tb.length > 0 && tb.length < wolves.length)
-    errors.push('狼队对"纯屠边"口径不一致（有人勾选、有人没选）');
+    errors.push('狼队对"刀刀走神/刀刀走民"口径不一致（有人勾选、有人没选）');
   // 首刀女巫需要女巫在场
   if (fbw.length > 0 && !witch)
     errors.push('有人勾选"首刀女巫"，但本局没有女巫身份');
@@ -137,9 +161,9 @@ function validateGame(players, winnerCamp, playerCount) {
   // 狼首刀 + 女巫毒杀神 ⟹ 矛盾（应选毒平民/盲毒）；毒杀狼不互斥
   if (witch && fbw.length > 0 && witch.poisonResult === 'hitGod')
     errors.push('狼队首刀女巫，女巫毒杀神应选"毒平民/盲毒"而非"毒杀神"');
-  // 误刀大哥需要机械狼在场
-  if (players.some(p => p.hitBigBrother) && !players.some(p => p.role === '机械狼'))
-    errors.push('有人勾选"误刀大哥"，但本局没有机械狼');
+  // 误刀大哥需要不见面的狼大哥（机械狼/石像鬼）在场
+  if (players.some(p => p.hitBigBrother) && !players.some(p => LONE_WOLVES.includes(p.role)))
+    errors.push('有人勾选"误刀大哥"，但本局没有机械狼或石像鬼');
   // 注：弹毒不校验女巫是否开毒——被弹死的女巫可以选"未开毒"（毒被弹回不算毒神）
   // 唯一身份不可重复（平民/小狼除外）
   const seenRole = {};
