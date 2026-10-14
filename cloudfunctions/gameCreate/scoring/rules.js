@@ -138,9 +138,7 @@ function validateGame(players, winnerCamp, playerCount) {
   // 误刀大哥需要机械狼在场
   if (players.some(p => p.hitBigBrother) && !players.some(p => p.role === '机械狼'))
     errors.push('有人勾选"误刀大哥"，但本局没有机械狼');
-  // 弹毒需要女巫开过毒
-  if (players.some(p => p.poisonBounce) && (!witch || !witch.poisonResult || witch.poisonResult === 'none'))
-    errors.push('有人勾选"弹毒"，但女巫未开毒');
+  // 注：弹毒不校验女巫是否开毒——被弹死的女巫可以选"未开毒"（毒被弹回不算毒神）
 
   return errors;
 }
