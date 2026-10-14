@@ -72,6 +72,12 @@ exports.main = async (event) => {
       if (dup) throw new Error(`${event.role}已由 ${dup.name} 选择`);
     }
 
+    // SVP 只能投给失败方：目标已提交时当场校验（目标尚未提交时，结算时校验）
+    if (svpSeat) {
+      const svpTarget = players.find(q => q.seat === svpSeat);
+      if (svpTarget && svpTarget.win) throw new Error(`SVP 只能投给失败方（${svpSeat}号 ${svpTarget.name} 获胜）`);
+    }
+
     players[idx] = {
       ...players[idx],
       role: event.role,
