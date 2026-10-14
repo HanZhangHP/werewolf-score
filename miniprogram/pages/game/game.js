@@ -246,11 +246,11 @@ Page({
   },
 
   // ---- admin 改对局名 ----
-  startRename() { this.setData({ editingName: true, renameDraft: this.data.gameName || '' }); },
-  cancelRename() { this.setData({ editingName: false, renameDraft: '' }); },
-  onRenameInput(e) { this.setData({ renameDraft: e.detail.value }); },
+  startRename() { this._renameDraft = undefined; this.setData({ editingName: true, renameDraft: this.data.gameName || '' }); },
+  cancelRename() { this._renameDraft = undefined; this.setData({ editingName: false, renameDraft: '' }); },
+  onRenameInput(e) { this._renameDraft = e.detail.value; },
   async saveRename() {
-    const name = (this.data.renameDraft || '').trim();
+    const name = ((this._renameDraft !== undefined ? this._renameDraft : this.data.renameDraft) || '').trim();
     if (!name) { wx.showToast({ title: '名称不能为空', icon: 'none' }); return; }
     try {
       await call('gameRename', { gameId: this.data.gameId, name });

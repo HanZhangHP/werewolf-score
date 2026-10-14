@@ -17,11 +17,13 @@ Page({
     if (!temp) return;
     try { this.setData({ avatarUrl: await uploadAvatar(temp) }); } catch (err) { /* 已弹窗 */ }
   },
-  onCodeInput(e) { this.setData({ code: e.detail.value }); },
-  onMemberNameInput(e) { this.setData({ memberName: e.detail.value }); },
+  onCodeInput(e) { this._code = e.detail.value; },
+  onMemberNameInput(e) { this._memberName = e.detail.value; },
 
   async submit() {
-    const { code, memberName, avatarUrl } = this.data;
+    const { avatarUrl } = this.data;
+    const code = this._code !== undefined ? this._code : this.data.code;
+    const memberName = this._memberName !== undefined ? this._memberName : this.data.memberName;
     if (!code.trim()) return wx.showToast({ title: '请填写邀请码', icon: 'none' });
     if (!memberName.trim()) return wx.showToast({ title: '请填写你在局内的昵称', icon: 'none' });
     this.setData({ submitting: true });

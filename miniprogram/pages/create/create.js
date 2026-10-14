@@ -16,11 +16,13 @@ Page({
     try { this.setData({ avatarUrl: await uploadAvatar(temp) }); } catch (err) { /* 已弹窗 */ }
   },
 
-  onNameInput(e) { this.setData({ name: e.detail.value }); },
-  onMemberNameInput(e) { this.setData({ memberName: e.detail.value }); },
+  onNameInput(e) { this._name = e.detail.value; },
+  onMemberNameInput(e) { this._memberName = e.detail.value; },
 
   async submit() {
-    const { name, memberName, avatarUrl } = this.data;
+    const { avatarUrl } = this.data;
+    const name = this._name !== undefined ? this._name : this.data.name;
+    const memberName = this._memberName !== undefined ? this._memberName : this.data.memberName;
     if (!name.trim()) return wx.showToast({ title: '请填写积分局名称', icon: 'none' });
     if (!memberName.trim()) return wx.showToast({ title: '请填写你在局内的昵称', icon: 'none' });
     this.setData({ submitting: true });

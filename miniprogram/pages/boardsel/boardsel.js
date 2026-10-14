@@ -42,6 +42,7 @@ Page({
 
   // 自定义板子卡片：选中；未配置过则直接弹配置窗
   onCustomCard() {
+    this._customName = undefined;
     this.setData({ selectedBoardId: 'custom' });
     if (!this.data.customBoard) this.setData({ customPopup: true, customError: '' });
   },
@@ -49,6 +50,7 @@ Page({
   // 打开配置窗（修改时带回现有配置）
   editCustom() {
     const cb = this.data.customBoard || { name: '', counts: {} };
+    this._customName = undefined;
     this.setData({
       customPopup: true, customError: '',
       customName: cb.name || '', customCounts: { ...cb.counts },
@@ -57,13 +59,15 @@ Page({
   },
 
   onCustomCancel() {
+    this._customName = undefined;
     // 没配完就取消：顺手取消选中，避免卡在不可创建状态
     this.setData({ customPopup: false, ...(this.data.customBoard ? {} : { selectedBoardId: '' }) });
   },
 
   noop() {},
 
-  onCustomNameInput(e) { this.setData({ customName: e.detail.value }); },
+  // 拼音输入法组词期间不 setData（会打断候选词），只存变量，确定时再读
+  onCustomNameInput(e) { this._customName = e.detail.value; },
 
   sumCounts(counts) {
     return Object.values(counts || {}).reduce((a, b) => a + (parseInt(b, 10) || 0), 0);
@@ -85,7 +89,7 @@ Page({
   },
 
   onCustomConfirm() {
-    const name = (this.data.customName || '').trim();
+    const name = ((this._customName !== undefined ? this._customName : this.data.customName) || '').trim();
     const counts = {};
     for (const [r, c] of Object.entries(this.data.customCounts)) {
       if (c > 0) counts[r] = c;
@@ -108,7 +112,7 @@ Page({
     this.setData({ winnerCamp: e.currentTarget.dataset.camp });
   },
 
-  onNameInput(e) { this.setData({ gameName: e.detail.value }); },
+  onNameInput(e) { this._gameName = e.detail.value; },
 
   // 第三步：创建
   async onCreate() {
@@ -121,7 +125,7 @@ Page({
     try {
       const { gameId } = await call('gameCreate', {
         groupId, boardId: selectedBoardId, winnerCamp,
-        name: (gameName || '').trim(),
+        name: (((this._gameName !== undefined ? this._gameName : gameName)) || '').trim(),
         // 正式板子固定 12 人；自定义板子总人数=身份总数
         playerCount: isCustom ? this.sumCounts(customBoard.counts) : 12,
         ...(isCustom ? { customBoard } : {}),
