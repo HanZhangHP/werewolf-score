@@ -125,6 +125,7 @@ Page({
   },
 
   closeSettleModal() { this.setData({ showSettleModal: false }); },
+  noop() {},
 
   // admin 第二步：弹窗里确认后落库
   async confirmApply() {
