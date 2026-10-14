@@ -15,7 +15,7 @@
     <view wx:if="{{showRules}}">
       <view class="subtitle" style="margin-top: 16rpx; color: #e8b64c;">通用积分规则</view>
       <view class="pre">{{generalRules}}</view>
-      <view class="subtitle" style="margin-top: 16rpx; color: #e8b64c;">{{boardName}}特殊规则</view>
+      <view class="subtitle" style="margin-top: 16rpx; color: #e8b64c;">角色积分规则</view>
       <view class="pre">{{specialRules}}</view>
     </view>
   </view>
