@@ -1,16 +1,46 @@
+<!-- 配置表单模板：选中板子后在卡片下方直接展开 -->
+<template name="configForm">
+  <view class="title">获胜阵营</view>
+  <view class="between">
+    <view class="btn-ghost {{winnerCamp === 'good' ? 'pill-sel' : ''}}" style="flex: 1; margin-right: 12rpx; margin-top: 0;" bindtap="setCamp" data-camp="good">{{winnerCamp === 'good' ? '✓ ' : ''}}好人阵营胜</view>
+    <view class="btn-ghost {{winnerCamp === 'wolf' ? 'pill-sel' : ''}}" style="flex: 1; margin-left: 12rpx; margin-top: 0;" bindtap="setCamp" data-camp="wolf">{{winnerCamp === 'wolf' ? '✓ ' : ''}}狼人阵营胜</view>
+  </view>
+  <text class="label" style="margin-top: 16rpx;">总人数</text>
+  <block wx:if="{{isCustom}}">
+    <view class="between" style="margin-top: 8rpx;">
+      <view class="subtitle">{{customBoard.name}}（{{customTotal}}人）· {{customRolesText}}</view>
+      <view class="btn-ghost btn-small" bindtap="editCustom">修改</view>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="between">
+      <view wx:for="{{[12, 13, 14, 15]}}" wx:key="*this" wx:for-item="n" class="btn-ghost {{playerCount === n ? 'pill-sel' : ''}}" style="flex: 1; margin-top: 0; {{index > 0 ? 'margin-left: 12rpx;' : ''}}" bindtap="setCount" data-n="{{n}}">{{playerCount === n ? '✓ ' : ''}}{{n}}人</view>
+    </view>
+  </block>
+  <text class="label" style="margin-top: 16rpx;">对局名称</text>
+  <input class="input" placeholder="如：1011-01，不填自动生成" value="{{gameName}}" bindinput="onNameInput" maxlength="20" />
+  <view class="btn" style="margin-top: 24rpx;" bindtap="onCreate">创建本局</view>
+</template>
+
 <view class="container">
   <view class="title">选择板子</view>
   <view class="subtitle">先选板子，再指定获胜阵营和总人数，然后创建本局</view>
   <view wx:if="{{boards.length === 0}}" class="empty">暂无板子</view>
-  <view wx:for="{{boards}}" wx:key="boardId"
-    class="card {{item.boardId === selectedBoardId ? 'card-sel' : ''}}"
-    bindtap="onSelect" data-id="{{item.boardId}}">
-    <view class="between">
-      <view class="title" style="margin: 0;">{{item.name}}</view>
-      <view class="accent">{{item.boardId === selectedBoardId ? '✓' : '→'}}</view>
+
+  <block wx:for="{{boards}}" wx:key="boardId" wx:for-item="b">
+    <view class="card {{b.boardId === selectedBoardId ? 'card-sel' : ''}}"
+      bindtap="onSelect" data-id="{{b.boardId}}">
+      <view class="between">
+        <view class="title" style="margin: 0;">{{b.name}}</view>
+        <view class="accent">{{b.boardId === selectedBoardId ? '✓' : '→'}}</view>
+      </view>
+      <view class="subtitle">{{b.rolesText}}</view>
     </view>
-    <view class="subtitle">{{item.rolesText}}</view>
-  </view>
+    <!-- 选中后配置区直接在这张卡片下方展开 -->
+    <view wx:if="{{b.boardId === selectedBoardId}}" class="card config-inline">
+      <template is="configForm" data="{{winnerCamp: winnerCamp, playerCount: playerCount, gameName: gameName, isCustom: false}}" />
+    </view>
+  </block>
 
   <!-- 自定义板子 -->
   <view class="card {{selectedBoardId === 'custom' ? 'card-sel' : ''}}" bindtap="onCustomCard">
@@ -20,30 +50,8 @@
     </view>
     <view class="subtitle">自由搭配身份（12-15人）</view>
   </view>
-
-  <!-- 获胜阵营：admin 开局一次指定，之后所有人共用 -->
-  <view class="card" wx:if="{{selectedBoardId}}">
-    <view class="title">获胜阵营</view>
-    <view class="between">
-      <view class="btn-ghost {{winnerCamp === 'good' ? 'pill-sel' : ''}}" style="flex: 1; margin-right: 12rpx;" bindtap="setCamp" data-camp="good">{{winnerCamp === 'good' ? '✓ ' : ''}}好人阵营胜</view>
-      <view class="btn-ghost {{winnerCamp === 'wolf' ? 'pill-sel' : ''}}" style="flex: 1; margin-left: 12rpx;" bindtap="setCamp" data-camp="wolf">{{winnerCamp === 'wolf' ? '✓ ' : ''}}狼人阵营胜</view>
-    </view>
-    <text class="label" style="margin-top: 16rpx;">总人数</text>
-    <!-- 自定义板子：总人数由身份总数决定，不可另选 -->
-    <block wx:if="{{selectedBoardId === 'custom'}}">
-      <view class="between" style="margin-top: 8rpx;">
-        <view class="subtitle">{{customBoard.name}}（{{customTotal}}人）· {{customRolesText}}</view>
-        <view class="btn-ghost" bindtap="editCustom">修改</view>
-      </view>
-    </block>
-    <block wx:else>
-      <view class="between">
-        <view wx:for="{{[12, 13, 14, 15]}}" wx:key="*this" class="btn-ghost {{playerCount === item ? 'pill-sel' : ''}}" style="flex: 1; {{index > 0 ? 'margin-left: 12rpx;' : ''}}" bindtap="setCount" data-n="{{item}}">{{playerCount === item ? '✓ ' : ''}}{{item}}人</view>
-      </view>
-    </block>
-    <text class="label" style="margin-top: 16rpx;">对局名称</text>
-    <input class="input" placeholder="如：1011-01，不填自动生成" value="{{gameName}}" bindinput="onNameInput" maxlength="20" />
-    <view class="btn" style="margin-top: 24rpx;" bindtap="onCreate">创建本局</view>
+  <view wx:if="{{selectedBoardId === 'custom'}}" class="card config-inline">
+    <template is="configForm" data="{{winnerCamp: winnerCamp, gameName: gameName, isCustom: true, customBoard: customBoard, customTotal: customTotal, customRolesText: customRolesText}}" />
   </view>
 
   <!-- 自定义板子配置弹窗 -->
@@ -52,16 +60,16 @@
       <view class="title">自定义板子</view>
       <text class="label">板子名</text>
       <input class="input" placeholder="如：国庆特辑" value="{{customName}}" bindinput="onCustomNameInput" maxlength="12" />
-      <view wx:for="{{customGroups}}" wx:key="title" style="margin-top: 12rpx;">
-        <text class="label">{{item.title}}</text>
+      <view wx:for="{{customGroups}}" wx:key="title" wx:for-item="group" style="margin-top: 12rpx;">
+        <text class="label">{{group.title}}</text>
         <view class="pill-row">
-          <block wx:for="{{item.roles}}" wx:key="*this">
-            <view wx:if="{{item === '平民' || item === '小狼'}}" class="stepper">
-              <view class="step-btn" bindtap="stepRole" data-role="{{item}}" data-delta="-1">−</view>
-              <view class="step-name">{{item}} × {{customCounts[item] || 0}}</view>
-              <view class="step-btn" bindtap="stepRole" data-role="{{item}}" data-delta="1">+</view>
+          <block wx:for="{{group.roles}}" wx:key="*this" wx:for-item="role">
+            <view wx:if="{{role === '平民' || role === '小狼'}}" class="stepper">
+              <view class="step-btn" bindtap="stepRole" data-role="{{role}}" data-delta="-1">−</view>
+              <view class="step-name">{{role}} × {{customCounts[role] || 0}}</view>
+              <view class="step-btn" bindtap="stepRole" data-role="{{role}}" data-delta="1">＋</view>
             </view>
-            <view wx:else class="btn-ghost {{customCounts[item] > 0 ? 'pill-sel' : ''}}" bindtap="toggleRole" data-role="{{item}}">{{customCounts[item] > 0 ? '✓ ' : ''}}{{item}}</view>
+            <view wx:else class="btn-ghost {{customCounts[role] > 0 ? 'pill-sel' : ''}}" bindtap="toggleRole" data-role="{{role}}">{{customCounts[role] > 0 ? '✓ ' : ''}}{{role}}</view>
           </block>
         </view>
       </view>
@@ -71,8 +79,8 @@
       </view>
       <view wx:if="{{customError}}" class="error">{{customError}}</view>
       <view class="between" style="margin-top: 16rpx;">
-        <view class="btn-ghost" style="flex: 1; margin-right: 12rpx; text-align: center;" bindtap="onCustomCancel">取消</view>
-        <view class="btn" style="flex: 1; margin-left: 12rpx; text-align: center;" bindtap="onCustomConfirm">确定</view>
+        <view class="btn-ghost" style="flex: 1; margin-right: 12rpx; margin-top: 0; text-align: center;" bindtap="onCustomCancel">取消</view>
+        <view class="btn" style="flex: 1; margin-left: 12rpx; margin-top: 0; text-align: center;" bindtap="onCustomConfirm">确定</view>
       </view>
     </view>
   </view>
