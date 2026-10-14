@@ -1,4 +1,9 @@
 <view class="container" bindtap="dismissKb">
+  <!-- 加载中：数据回来前不渲染加入按钮/表单，避免“加入本局”闪一下 -->
+  <view class="card" wx:if="{{loading}}">
+    <view class="empty" style="padding: 60rpx 0;">加载中…</view>
+  </view>
+  <block wx:else>
   <!-- 点分享链接进来但还不是积分局成员 -->
   <view class="card" wx:if="{{notMember}}">
     <view class="title">先加入积分局</view>
@@ -169,4 +174,5 @@
       <view class="subtitle">{{item.detailText}}</view>
     </view>
   </view>
+  </block>
 </view>

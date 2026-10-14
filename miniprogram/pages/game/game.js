@@ -23,6 +23,7 @@ const HELP = {
 Page({
   data: {
     gameId: '', status: 'open', winnerCamp: '', playerCount: 12,
+    loading: true, // 首次加载完成前不渲染加入按钮/表单，避免“加入本局”闪一下再跳走
     boardId: '', boardName: '', roles: [], generalRules: '', specialRules: '',
     players: [], myEntry: null, isAdmin: false, joined: false,
     // 管理员代填模式：asOpenid 为代填目标
@@ -51,12 +52,13 @@ Page({
   // 注意：onShow 不刷新。填表是本地状态，切 app 返回不能清空已填内容；
   // 下拉刷新也已禁用（会丢表单），数据靠进入页面时加载一次 + 提交/加入等操作后显式重载。
 
-  async load() {
+  async load(showLoading = true) {
+    if (showLoading) this.setData({ loading: true });
     try {
       const d = await call('gameDetail', { gameId: this.data.gameId, asOpenid: this.data.asOpenid || undefined });
       // 点分享链接进来但还不是积分局成员：引导先加入
       if (d.notMember) {
-        this.setData({ notMember: true, groupName: d.groupName, inviteCode: d.inviteCode, groupId: d.groupId });
+        this.setData({ notMember: true, loading: false, groupName: d.groupName, inviteCode: d.inviteCode, groupId: d.groupId });
         return;
       }
       const details = (d.game.scoreDetails || []).map(s => ({
@@ -92,6 +94,7 @@ Page({
       this.initForm(formEntry);
       this.refreshRoleFlags();
     } catch (e) { /* 已 toast */ }
+    this.setData({ loading: false });
   },
 
   // 用已提交的数据回填表单（可修改）
@@ -133,7 +136,7 @@ Page({
     try {
       await call('gameJoin', { gameId: this.data.gameId });
       wx.showToast({ title: '已加入', icon: 'none' });
-      await this.load();
+      await this.load(false); // 已在局内，不再闪加载态
       // 加入后自动收起积分规则，直接看到表单
       this.setData({ showRules: false });
     } catch (e) { /* 已 toast */ }
