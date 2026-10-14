@@ -21,9 +21,19 @@ const { GENERAL_RULES } = require('./common');
 const CUSTOM_POOL = ['预言家', '女巫', '猎人', '白痴', '守墓人', '守卫', '混子', '平民', '小狼', '狼王', '石像鬼'];
 const CUSTOM_MULTI = ['平民', '小狼'];
 const CUSTOM_WOLVES = ['小狼', '狼王', '石像鬼'];
+// 身份展示顺序（全板子统一）：好人在前（神职→平民）、狼人在后（小狼→大狼）
+// 神职：预言家/通灵师 → 女巫 → 猎人/骑士 → 守卫/白痴/守墓人/摄梦人/魔术师/混子
+const ROLE_ORDER = ['预言家','通灵师','女巫','猎人','骑士','守卫','白痴','守墓人','摄梦人','魔术师','混子','平民','小狼','狼王','机械狼','狼美人','石像鬼','梦魇'];
+function sortRoles(roles) {
+  return [...roles].sort((a, b) => {
+    const ia = ROLE_ORDER.indexOf(a), ib = ROLE_ORDER.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+}
+
 
 function buildCustomBoard(cb) {
-  const roles = [...new Set((cb && cb.roles) || [])];
+  const roles = sortRoles([...new Set((cb && cb.roles) || [])]);
   const has = r => roles.includes(r);
   const specials = [];
   if (has('女巫')) specials.push('• 女巫：毒杀狼 +0.5 分；毒杀神 -0.5 分（盲毒不扣分）');
@@ -237,6 +247,7 @@ async function ensureBoards(db) {
 module.exports = {
   BOARDS, WOLF_ROLES, GOOD_ROLES, MULTI_ROLES,
   CUSTOM_POOL, CUSTOM_MULTI, CUSTOM_WOLVES,
+  ROLE_ORDER, sortRoles,
   isWolfRole, isGoodRole,
   baseParts, bonusParts, calcMvpSvp, scoreGame, validateGame,
   buildCustomBoard, resolveBoard,

@@ -5,7 +5,7 @@ const { GENERAL_RULES } = require('../common');
 module.exports = {
   boardId: 'jixielang',
   name: '机械狼通灵师',
-  roles: ['通灵师', '女巫', '猎人', '守卫', '平民', '机械狼', '小狼'],
+  roles: ['通灵师', '女巫', '猎人', '守卫', '平民', '小狼', '机械狼'],
   generalRules: GENERAL_RULES,
   specialRules: [
     '• 女巫：毒杀狼 +0.5 分；毒杀神 -0.5 分（盲毒不扣分）',

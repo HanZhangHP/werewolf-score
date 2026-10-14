@@ -6,7 +6,7 @@ const { GENERAL_RULES } = require('../common');
 module.exports = {
   boardId: 'langmeirenqishi',
   name: '狼美人骑士',
-  roles: ['预言家', '女巫', '守卫', '骑士', '平民', '小狼', '狼美人'],
+  roles: ['预言家', '女巫', '骑士', '守卫', '平民', '小狼', '狼美人'],
   generalRules: GENERAL_RULES,
   specialRules: [
     '• 女巫：毒杀狼 +0.5 分；毒杀神 -0.5 分（盲毒不扣分）',
