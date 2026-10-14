@@ -83,18 +83,51 @@ Page({
     });
   },
 
-  // 隐藏：只在自己手机上不显示（左滑后直接生效，底部可恢复）
+  // 隐藏：只在自己手机上不显示（本地直接挪列表，不重新拉取，底部可恢复）
   hideGroup(e) {
     const { id } = e.currentTarget.dataset;
     const hidden = this.getHidden();
     if (!hidden.includes(id)) hidden.push(id);
     this.setHidden(hidden);
-    this.load();
+    const item = this.data.list.find(g => g.groupId === id);
+    this.setData({
+      list: this.data.list.filter(g => g.groupId !== id),
+      hiddenList: item ? [...this.data.hiddenList, item] : this.data.hiddenList,
+    });
   },
   unhideGroup(e) {
     const { id } = e.currentTarget.dataset;
     this.setHidden(this.getHidden().filter(x => x !== id));
-    this.load();
+    const item = this.data.hiddenList.find(g => g.groupId === id);
+    this.setData({
+      hiddenList: this.data.hiddenList.filter(g => g.groupId !== id),
+      // 恢复时保持置顶优先的排序（和后端一致）
+      list: item
+        ? [...this.data.list, item].sort((a, b) => (b.pinned - a.pinned))
+        : this.data.list,
+    });
+  },
+  // 删除：仅群主可见。二次确认后调后端级联删除，本地直接移除（不刷新）。
+  deleteGroup(e) {
+    const { id, name } = e.currentTarget.dataset;
+    wx.showModal({
+      title: '删除积分局',
+      content: `确定删除「${name}」吗？该局的所有成员和对局记录都会被删除，且不可恢复。`,
+      confirmText: '删除',
+      confirmColor: '#c0392b',
+      success: async res => {
+        if (!res.confirm) return;
+        try {
+          await call('groupDelete', { groupId: id });
+          wx.showToast({ title: '已删除', icon: 'none' });
+          this.setHidden(this.getHidden().filter(x => x !== id));
+          this.setData({
+            list: this.data.list.filter(g => g.groupId !== id),
+            hiddenList: this.data.hiddenList.filter(g => g.groupId !== id),
+          });
+        } catch (err) { /* 已 toast */ }
+      },
+    });
   },
   toggleHidden() { this.setData({ showHidden: !this.data.showHidden }); },
 });

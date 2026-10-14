@@ -10,9 +10,10 @@
   <view wx:else>
     <view class="swipe-wrap" wx:for="{{list}}" wx:key="groupId">
       <view class="swipe-actions">
-        <view class="swipe-btn" bindtap="hideGroup" data-id="{{item.groupId}}">隐藏</view>
+        <view class="swipe-btn swipe-btn-grey" bindtap="hideGroup" data-id="{{item.groupId}}">隐藏</view>
+        <view wx:if="{{item.isOwner}}" class="swipe-btn swipe-btn-red" bindtap="deleteGroup" data-id="{{item.groupId}}" data-name="{{item.name}}">删除</view>
       </view>
-      <view class="card swipe-main {{item._swipe ? 'swiped' : ''}}" data-id="{{item.groupId}}"
+      <view class="card swipe-main {{item._swipe ? (item.isOwner ? 'swiped2' : 'swiped') : ''}}" data-id="{{item.groupId}}"
         bindtap="goGroup"
         bindtouchstart="onSwipeStart" bindtouchend="onSwipeEnd">
         <view class="between">
