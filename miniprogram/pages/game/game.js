@@ -41,9 +41,12 @@ Page({
     mechLearns: MECH_LEARNS,
   },
 
-  onLoad(options) { this.setData({ gameId: options.gameId, asOpenid: options.as || '' }); },
-  onShow() { this.load(); },
-  onPullDownRefresh() { this.load().finally(() => wx.stopPullDownRefresh()); },
+  onLoad(options) {
+    this.setData({ gameId: options.gameId, asOpenid: options.as || '' });
+    this.load();
+  },
+  // 注意：onShow 不刷新。填表是本地状态，切 app 返回不能清空已填内容；
+  // 下拉刷新也已禁用（会丢表单），数据靠进入页面时加载一次 + 提交/加入等操作后显式重载。
 
   async load() {
     try {

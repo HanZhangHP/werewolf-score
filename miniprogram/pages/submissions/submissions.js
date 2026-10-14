@@ -26,8 +26,11 @@ Page({
     unjoinedMembers: [], showUnjoined: false, myOpenid: '', reveal: null, mvpText: '', svpText: '',
   },
 
-  onLoad(options) { this.setData({ gameId: options.gameId }); },
-  onShow() { this.load(); },
+  onLoad(options) {
+    this.setData({ gameId: options.gameId });
+    this.load();
+  },
+  // 注意：onShow 不自动刷新，靠用户下拉手动刷新（提交情况页顶部有"下拉可刷新"提示）。
   onPullDownRefresh() { this.load().finally(() => wx.stopPullDownRefresh()); },
 
   async load() {
