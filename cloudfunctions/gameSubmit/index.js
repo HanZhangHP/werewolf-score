@@ -6,7 +6,7 @@
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
-const { ensureBoards, isWolfRole, isGoodRole, MULTI_ROLES } = require('./scoring/rules');
+const { ensureBoards, isWolfRole, isGoodRole, MULTI_ROLES, buildCustomBoard } = require('./scoring/rules');
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
@@ -19,8 +19,14 @@ exports.main = async (event) => {
     if (game.status !== 'open') throw new Error('该局已锁定，无法修改');
 
     await ensureBoards(db);
-    const bRes = await db.collection('boards').where({ boardId: game.boardId }).get();
-    const roles = (bRes.data[0] && bRes.data[0].roles) || [];
+    // 自定义板子不在 boards 集合里，按 game.customBoard 动态拼
+    let roles;
+    if (game.boardId === 'custom') {
+      roles = buildCustomBoard(game.customBoard).roles;
+    } else {
+      const bRes = await db.collection('boards').where({ boardId: game.boardId }).get();
+      roles = (bRes.data[0] && bRes.data[0].roles) || [];
+    }
     if (!event.role || !roles.includes(event.role)) throw new Error('请选择身份');
     const N = game.playerCount || 12;
     const seat = parseInt(event.seat, 10);
