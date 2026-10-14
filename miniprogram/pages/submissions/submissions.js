@@ -149,7 +149,7 @@ Page({
   onShareAppMessage() {
     return {
       title: `狼人杀记分 · ${this.data.gameName || this.data.boardName}（${this.data.submittedCount}/${this.data.playerCount || 12}）`,
-      path: `/pages/game/game?gameId=${this.data.gameId}&from=share`,
+      path: `/pages/game/game?gameId=${this.data.gameId}`,
     };
   },
 });
