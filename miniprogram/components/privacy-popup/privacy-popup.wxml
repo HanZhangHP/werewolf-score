@@ -1,0 +1,13 @@
+<!-- 隐私授权弹窗 -->
+<view class="privacy-mask" wx:if="{{show}}">
+  <view class="privacy-popup">
+    <view class="title">隐私保护指引</view>
+    <view class="privacy-text">
+      欢迎使用狼人杀积分小助手。在使用前，请阅读<text class="link" bindtap="openPrivacyContract">《隐私保护指引》</text>。我们仅在实现记分功能所必要的范围内，收集你的头像、昵称等信息。
+    </view>
+    <view class="privacy-btns">
+      <view class="btn-ghost privacy-btn" bindtap="onDisagreePrivacy">拒绝</view>
+      <button class="btn privacy-btn" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgreePrivacy">同意</button>
+    </view>
+  </view>
+</view>

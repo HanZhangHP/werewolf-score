@@ -1,1 +1,1 @@
-{"backgroundColor":"#10131c","enablePullDownRefresh":true,"navigationBarTitleText":"我的积分局"}
+{"backgroundColor": "#10131c", "enablePullDownRefresh": true, "navigationBarTitleText": "我的积分局", "usingComponents": {"privacy-popup": "/components/privacy-popup/privacy-popup"}}
