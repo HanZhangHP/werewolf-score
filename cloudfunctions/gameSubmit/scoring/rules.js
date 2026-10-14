@@ -9,13 +9,14 @@ const jixielang = require('./boards/jixielang');
 const langmeirenshouwei = require('./boards/langmeirenshouwei');
 const langmeirenqishi = require('./boards/langmeirenqishi');
 const shixiangui = require('./boards/shixiangui');
+const shemengren = require('./boards/shemengren');
 
-const BOARDS = { yujiang, langwang, jixielang, langmeirenshouwei, langmeirenqishi, shixiangui };
+const BOARDS = { yujiang, langwang, jixielang, langmeirenshouwei, langmeirenqishi, shixiangui, shemengren };
 
 const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人', '石像鬼'];
 // 不见面的狼大哥（不入狼队）：不吃首刀女巫，但吃刀刀走神/走民（政策，全板子通用）
 const LONE_WOLVES = ['机械狼', '石像鬼'];
-const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士', '守墓人'];
+const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士', '守墓人', '摄梦人'];
 // 可重复的身份（其他身份每局只能有一人）
 const MULTI_ROLES = ['平民', '小狼'];
 // 混子：阵营由 user 自行申报输赢，后端不判断
@@ -55,6 +56,12 @@ function bonusParts(p) {
   if (r === '骑士') {
     if (p.knightResult === 'hitWolf') parts.push({ label: '决斗命中狼人', delta: 0.5 });
     else if (p.knightResult === 'miss') parts.push({ label: '决斗未命中', delta: -0.5 });
+  }
+  if (r === '摄梦人') {
+    const k = Math.max(0, parseInt(p.dreamKills || 0, 10) || 0);
+    if (k > 0) parts.push({ label: `射杀${k}匹狼`, delta: k });
+    const n = Math.max(0, parseInt(p.dreamGuards || 0, 10) || 0);
+    parts.push({ label: `守中${n}次`, delta: Math.max(0, n - 1) });
   }
   if (isWolfRole(r)) {
     // 首刀女巫：只有小狼/狼王能拿，机械狼不参与刀人不加分
