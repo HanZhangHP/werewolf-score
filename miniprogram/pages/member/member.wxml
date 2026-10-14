@@ -4,6 +4,16 @@
   </view>
 
   <view wx:else>
+    <!-- 个人资料头 -->
+    <view class="card profile">
+      <image wx:if="{{avatarUrl}}" class="profile-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
+      <view wx:else class="profile-avatar profile-avatar-empty">{{nameInitial}}</view>
+      <view>
+        <view class="profile-name">{{name}}</view>
+        <view class="subtitle">局内昵称</view>
+      </view>
+    </view>
+
     <view class="card" wx:if="{{isMe}}">
       <view class="between">
         <view>

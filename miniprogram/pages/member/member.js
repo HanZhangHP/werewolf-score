@@ -13,7 +13,7 @@ const ROLE_ICONS = {
 Page({
   data: {
     groupId: '', targetOpenid: '',
-    hidden: false, isMe: false, name: '', avatarUrl: '',
+    hidden: false, isMe: false, name: '', nameInitial: '', avatarUrl: '',
     isPublicDetail: true,
     totalScore: 0, gamesPlayed: 0, mvps: 0, svps: 0,
     vote: { hit: 0, total: 0 }, voteRateText: '-',
@@ -36,7 +36,7 @@ Page({
       const v = d.vote || { hit: 0, total: 0 };
       this.setData({
         hidden: false,
-        isMe: d.isMe, name: d.name, avatarUrl: d.avatarUrl,
+        isMe: d.isMe, name: d.name, nameInitial: (d.name || '').slice(0, 1), avatarUrl: d.avatarUrl,
         isPublicDetail: d.isPublicDetail,
         totalScore: d.totalScore, gamesPlayed: d.gamesPlayed,
         mvps: d.mvps, svps: d.svps,
