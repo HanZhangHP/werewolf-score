@@ -68,6 +68,8 @@ Page({
 
   // 拼音输入法组词期间不 setData（会打断候选词），只存变量，确定时再读
   onCustomNameInput(e) { this._customName = e.detail.value; },
+  // 失焦时同步一次（点确定会先失焦），双保险
+  onCustomNameBlur(e) { this._customName = e.detail.value; },
 
   sumCounts(counts) {
     return Object.values(counts || {}).reduce((a, b) => a + (parseInt(b, 10) || 0), 0);

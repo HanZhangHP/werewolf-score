@@ -23,7 +23,7 @@ exports.main = async (event) => {
       const cb = event.customBoard || {};
       const name = (cb.name || '').trim();
       if (!name) throw new Error('请填写自定义板子名');
-      if (name.length > 12) throw new Error('自定义板子名最多12个字');
+      if (name.length > 20) throw new Error('自定义板子名最多20个字');
       const counts = cb.counts || {};
       const roles = [];
       let total = 0, wolves = 0;
