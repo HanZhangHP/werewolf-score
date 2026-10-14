@@ -147,11 +147,11 @@ Page({
   onPoison(e) { this.setData({ poisonResult: e.detail.value }); },
   onHunter(e) { this.setData({ hunterResult: e.detail.value }); },
   onShield(e) { this.setData({ shieldHits: e.detail.value }); },
-  onFirstBlood(e) { this.setData({ firstBloodWitch: e.detail.checked }); },
-  onTubian(e) { this.setData({ wolfTubian: e.detail.checked }); },
+  onFirstBlood(e) { this.setData({ firstBloodWitch: (e.detail.value || []).includes('fb') }); },
+  onTubian(e) { this.setData({ wolfTubian: (e.detail.value || []).includes('tb') }); },
   onMech(e) { this.setData({ mechIdx: +e.detail.value }); this.refreshRoleFlags(); },
-  onBounce(e) { this.setData({ poisonBounce: e.detail.checked }); },
-  onBigBrother(e) { this.setData({ hitBigBrother: e.detail.checked }); },
+  onBounce(e) { this.setData({ poisonBounce: (e.detail.value || []).includes('pb') }); },
+  onBigBrother(e) { this.setData({ hitBigBrother: (e.detail.value || []).includes('bb') }); },
 
   curRole() {
     const i = this.data.roleIdx;
@@ -166,6 +166,8 @@ Page({
       showHunter: role === '猎人',
       showShield: role === '守卫',
       showWolf: WOLF_ROLES.includes(role),
+      // 首刀女巫只有小狼/狼王能拿：机械狼与小狼不见面，不参与刀人
+      showFirstBlood: role === '小狼' || role === '狼王',
       showBigBrother: role === '小狼' && this.data.boardId === 'jixielang',
       showMech: role === '机械狼',
       showBounce: role === '机械狼' && this.data.mechIdx === MECH_LEARNS.indexOf('守卫'),

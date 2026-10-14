@@ -48,7 +48,8 @@ function bonusParts(p) {
     parts.push({ label: `守中${n}次`, delta: Math.max(0, n - 1) });
   }
   if (isWolfRole(r)) {
-    if (p.firstBloodWitch) parts.push({ label: '首刀女巫', delta: 0.5 });
+    // 首刀女巫：只有小狼/狼王能拿，机械狼不参与刀人不加分
+    if (p.firstBloodWitch && r !== '机械狼') parts.push({ label: '首刀女巫', delta: 0.5 });
     // 纯屠边：仅狼人身份，混子不吃；且本局狼人获胜才生效
     if (p.wolfTubian && p.win) parts.push({ label: '纯屠边', delta: 1 });
     if (r === '小狼' && p.hitBigBrother) parts.push({ label: '误刀大哥', delta: -1 });
@@ -121,9 +122,10 @@ function validateGame(players, winnerCamp, playerCount) {
   // ---- 跨玩家一致性（结算时）----
   const wolves = players.filter(p => isWolfRole(p.role));
   const witch = players.find(p => p.role === '女巫');
-  // 狼队对首刀女巫/纯屠边口径必须一致
-  const fbw = wolves.filter(p => p.firstBloodWitch);
-  if (fbw.length > 0 && fbw.length < wolves.length)
+  // 狼队对首刀女巫/纯屠边口径必须一致（首刀只看小狼/狼王：机械狼不参与刀人）
+  const killWolves = players.filter(p => p.role === '小狼' || p.role === '狼王');
+  const fbw = killWolves.filter(p => p.firstBloodWitch);
+  if (fbw.length > 0 && fbw.length < killWolves.length)
     errors.push('狼队对"首刀女巫"口径不一致（有人勾选、有人没选）');
   const tb = wolves.filter(p => p.wolfTubian);
   if (tb.length > 0 && tb.length < wolves.length)

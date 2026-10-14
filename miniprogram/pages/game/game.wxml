@@ -101,18 +101,18 @@
       </block>
 
       <block wx:if="{{showWolf}}">
-        <label class="opt"><checkbox checked="{{firstBloodWitch}}" bindchange="onFirstBlood" color="#e8b64c" /> 首刀女巫（+0.5）<text class="help" data-key="firstBlood" bindtap="showHelp">？</text></label>
-        <label class="opt"><checkbox checked="{{wolfTubian}}" bindchange="onTubian" color="#e8b64c" /> 纯屠边达成（+1）<text class="help" data-key="tubian" bindtap="showHelp">？</text></label>
+        <label class="opt" wx:if="{{showFirstBlood}}"><checkbox-group bindchange="onFirstBlood"><checkbox value="fb" checked="{{firstBloodWitch}}" color="#e8b64c" /></checkbox-group> 首刀女巫（+0.5）<text class="help" data-key="firstBlood" bindtap="showHelp">？</text></label>
+        <label class="opt"><checkbox-group bindchange="onTubian"><checkbox value="tb" checked="{{wolfTubian}}" color="#e8b64c" /></checkbox-group> 纯屠边达成（+1）<text class="help" data-key="tubian" bindtap="showHelp">？</text></label>
       </block>
 
       <block wx:if="{{showBigBrother}}">
-        <label class="opt"><checkbox checked="{{hitBigBrother}}" bindchange="onBigBrother" color="#e8b64c" /> 误刀大哥（-1）<text class="help" data-key="bigBrother" bindtap="showHelp">？</text></label>
+        <label class="opt"><checkbox-group bindchange="onBigBrother"><checkbox value="bb" checked="{{hitBigBrother}}" color="#e8b64c" /></checkbox-group> 误刀大哥（-1）<text class="help" data-key="bigBrother" bindtap="showHelp">？</text></label>
       </block>
 
       <block wx:if="{{showMech}}">
         <text class="label">学到什么身份</text>
         <dropdown class="dd" name="mech" options="{{mechLearns}}" value="{{mechIdx}}" placeholder="请选择" bind:change="onMech" bind:open="onDdOpen" />
-        <label class="opt" wx:if="{{showBounce}}"><checkbox checked="{{poisonBounce}}" bindchange="onBounce" color="#e8b64c" /> 弹到毒（+1）<text class="help" data-key="bounce" bindtap="showHelp">？</text></label>
+        <label class="opt" wx:if="{{showBounce}}"><checkbox-group bindchange="onBounce"><checkbox value="pb" checked="{{poisonBounce}}" color="#e8b64c" /></checkbox-group> 弹到毒（+1）<text class="help" data-key="bounce" bindtap="showHelp">？</text></label>
       </block>
 
       <text class="label">MVP 投票（必填，投座位号）</text>
