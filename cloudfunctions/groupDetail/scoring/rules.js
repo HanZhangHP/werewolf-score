@@ -8,11 +8,14 @@ const langwang = require('./boards/langwang');
 const jixielang = require('./boards/jixielang');
 const langmeirenshouwei = require('./boards/langmeirenshouwei');
 const langmeirenqishi = require('./boards/langmeirenqishi');
+const shixiangui = require('./boards/shixiangui');
 
-const BOARDS = { yujiang, langwang, jixielang, langmeirenshouwei, langmeirenqishi };
+const BOARDS = { yujiang, langwang, jixielang, langmeirenshouwei, langmeirenqishi, shixiangui };
 
-const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人'];
-const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士'];
+const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人', '石像鬼'];
+// 不见面的狼大哥（不入狼队）：不吃首刀女巫，但吃刀刀走神/走民（政策，全板子通用）
+const LONE_WOLVES = ['机械狼', '石像鬼'];
+const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士', '守墓人'];
 // 可重复的身份（其他身份每局只能有一人）
 const MULTI_ROLES = ['平民', '小狼'];
 // 混子：阵营由 user 自行申报输赢，后端不判断
@@ -55,7 +58,7 @@ function bonusParts(p) {
   }
   if (isWolfRole(r)) {
     // 首刀女巫：只有小狼/狼王能拿，机械狼不参与刀人不加分
-    if (p.firstBloodWitch && r !== '机械狼') parts.push({ label: '首刀女巫', delta: 0.5 });
+    if (p.firstBloodWitch && !LONE_WOLVES.includes(r)) parts.push({ label: '首刀女巫', delta: 0.5 });
     // 纯屠边：仅狼人身份，混子不吃；且本局狼人获胜才生效
     if (p.wolfTubian && p.win) parts.push({ label: '纯屠边', delta: 1 });
     if (r === '小狼' && p.hitBigBrother) parts.push({ label: '误刀大哥', delta: -1 });
@@ -128,7 +131,7 @@ function validateGame(players, winnerCamp, playerCount) {
   // ---- 跨玩家一致性（结算时）----
   const wolves = players.filter(p => isWolfRole(p.role));
   const witch = players.find(p => p.role === '女巫');
-  // 狼队对首刀女巫/纯屠边口径必须一致（首刀只看小狼/狼王/狼美人：机械狼不参与刀人）
+  // 狼队对首刀女巫/纯屠边口径必须一致（首刀只看参夜刀人的狼：不见面的狼大哥不参与）
   const killWolves = players.filter(p => p.role === '小狼' || p.role === '狼王' || p.role === '狼美人');
   const fbw = killWolves.filter(p => p.firstBloodWitch);
   if (fbw.length > 0 && fbw.length < killWolves.length)
@@ -143,9 +146,9 @@ function validateGame(players, winnerCamp, playerCount) {
   // 狼首刀 + 女巫毒杀神 ⟹ 矛盾（应选毒平民/盲毒）；毒杀狼不互斥
   if (witch && fbw.length > 0 && witch.poisonResult === 'hitGod')
     errors.push('狼队首刀女巫，女巫毒杀神应选"毒平民/盲毒"而非"毒杀神"');
-  // 误刀大哥需要机械狼在场
-  if (players.some(p => p.hitBigBrother) && !players.some(p => p.role === '机械狼'))
-    errors.push('有人勾选"误刀大哥"，但本局没有机械狼');
+  // 误刀大哥需要不见面的狼大哥（机械狼/石像鬼）在场
+  if (players.some(p => p.hitBigBrother) && !players.some(p => LONE_WOLVES.includes(p.role)))
+    errors.push('有人勾选"误刀大哥"，但本局没有机械狼或石像鬼');
   // 注：弹毒不校验女巫是否开毒——被弹死的女巫可以选"未开毒"（毒被弹回不算毒神）
   // 唯一身份不可重复（平民/小狼除外）
   const seenRole = {};

@@ -1,8 +1,8 @@
 // 一局 game：填表 / admin 预览结算
 const { call } = require('../../utils/api');
 
-const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人'];
-const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士'];
+const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人', '石像鬼'];
+const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士', '守墓人'];
 const MECH_LEARNS = ['平民', '双刀狼', '通灵师', '女巫', '猎人', '守卫'];
 const seatOptionsFor = n => Array.from({ length: n }, (_, i) => `${i + 1}号`);
 
@@ -171,7 +171,7 @@ Page({
       showWolf: WOLF_ROLES.includes(role),
       // 首刀女巫：小狼/狼王/狼美人能拿（参夜刀人）；机械狼与小狼不见面，不参与刀人
       showFirstBlood: role === '小狼' || role === '狼王' || role === '狼美人',
-      showBigBrother: role === '小狼' && this.data.boardId === 'jixielang',
+      showBigBrother: role === '小狼' && (this.data.roles || []).some(r => r === '机械狼' || r === '石像鬼'),
       showMech: role === '机械狼',
       showBounce: role === '机械狼' && this.data.mechIdx === MECH_LEARNS.indexOf('守卫'),
       showVote: GOOD_ROLES.includes(role),
