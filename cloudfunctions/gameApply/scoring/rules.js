@@ -6,12 +6,12 @@
 const yujiang = require('./boards/yujiang');
 const langwang = require('./boards/langwang');
 const jixielang = require('./boards/jixielang');
-const langmeirenqishi = require('./boards/langmeirenqishi');
+const langmeirenshouwei = require('./boards/langmeirenshouwei');
 
-const BOARDS = { yujiang, langwang, jixielang, langmeirenqishi };
+const BOARDS = { yujiang, langwang, jixielang, langmeirenshouwei };
 
 const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人'];
-const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士'];
+const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师'];
 // 可重复的身份（其他身份每局只能有一人）
 const MULTI_ROLES = ['平民', '小狼'];
 // 混子：阵营由 user 自行申报输赢，后端不判断
