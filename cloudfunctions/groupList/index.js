@@ -31,7 +31,6 @@ exports.main = async () => {
         groupId: m.groupId, name: g.data.name,
         myScore: m.totalScore, myRank: rank, memberCount: all.data.length,
         pinned: !!m.pinned,
-        isOwner: g.data.ownerOpenid === OPENID,
       });
     }
     // 置顶的排前面（稳定排序，其余保持加入时间倒序）

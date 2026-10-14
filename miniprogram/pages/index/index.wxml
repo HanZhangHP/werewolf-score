@@ -10,10 +10,9 @@
   <view wx:else>
     <view class="swipe-wrap" wx:for="{{list}}" wx:key="groupId">
       <view class="swipe-actions">
-        <view class="swipe-btn swipe-btn-grey" bindtap="hideGroup" data-id="{{item.groupId}}">隐藏</view>
-        <view wx:if="{{item.isOwner}}" class="swipe-btn swipe-btn-red" bindtap="deleteGroup" data-id="{{item.groupId}}" data-name="{{item.name}}">删除</view>
+        <view class="swipe-btn" bindtap="deleteGroup" data-id="{{item.groupId}}">删除</view>
       </view>
-      <view class="card swipe-main {{item._swipe ? (item.isOwner ? 'swiped2' : 'swiped') : ''}}" data-id="{{item.groupId}}"
+      <view class="card swipe-main {{item._swipe ? 'swiped' : ''}}" data-id="{{item.groupId}}"
         bindtap="goGroup"
         bindtouchstart="onSwipeStart" bindtouchend="onSwipeEnd">
         <view class="between">
@@ -29,21 +28,6 @@
         </view>
       </view>
     </view>
-  </view>
-
-  <!-- 已隐藏的局 -->
-  <view wx:if="{{hiddenList.length > 0}}" style="margin-top: 8rpx;">
-    <view class="subtitle" style="text-align: center; padding: 16rpx;" bindtap="toggleHidden">
-      已隐藏 {{hiddenList.length}} 个局 {{showHidden ? '▲' : '▼'}}
-    </view>
-    <block wx:if="{{showHidden}}">
-      <view class="card" wx:for="{{hiddenList}}" wx:key="groupId">
-        <view class="between">
-          <view class="muted">{{item.name}}</view>
-          <view class="btn-small btn-ghost" bindtap="unhideGroup" data-id="{{item.groupId}}">恢复显示</view>
-        </view>
-      </view>
-    </block>
   </view>
 
 </view>
