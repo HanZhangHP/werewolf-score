@@ -52,7 +52,7 @@ exports.main = async (event) => {
       totalScore: m.totalScore, gamesPlayed: m.gamesPlayed, wins: m.wins,
       winRate: m.gamesPlayed ? Math.round((m.wins / m.gamesPlayed) * 100) : 0,
       mvps: m.mvps, svps: m.svps,
-      form: (formMap[m.openid] || []).join(''),
+      form: (formMap[m.openid] || []).reverse().join(''), // 左旧右新：最右边是最近一场
       isPublicDetail: !!m.isPublicDetail,
       isMe: m.openid === OPENID,
       targetOpenid: m.openid,
