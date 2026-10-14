@@ -54,7 +54,7 @@
     <view class="modal" catchtap="noop">
       <view class="title">自定义板子</view>
       <text class="label">板子名</text>
-      <input class="input" placeholder="如：玉女猎白混12人局" value="{{customName}}" bindinput="onCustomNameInput" bindblur="onCustomNameBlur" maxlength="20" />
+      <input class="input" placeholder="如：预女猎白混12人局" value="{{customName}}" bindinput="onCustomNameInput" bindblur="onCustomNameBlur" maxlength="20" />
       <view wx:for="{{customGroups}}" wx:key="title" wx:for-item="group" style="margin-top: 12rpx;">
         <text class="label">{{group.title}}</text>
         <view class="pill-row">

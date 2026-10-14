@@ -35,7 +35,7 @@
 - 表单小问号：各字段旁点开展示规则说明
 - 个人数据页：分角色战绩、毒中率、投票正确率、守卫/猎人数据；public/private 开关
 - 计分引擎：`cloudfunctions/scoring/`，通用规则 + 每板子一个 board 文件
-  （yujiang 玉女猎白混 / langwang 狼王守卫 / jixielang 机械狼通灵师）；
+  （yujiang 预女猎白混 / langwang 狼王守卫 / jixielang 机械狼通灵师）；
   新增板子只需加一个 board 文件 + 在 rules.js 的 BOARDS 注册（boards 集合会自动同步）
 
 ## MVP 范围（明确未做）
