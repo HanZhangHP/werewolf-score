@@ -28,14 +28,14 @@
   <!-- 分享本局：加入本局后才可分享 -->
   <button wx:if="{{joined && !daifill}}" class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享本局</button>
 
-  <!-- 未加入：加入按钮 -->
-  <view class="card" wx:if="{{!joined && status === 'open' && !daifill}}">
+  <!-- 未加入：加入按钮（从分享链接进来时强制先点加入） -->
+  <view class="card" wx:if="{{(!joined || forceJoinGate) && status === 'open' && !daifill}}">
     <view class="empty" style="padding: 20rpx 0;">点击加入游戏</view>
     <view class="btn" bindtap="joinGame">加入本局（{{players.length}}/{{playerCount}}）</view>
   </view>
 
-  <!-- 加入后才展示 -->
-  <block wx:if="{{joined && status === 'open'}}">
+  <!-- 加入后才展示（分享进来的先过加入门） -->
+  <block wx:if="{{joined && !forceJoinGate && status === 'open'}}">
     <!-- admin：获胜阵营（代填模式不显示） -->
     <view class="card" wx:if="{{isAdmin && !daifill}}">
       <view class="title">获胜阵营</view>

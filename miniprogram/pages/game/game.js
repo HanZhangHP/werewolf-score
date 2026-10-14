@@ -24,6 +24,7 @@ Page({
   data: {
     gameId: '', status: 'open', winnerCamp: '', playerCount: 12,
     loading: true, // 首次加载完成前不渲染加入按钮/表单，避免“加入本局”闪一下再跳走
+    forceJoinGate: false, // 从分享链接进来：必须先点“加入本局”，点了才能进表单
     boardId: '', boardName: '', roles: [], generalRules: '', specialRules: '',
     players: [], myEntry: null, isAdmin: false, joined: false,
     // 管理员代填模式：asOpenid 为代填目标
@@ -46,7 +47,7 @@ Page({
   },
 
   onLoad(options) {
-    this.setData({ gameId: options.gameId, asOpenid: options.as || '' });
+    this.setData({ gameId: options.gameId, asOpenid: options.as || '', forceJoinGate: options.from === 'share' });
     this.load();
   },
   // 注意：onShow 不刷新。填表是本地状态，切 app 返回不能清空已填内容；
@@ -136,6 +137,7 @@ Page({
     try {
       await call('gameJoin', { gameId: this.data.gameId });
       wx.showToast({ title: '已加入', icon: 'none' });
+      this.setData({ forceJoinGate: false }); // 点过加入本局，放行进表单（gameJoin 幂等，已加入者点也无妨）
       await this.load(false); // 已在局内，不再闪加载态
       // 加入后自动收起积分规则，直接看到表单
       this.setData({ showRules: false });
@@ -271,7 +273,7 @@ Page({
   onShareAppMessage() {
     return {
       title: `狼人杀记分 · ${this.data.gameName || this.data.boardName}（${this.data.players.length}/${this.data.playerCount || 12}）`,
-      path: `/pages/game/game?gameId=${this.data.gameId}`,
+      path: `/pages/game/game?gameId=${this.data.gameId}&from=share`,
     };
   },
 });
