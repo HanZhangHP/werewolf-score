@@ -30,10 +30,13 @@ exports.main = async (event) => {
     const { groupId, targetOpenid } = event;
     if (!groupId || !targetOpenid) throw new Error('缺少参数');
 
-    const me = await db.collection('members').where({ groupId, openid: OPENID }).get();
+    // 两次成员查询并行，省一次往返
+    const [me, tRes] = await Promise.all([
+      db.collection('members').where({ groupId, openid: OPENID }).get(),
+      db.collection('members').where({ groupId, openid: targetOpenid }).get(),
+    ]);
     if (!me.data.length) throw new Error('你不是该局成员');
 
-    const tRes = await db.collection('members').where({ groupId, openid: targetOpenid }).get();
     if (!tRes.data.length) throw new Error('成员不存在');
     const target = tRes.data[0];
     const isMe = targetOpenid === OPENID;
@@ -41,9 +44,11 @@ exports.main = async (event) => {
       return { code: 0, data: { hidden: true, name: target.name } };
     }
 
+    // 只取聚合需要的字段：date（排序用）+ players；裁掉 scoreDetails 等大字段，省传输
     const gamesRes = await safeGet(db.collection('games')
       .where({ groupId, status: 'applied' })
-      .orderBy('date', 'desc').limit(200));
+      .orderBy('date', 'desc').limit(200)
+      .field({ date: true, players: true }));
 
     // 按身份聚合
     const MECH_KEYS = ['平民', '双刀狼', '通灵师', '女巫', '猎人', '守卫'];

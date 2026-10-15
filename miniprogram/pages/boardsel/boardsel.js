@@ -1,5 +1,7 @@
 // 选板子页：列表展示所有板子（名称 + 角色配置），点选后建 game 进填表页
+// 正式板子用前端静态数据（miniprogram/data/boards.js），秒开，不调云函数
 // 自定义板子：popup 里配身份+人数（boardId='custom'），总人数由身份总数决定
+const { BOARDS } = require('../../data/boards');
 const { call } = require('../../utils/api');
 
 const CUSTOM_GROUPS = [
@@ -23,16 +25,12 @@ Page({
   },
 
   async load() {
-    wx.showLoading({ title: '加载板子中' });
-    try {
-      const b = await call('boards');
-      const boards = ((b && b.list) || []).map(x => ({
-        ...x,
-        rolesText: (x.roles || []).join('、'),
-      }));
-      this.setData({ boards });
-    } catch (e) { /* 已弹窗 */ }
-    wx.hideLoading();
+    // 正式板子走前端静态数据，秒开；不再调 boards 云函数
+    const boards = (BOARDS || []).map(x => ({
+      ...x,
+      rolesText: (x.roles || []).join('、'),
+    }));
+    this.setData({ boards });
   },
 
   // 第一步：选板子（只选中，不立即创建）
