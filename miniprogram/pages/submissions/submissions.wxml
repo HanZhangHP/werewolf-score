@@ -51,7 +51,7 @@
   <view class="modal-mask" wx:if="{{showSettleModal}}" bindtap="closeSettleModal">
     <view class="modal" catchtap="noop">
       <view class="title">确认结算</view>
-      <view class="mrow">MVP：<text class="accent">{{reveal.mvpText || '无（无人达 4 票）'}}</text></view>
+      <view class="mrow">MVP：<text class="accent">{{reveal.mvpText || '无（无人达 5 票）'}}</text></view>
       <view class="mrow">SVP：<text class="accent">{{reveal.svpText || '无（无人达 5 票）'}}</text></view>
       <view class="subtitle" style="margin-top: 12rpx;">结算后锁定并写入排行榜</view>
       <view class="between" style="margin-top: 24rpx;">

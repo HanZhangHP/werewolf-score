@@ -125,10 +125,10 @@ function bonusParts(p) {
 }
 
 // MVP/SVP 计算（投票按 name 统计）
-// MVP：得票最高且 ≥4 票，可多人并列；无人达标则空
-// SVP：得票 ≥5 票，可多人并列
+// MVP：得票最高且 ≥5 票，可多人并列；无人达标则空（MVP 投票为选填）
+// SVP：得票 ≥5 票，可多人并列（选填）
 // MVP/SVP 计算：投票对象为座位号（1-12），按座位号计票后映射回玩家名字
-// MVP：得票最高且 ≥4 票（可并列）；SVP：得票 ≥5 票（可并列）
+// MVP：得票最高且 ≥5 票（可并列）；SVP：得票 ≥5 票（可并列）
 // 返回 { mvp（名字数组）, svp（名字数组）, mvpCount, svpCount, mvpSeats, svpSeats }
 function calcMvpSvp(players) {
   const seatOf = new Map(players.map(p => [p.seat, p]));
@@ -139,7 +139,7 @@ function calcMvpSvp(players) {
     if (p.svpSeat) svpCount[p.svpSeat] = (svpCount[p.svpSeat] || 0) + 1;
   });
   const maxMvp = Math.max(0, ...Object.values(mvpCount));
-  const mvpSeats = maxMvp >= 4 ? Object.keys(mvpCount).filter(s => mvpCount[s] === maxMvp).map(Number) : [];
+  const mvpSeats = maxMvp >= 5 ? Object.keys(mvpCount).filter(s => mvpCount[s] === maxMvp).map(Number) : [];
   const svpSeats = Object.keys(svpCount).filter(s => svpCount[s] >= 5).map(Number);
   const mvp = mvpSeats.map(s => seatOf.get(s)).filter(Boolean).map(p => p.name);
   const svp = svpSeats.map(s => seatOf.get(s)).filter(Boolean).map(p => p.name);
@@ -170,7 +170,7 @@ function validateGame(players, winnerCamp, playerCount) {
   if (new Set(seats).size !== players.length) errors.push('座位号重复');
   players.forEach(p => {
     if (!p.role) errors.push(`${p.name}：未填身份`);
-    if (!p.mvpSeat || p.mvpSeat < 1 || p.mvpSeat > N) errors.push(`${p.name}：未投 MVP（必填）`);
+    if (p.mvpSeat && (p.mvpSeat < 1 || p.mvpSeat > N)) errors.push(`${p.name}：MVP 投票座位号无效`);
     // 混子阵营自定，不校验；狼/好人身份的输赢必须与获胜阵营一致
     if (isWolfRole(p.role) && p.win !== (winnerCamp === 'wolf')) errors.push(`${p.name}：身份为狼，输赢与获胜阵营矛盾`);
     if (isGoodRole(p.role) && p.win !== (winnerCamp === 'good')) errors.push(`${p.name}：身份为好人，输赢与获胜阵营矛盾`);

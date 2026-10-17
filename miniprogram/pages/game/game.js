@@ -208,7 +208,6 @@ Page({
     const role = this.curRole();
     if (!role) return wx.showToast({ title: '请选择你的身份', icon: 'none' });
     if (d.seatIdx < 0) return wx.showToast({ title: '请选择座位号', icon: 'none' });
-    if (d.mvpSeatIdx < 0) return wx.showToast({ title: 'MVP 投票必填', icon: 'none' });
     const payload = {
       gameId: d.gameId, role, win: d.win,
       seat: d.seatIdx + 1,

@@ -1,5 +1,5 @@
 // 云函数 gameSubmit：提交/更新本局的信息（本人提交，或管理员代填）
-// 入参：{ gameId, asOpenid?（管理员代填目标）, role, win, seat(1-N), mvpSeat(必填 1-N), svpSeat(选填 1-N),
+// 入参：{ gameId, asOpenid?（管理员代填目标）, role, win, seat(1-N), mvpSeat(选填 1-N，0/不传=不投), svpSeat(选填 1-N),
 //        以下为各身份专属字段（见各板子 rules.js）}
 //         poisonResult, hunterResult, shieldHits, firstBloodWitch, wolfTubian,
 //         mechLearn, poisonBounce, hitBigBrother }
@@ -32,8 +32,8 @@ exports.main = async (event) => {
     const N = game.playerCount || 12;
     const seat = parseInt(event.seat, 10);
     if (!seat || seat < 1 || seat > N) throw new Error('请选择座位号');
-    const mvpSeat = parseInt(event.mvpSeat, 10);
-    if (!mvpSeat || mvpSeat < 1 || mvpSeat > N) throw new Error('MVP 投票必填');
+    const mvpSeat = parseInt(event.mvpSeat, 10) || 0;
+    if (event.mvpSeat && (!mvpSeat || mvpSeat < 1 || mvpSeat > N)) throw new Error('MVP 投票座位号无效');
     const svpSeat = parseInt(event.svpSeat, 10) || 0;
     if (event.svpSeat && (!svpSeat || svpSeat < 1 || svpSeat > N)) throw new Error('SVP 投票座位号无效');
 

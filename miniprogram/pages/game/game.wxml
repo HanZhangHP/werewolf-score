@@ -137,8 +137,8 @@
         <label class="opt" wx:if="{{showBounce}}"><checkbox-group bindchange="onBounce"><checkbox value="pb" checked="{{poisonBounce}}" color="#e8b64c" /></checkbox-group> 弹到毒（+1）<text class="help" data-key="bounce" bindtap="showHelp">？</text></label>
       </block>
 
-      <text class="label">MVP 投票（必填，投座位号）</text>
-      <dropdown class="dd" name="mvpSeat" options="{{seatOptions}}" value="{{mvpSeatIdx}}" placeholder="请选择座位号" bind:change="onMvpSeatChange" bind:open="onDdOpen" />
+      <text class="label">MVP 投票（选填，投座位号）</text>
+      <dropdown class="dd" name="mvpSeat" options="{{seatOptions}}" value="{{mvpSeatIdx}}" placeholder="不选" bind:change="onMvpSeatChange" bind:open="onDdOpen" />
 
       <text class="label">SVP 投票（选填，投座位号）</text>
       <dropdown class="dd" name="svpSeat" options="{{svpSeatOptions}}" value="{{svpSeatIdx}}" placeholder="不选" bind:change="onSvpSeatChange" bind:open="onDdOpen" />
