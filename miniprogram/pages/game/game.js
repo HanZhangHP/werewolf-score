@@ -2,12 +2,10 @@
 const { call } = require('../../utils/api');
 
 const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人', '石像鬼'];
-const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士', '守墓人', '摄梦人', '魔术师'];
 const MECH_LEARNS = ['平民', '双刀狼', '通灵师', '女巫', '猎人', '守卫'];
 const seatOptionsFor = n => Array.from({ length: n }, (_, i) => `${i + 1}号`);
 
 const HELP = {
-  // vote 问号已删，说明直接写在投票区下方小字里
   poison: '毒杀狼 +0.5；毒杀神 -0.5。毒平民/盲毒不加不减（盲毒指首夜被首刀无信息开毒）。',
   hunter: '枪杀狼 +0.5；枪杀神 -0.5。枪平民/盲枪不加不减（盲枪指第一天被迫开枪）。',
   knight: '骑士决斗：命中狼人 +0.5；未命中 -0.5。',
@@ -34,7 +32,6 @@ Page({
     // 表单
     roleIdx: -1, win: true,
     seatIdx: -1, mvpSeatIdx: -1, svpSeatIdx: 0,
-    voteHit: '', voteTotal: '',
     poisonResult: '', hunterResult: '', shieldHits: '', knightResult: '',
     dreamKills: '', dreamGods: '', dreamGuards: '',
     magicHits: '',
@@ -107,8 +104,6 @@ Page({
       seatIdx: myEntry.seat ? myEntry.seat - 1 : -1,
       mvpSeatIdx: myEntry.mvpSeat ? myEntry.mvpSeat - 1 : -1,
       svpSeatIdx: myEntry.svpSeat ? myEntry.svpSeat : 0,
-      voteHit: myEntry.voteHit ? String(myEntry.voteHit) : '',
-      voteTotal: myEntry.voteTotal ? String(myEntry.voteTotal) : '',
       poisonResult: myEntry.poisonResult || '',      hunterResult: myEntry.hunterResult || '',
       knightResult: myEntry.knightResult || '',
       dreamKills: myEntry.dreamKills ? String(myEntry.dreamKills) : '',
@@ -148,8 +143,6 @@ Page({
   onSeatChange(e) { this.setData({ seatIdx: +e.detail.value }); },
   onMvpSeatChange(e) { this.setData({ mvpSeatIdx: +e.detail.value }); },
   onSvpSeatChange(e) { this.setData({ svpSeatIdx: +e.detail.value }); },
-  onVoteHit(e) { this.setData({ voteHit: e.detail.value }); },
-  onVoteTotal(e) { this.setData({ voteTotal: e.detail.value }); },
 
   // 收起键盘：点页面空白处或输入法"完成"键；页面隐藏/卸载时强制收（防键盘卡在系统层）
   dismissKb() { wx.hideKeyboard(); },
@@ -191,7 +184,6 @@ Page({
       showBigBrother: role === '小狼' && (this.data.roles || []).some(r => r === '机械狼' || r === '石像鬼'),
       showMech: role === '机械狼',
       showBounce: role === '机械狼' && this.data.mechIdx === MECH_LEARNS.indexOf('守卫'),
-      showVote: GOOD_ROLES.includes(role),
     });
   },
 
@@ -206,7 +198,6 @@ Page({
       seat: d.seatIdx + 1,
       mvpSeat: d.mvpSeatIdx + 1,
       svpSeat: d.svpSeatIdx > 0 ? d.svpSeatIdx : 0,
-      voteHit: d.showVote ? d.voteHit : 0, voteTotal: d.showVote ? d.voteTotal : 0,
       poisonResult: d.poisonResult, hunterResult: d.hunterResult,
       knightResult: d.knightResult,
       dreamKills: d.dreamKills, dreamGods: d.dreamGods, dreamGuards: d.dreamGuards,

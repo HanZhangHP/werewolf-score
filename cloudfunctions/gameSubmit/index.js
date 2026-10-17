@@ -1,5 +1,6 @@
 // 云函数 gameSubmit：提交/更新本局的信息（本人提交，或管理员代填）
-// 入参：{ gameId, asOpenid?（管理员代填目标）, role, win, seat(1-N), mvpSeat(必填 1-N), svpSeat(选填 1-N), voteHit, voteTotal,
+// 入参：{ gameId, asOpenid?（管理员代填目标）, role, win, seat(1-N), mvpSeat(必填 1-N), svpSeat(选填 1-N),
+//        以下为各身份专属字段（见各板子 rules.js）}
 //         poisonResult, hunterResult, shieldHits, firstBloodWitch, wolfTubian,
 //         mechLearn, poisonBounce, hitBigBrother }
 // N = 该局总人数（admin 创建时指定，12/13/14/15）。status=open 时可反复修改。返回 ok
@@ -44,11 +45,6 @@ exports.main = async (event) => {
       if (isGoodRole(event.role) && win !== (game.winnerCamp === 'good'))
         throw new Error('身份为好人，输赢与获胜阵营矛盾');
     }
-    // 投票数：只有好人身份需要填；狼/混子强制为 0（防先选好人填数再切身份带入旧值）
-    let voteHit = Math.max(0, parseInt(event.voteHit || 0, 10) || 0);
-    let voteTotal = Math.max(0, parseInt(event.voteTotal || 0, 10) || 0);
-    if (!isGoodRole(event.role)) { voteHit = 0; voteTotal = 0; }
-    if (voteHit > voteTotal) throw new Error('投对票数不能超过应投票数');
 
     const players = game.players || [];
     // 代填：仅管理员可为他人提交；目标未加入本局时自动建档
@@ -91,8 +87,6 @@ exports.main = async (event) => {
       seat,
       mvpSeat,
       svpSeat,
-      voteHit,
-      voteTotal,
       poisonResult: event.poisonResult || '',
       hunterResult: event.hunterResult || '',
       shieldHits: Math.max(0, parseInt(event.shieldHits || 0, 10) || 0),

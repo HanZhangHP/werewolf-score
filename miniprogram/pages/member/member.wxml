@@ -49,14 +49,6 @@
     </view>
 
     <view class="card">
-      <view class="between">
-        <view class="title" style="margin: 0;">好人投票正确率</view>
-        <view class="accent">{{voteRateText}}<text class="muted">（{{vote.hit}}/{{vote.total}}）</text></view>
-      </view>
-      <view class="subtitle">投对票数 / 应投票数（弃票按未投对计）</view>
-    </view>
-
-    <view class="card">
       <view class="title">身份数据</view>
       <view wx:if="{{roles.length === 0}}" class="empty">暂无对局数据</view>
       <scroll-view wx:else scroll-x class="role-tabs">

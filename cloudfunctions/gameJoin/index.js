@@ -27,7 +27,6 @@ exports.main = async (event) => {
     players.push({
       _openid: OPENID, name: member.name,
       role: '', win: false, mvpVote: '', svpVote: '',
-      voteHit: 0, voteTotal: 0,
       poisonResult: '', hunterResult: '', shieldHits: 0,
       firstBloodWitch: false, wolfTubian: false,
       mechLearn: '', poisonBounce: false, hitBigBrother: false,

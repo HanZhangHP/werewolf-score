@@ -4,7 +4,6 @@
 // 数据只针对当前积分局。
 // 返回：{ hidden, isMe, name, avatarUrl, isPublicDetail,
 //         totalScore, gamesPlayed, mvps, svps,
-//         vote: {hit, total}（好人投票：投对/应投）,
 //         roles: [{ role, games, wins, rate, detail: [{label, value}] }] }
 // roles 只包含该成员实际玩过的身份，按局数倒序；detail 为该身份专属数据。
 const cloud = require('wx-server-sdk');
@@ -64,7 +63,6 @@ exports.main = async (event) => {
       wolfFirstBlood: 0, tubian: 0, hitBrother: 0,  // 小狼
       mech: null, bounce: 0,           // 机械狼：学到各身份次数、弹毒
     });
-    let voteHitSum = 0, voteTotalSum = 0;
 
     for (const g of gamesRes.data) {
       const players = g.players || [];
@@ -104,9 +102,6 @@ exports.main = async (event) => {
         if (MECH_KEYS.includes(p.mechLearn)) a.mech[p.mechLearn] += 1;
         if (p.poisonBounce) a.bounce += 1;
       }
-
-      voteHitSum += p.voteHit || 0;
-      voteTotalSum += p.voteTotal || 0;
     }
 
     // 身份专属数据行
@@ -157,7 +152,6 @@ exports.main = async (event) => {
         isPublicDetail: !!target.isPublicDetail,
         totalScore: target.totalScore, gamesPlayed: target.gamesPlayed,
         mvps: target.mvps, svps: target.svps,
-        vote: { hit: voteHitSum, total: voteTotalSum },
         roles,
       },
     };

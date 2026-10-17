@@ -1,4 +1,4 @@
-// 个人数据页：顶部总览 + 好人投票正确率 + 按身份查看专属数据
+// 个人数据页：顶部总览 + 按身份查看专属数据
 // 身份列表只包含该成员实际玩过的身份；受 public/private 开关控制
 const { call, uploadAvatar } = require('../../utils/api');
 
@@ -17,7 +17,6 @@ Page({
     hidden: false, isMe: false, name: '', nameInitial: '', avatarUrl: '', motto: '',
     editingMotto: false,    isPublicDetail: true,
     totalScore: 0, gamesPlayed: 0, mvps: 0, svps: 0,
-    vote: { hit: 0, total: 0 }, voteRateText: '-',
     roles: [], selIdx: 0,
   },
 
@@ -34,15 +33,12 @@ Page({
         wx.setNavigationBarTitle({ title: '详细数据' });
         return;
       }
-      const v = d.vote || { hit: 0, total: 0 };
       this.setData({
         hidden: false,
         isMe: d.isMe, name: d.name, nameInitial: (d.name || '').slice(0, 1), avatarUrl: d.avatarUrl, motto: d.motto || '',
         isPublicDetail: d.isPublicDetail,
         totalScore: d.totalScore, gamesPlayed: d.gamesPlayed,
         mvps: d.mvps, svps: d.svps,
-        vote: v,
-        voteRateText: v.total ? Math.round((v.hit / v.total) * 100) + '%' : '-',
         roles: (d.roles || []).map(r => ({
           ...r,
           icon: '/images/roles/' + (ROLE_ICONS[r.role] || 'pingmin.png'),

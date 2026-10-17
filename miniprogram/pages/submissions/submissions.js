@@ -23,7 +23,6 @@ function detailLines(p) {
   if (p.hitBigBrother) lines.push('误刀大哥 ✓');
   if (p.role === '机械狼' && p.mechLearn) lines.push('学到：' + p.mechLearn);
   if (p.poisonBounce) lines.push('弹毒 ✓');
-  if (p.voteTotal !== '' && p.voteTotal != null) lines.push('投票：投对 ' + (p.voteHit || 0) + ' / 应投 ' + p.voteTotal);
   return lines;
 }
 

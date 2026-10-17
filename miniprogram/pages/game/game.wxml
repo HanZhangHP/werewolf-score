@@ -147,15 +147,6 @@
       <text class="label">SVP 投票（选填，投座位号）</text>
       <dropdown class="dd" name="svpSeat" options="{{svpSeatOptions}}" value="{{svpSeatIdx}}" placeholder="不选" bind:change="onSvpSeatChange" bind:open="onDdOpen" />
 
-      <block wx:if="{{showVote}}">
-        <text class="label">投票：投对几票 / 应投几票<text class="muted">（选填）</text></text>
-        <view class="row">
-          <input class="input" style="flex: 1; margin-right: 12rpx;" type="number" placeholder="投对" value="{{voteHit}}" bindinput="onVoteHit" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
-          <input class="input" style="flex: 1;" type="number" placeholder="应投" value="{{voteTotal}}" bindinput="onVoteTotal" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
-        </view>
-        <view class="subtitle">填"应投票数"而非"实投票数"。狼人牌与狼混不填，默认为0；好人混与好人一样填。</view>
-      </block>
-
       <view class="btn" bindtap="submit">{{submitting ? '提交中…' : (myEntry && myEntry.submitted ? '更新提交' : '提交')}}</view>
     </view>
   </block>
