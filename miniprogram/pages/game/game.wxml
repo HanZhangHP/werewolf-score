@@ -4,11 +4,18 @@
     <view class="empty" style="padding: 60rpx 0;">加载中…</view>
   </view>
   <block wx:else>
-  <!-- 点分享链接进来但还不是积分局成员 -->
+  <!-- 点分享链接进来但还不是积分局成员：一键加入 -->
   <view class="card" wx:if="{{notMember}}">
-    <view class="title">先加入积分局</view>
-    <view class="subtitle">你是「{{groupName}}」的成员吗？加入后才能参与本局记分。</view>
-    <view class="btn" bindtap="goJoinGroup">加入积分局</view>
+    <view class="title">加入「{{groupName}}」积分局</view>
+    <view class="subtitle">填个局内昵称，一步加入积分局并参与本局记分。</view>
+    <block wx:if="{{status === 'open'}}">
+      <input class="input" placeholder="你在局内的昵称（局内唯一，不可改名）" value="{{joinName}}" bindinput="onJoinNameInput" maxlength="20" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
+      <view class="btn" style="margin-top: 16rpx;" bindtap="joinBoth">{{joining ? '加入中…' : '加入积分局并参与本局'}}</view>
+    </block>
+    <block wx:else>
+      <view class="subtitle">本局已锁定，仅可加入积分局查看。</view>
+      <view class="btn" style="margin-top: 16rpx;" bindtap="goJoinGroup">加入积分局</view>
+    </block>
   </view>
 
   <!-- 板子计分规则 -->

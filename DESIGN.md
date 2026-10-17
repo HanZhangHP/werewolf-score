@@ -161,6 +161,13 @@
 > 45. admin 改对局名（2026-10-13 16:09，新云函数 gameRename 需上传；前端改动随下一批体验版一起传）：
 >     - game 页获胜阵营卡下方新增“对局名称”卡（admin 专属、代填模式不显示）：点修改 → 输入框（20 字上限）→ 保存，保存后刷新页标题。
 >     - 云函数 gameRename：仅该局创建者可改、仅 open 状态可改；改名后历史记录自动按新名展示。
+> 49. 移除好人投票数据功能（2026-10-17，用户要求，整个 feature 下线，已 push，需重传 gameSubmit、gameJoin、memberDetail；前端 game/member/submissions 页）：
+>     - 删：game 页填表"投对/应投"输入区、提交时"投对>应投"校验、个人页"好人投票正确率"卡、公示页每行投票数据。
+>     - MVP/SVP 投票保留（与计分挂钩）。老对局库里的 voteHit/voteTotal 不再读取，无需迁移。
+> 50. game 分享链接一键加入（2026-10-17，用户要求，已 push，需重传 gameJoin、gameDetail；前端 game 页）：
+>     - 非积分局成员点 game 分享链接：game 页直接给昵称输入框 + "加入积分局并参与本局"按钮，一点同时完成加入积分局和加入本局，不用再先跳 join 页。
+>     - gameJoin 新增可选入参 memberName：非成员时用它建 members 记录（必填、局内唯一，逻辑同 groupJoin）；已是成员时忽略。先判满员/锁定再建成员。
+>     - 本局已锁定时一键按钮不出现，只留"加入积分局"走老 join 页。头像这一步不选，之后个人页可换。
 > v2 包：werewolf-miniprogram-v2.zip（2026-10-12 23:08），需重新上传的云函数：login、groupCreate、gameApply、gameApplyConfirm。
 > 待 Han 确认：①"狼王守卫"还是"狼枪守卫"→ 已确认为狼王守卫；②狼王守卫板子配置 → 已确认无误。
 

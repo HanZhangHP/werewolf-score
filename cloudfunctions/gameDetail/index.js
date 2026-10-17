@@ -25,7 +25,7 @@ exports.main = async (event) => {
         const g = await db.collection('groups').doc(game.groupId).get();
         gName = g.data.name || ''; gCode = g.data.inviteCode || '';
       } catch (e) { /* 忽略 */ }
-      return { code: 0, notMember: true, groupId: game.groupId, groupName: gName, inviteCode: gCode };
+      return { code: 0, notMember: true, groupId: game.groupId, groupName: gName, inviteCode: gCode, status: game.status };
     }
 
     // 全体局成员：admin 代填未加入名单从这里派生

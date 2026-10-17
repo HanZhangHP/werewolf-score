@@ -40,6 +40,7 @@ Page({
     submitting: false,
     editingName: false, renameDraft: '',
     mechLearns: MECH_LEARNS,
+    joinName: '', joining: false, // 非成员一键加入：昵称 + 进行中状态
   },
 
   onLoad(options) {
@@ -55,7 +56,7 @@ Page({
       const d = await call('gameDetail', { gameId: this.data.gameId, asOpenid: this.data.asOpenid || undefined });
       // 点分享链接进来但还不是积分局成员：引导先加入
       if (d.notMember) {
-        this.setData({ notMember: true, loading: false, groupName: d.groupName, inviteCode: d.inviteCode, groupId: d.groupId });
+        this.setData({ notMember: true, loading: false, groupName: d.groupName, inviteCode: d.inviteCode, groupId: d.groupId, status: d.status || 'open' });
         return;
       }
       const details = (d.game.scoreDetails || []).map(s => ({
@@ -135,6 +136,26 @@ Page({
       // 加入后自动收起积分规则，直接看到表单
       this.setData({ showRules: false });
     } catch (e) { /* 已 toast */ }
+  },
+
+  // 非积分局成员：一键「加入积分局 + 加入本局」
+  onJoinNameInput(e) { this.setData({ joinName: e.detail.value }); },
+  async joinBoth() {
+    const name = (this.data.joinName || '').trim();
+    if (!name) { wx.showToast({ title: '请填写你在局内的昵称', icon: 'none' }); return; }
+    this.setData({ joining: true });
+    try {
+      await call('gameJoin', { gameId: this.data.gameId, memberName: name });
+      // 若该局曾被从本机列表删除，重新加入时自动恢复显示（逻辑同 join 页）
+      try {
+        const hidden = wx.getStorageSync('hiddenGroups') || [];
+        wx.setStorageSync('hiddenGroups', hidden.filter(x => x !== this.data.groupId));
+      } catch (e) { /* 忽略 */ }
+      wx.showToast({ title: '已加入', icon: 'none' });
+      await this.load(false);
+      this.setData({ showRules: false });
+    } catch (e) { /* 已弹窗 */ }
+    this.setData({ joining: false });
   },
 
   // ---- 表单 ----
