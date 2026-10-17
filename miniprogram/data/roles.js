@@ -1,0 +1,39 @@
+// 积分规则库（展示用）：通用积分规则 + 按角色的专属积分规则
+// 每个角色的规则跨板子 static，集中在这里维护；各处 link 到积分规则页展示。
+// 新增角色：按 ROLE_ORDER 顺序加一行即可（以后计分引擎按角色走时也以此为准）。
+
+const GENERAL_RULES = [
+  '• 获胜阵营 +3 分，战败阵营 +0 分',
+  '• MVP +1 分：得票最高且≥4 票，可多人并列；无人达 4 票则本局无 MVP；每人必填，投票匿名',
+  '• SVP +1 分：得票≥5 票，可多人并列；无人达 5 票则本局无 SVP；只能从失败方中选择；选填，投票匿名',
+].join('\n');
+
+// 狼队通用：刀刀走神/刀刀走民（所有狼人身份都吃，狼人获胜才生效）
+const TUBIAN = '• 刀刀走神/刀刀走民：狼人刀杀的好人全部在同一边（全为平民或全为神职），且本局狼人获胜，狼队每人 +1 分';
+// 首刀女巫：只有和小狼见面的狼吃（小狼/狼王/狼美人/梦魇）；机械狼/石像鬼不见面，不吃
+const FIRST_BLOOD = '• 狼人首刀女巫 +0.5 分';
+
+// 展示顺序：好人在前（神职→平民）、狼人在后（小狼→大狼），与 ROLE_ORDER 一致
+// rules 为 null 表示无专属积分规则（按通用规则计分）
+const ROLE_RULES = [
+  { role: '预言家', rules: null },
+  { role: '通灵师', rules: null },
+  { role: '女巫', rules: '• 毒杀狼 +0.5 分；毒杀神 -0.5 分（盲毒不扣分）' },
+  { role: '猎人', rules: '• 枪杀狼 +0.5 分；枪杀神 -0.5 分（盲开枪不扣分）' },
+  { role: '骑士', rules: '• 决斗命中狼人 +0.5 分；未命中 -0.5 分' },
+  { role: '守卫', rules: '• 守中 N 次得 max(0, N-1) 分（0 次不扣分，1 次 0 分，2 次 +1 分）' },
+  { role: '白痴', rules: null },
+  { role: '守墓人', rules: null },
+  { role: '摄梦人', rules: '• 摄杀狼每匹 +0.5 分（死亡时带走狼同样 +0.5），摄杀神职每名 -0.5 分；守中 N 次得 max(0, N-1) 分' },
+  { role: '魔术师', rules: '• 换中躲刀，每次 +0.5 分' },
+  { role: '混子', rules: null },
+  { role: '平民', rules: null },
+  { role: '小狼', rules: [FIRST_BLOOD, '• 小狼误刀大哥：小狼 -1 分，大哥不扣分', TUBIAN].join('\n') },
+  { role: '狼王', rules: [FIRST_BLOOD, TUBIAN].join('\n') },
+  { role: '机械狼', rules: ['• 机械狼弹毒：机械狼 +1 分，女巫被弹死不扣分', TUBIAN].join('\n') },
+  { role: '狼美人', rules: [FIRST_BLOOD, TUBIAN].join('\n') },
+  { role: '石像鬼', rules: TUBIAN },
+  { role: '梦魇', rules: [FIRST_BLOOD, TUBIAN].join('\n') },
+];
+
+module.exports = { GENERAL_RULES, ROLE_RULES };

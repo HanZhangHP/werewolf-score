@@ -22,13 +22,12 @@ Page({
   data: {
     gameId: '', status: 'open', winnerCamp: '', playerCount: 12,
     loading: true, // 首次加载完成前不渲染加入按钮/表单，避免“加入本局”闪一下再跳走
-    boardId: '', boardName: '', roles: [], generalRules: '', specialRules: '',
+    boardId: '', boardName: '', roles: [],
     players: [], myEntry: null, isAdmin: false, joined: false,
     // 管理员代填模式：asOpenid 为代填目标
     daifill: false, asOpenid: '', asName: '',
     // 点分享链接进来但还不是局成员
     notMember: false, groupId: '', groupName: '', inviteCode: '',
-    showRules: true,
     // 表单
     roleIdx: -1, win: true,
     seatIdx: -1, mvpSeatIdx: -1, svpSeatIdx: 0,
@@ -75,7 +74,6 @@ Page({
         status: d.game.status, winnerCamp: d.game.winnerCamp,
         boardId: d.board.boardId, boardName: d.board.name, gameName: d.game.name || '', roles: d.board.roles,
         playerCount: d.game.playerCount || 12,
-        generalRules: d.board.generalRules, specialRules: d.board.specialRules,
         players: d.players, myEntry: formEntry, isAdmin: d.isAdmin,
         joined: daifill || !!d.myEntry,
         daifill, asName: daifill ? d.asEntry.name : '',
@@ -125,7 +123,7 @@ Page({
     const key = e.currentTarget.dataset.key;
     wx.showModal({ title: '规则说明', content: HELP[key] || '', showCancel: false });
   },
-  toggleRules() { this.setData({ showRules: !this.data.showRules }); },
+  goRules() { wx.navigateTo({ url: '/pages/rules/rules' }); },
 
   // ---- 加入 ----
   async joinGame() {
@@ -133,8 +131,6 @@ Page({
       await call('gameJoin', { gameId: this.data.gameId });
       wx.showToast({ title: '已加入', icon: 'none' });
       await this.load(false); // 已在局内，不再闪加载态
-      // 加入后自动收起积分规则，直接看到表单
-      this.setData({ showRules: false });
     } catch (e) { /* 已 toast */ }
   },
 
@@ -153,7 +149,6 @@ Page({
       } catch (e) { /* 忽略 */ }
       wx.showToast({ title: '已加入', icon: 'none' });
       await this.load(false);
-      this.setData({ showRules: false });
     } catch (e) { /* 已弹窗 */ }
     this.setData({ joining: false });
   },

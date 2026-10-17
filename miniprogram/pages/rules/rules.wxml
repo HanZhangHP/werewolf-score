@@ -1,0 +1,22 @@
+<view class="container">
+  <view class="card">
+    <view class="title">通用积分规则</view>
+    <view class="pre">{{generalRules}}</view>
+  </view>
+
+  <view class="card">
+    <view class="title" style="margin-bottom: 4rpx;">角色积分规则</view>
+    <view class="subtitle" style="margin-bottom: 12rpx;">点角色查看它的专属积分规则</view>
+    <block wx:for="{{roles}}" wx:key="role">
+      <view class="rule-row" bindtap="onToggle" data-idx="{{index}}">
+        <image class="rule-icon" src="{{item.icon}}" mode="aspectFill"></image>
+        <view class="rule-name">{{item.role}}</view>
+        <view class="muted">{{selIdx === index ? '收起 ▲' : '展开 ▼'}}</view>
+      </view>
+      <view wx:if="{{selIdx === index}}" class="rule-detail">
+        <view wx:if="{{item.rules}}" class="pre">{{item.rules}}</view>
+        <view wx:else class="subtitle">无特殊积分规则，按通用规则计分</view>
+      </view>
+    </block>
+  </view>
+</view>

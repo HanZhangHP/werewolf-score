@@ -30,6 +30,7 @@
   </view>
 
   <!-- tab：积分榜 / 历史对局 -->
+  <view class="btn-ghost" style="margin-bottom: 24rpx;" bindtap="goRules">积分规则</view>
   <view class="tabs">
     <view class="tab {{tab === 'board' ? 'tab-sel' : ''}}" bindtap="switchTab" data-tab="board">积分榜</view>
     <view class="tab {{tab === 'history' ? 'tab-sel' : ''}}" bindtap="switchTab" data-tab="history">历史对局</view>

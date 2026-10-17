@@ -3,6 +3,7 @@
     <view class="btn" style="flex: 1; margin-right: 12rpx; margin-top: 0;" bindtap="goCreate">创建积分局</view>
     <view class="btn-ghost" style="flex: 1; margin-left: 12rpx; margin-top: 0;" bindtap="goJoin">加入积分局</view>
   </view>
+  <view class="btn-ghost" style="margin-bottom: 24rpx;" bindtap="goRules">积分规则</view>
 
   <view wx:if="{{loading}}" class="empty">加载中…</view>
   <view wx:elif="{{list.length === 0}}" class="empty">还没有加入任何积分局\n点上方按钮创建或加入一个吧</view>

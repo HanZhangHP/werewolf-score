@@ -18,19 +18,8 @@
     </block>
   </view>
 
-  <!-- 板子计分规则 -->
-  <view class="card">
-    <view class="between" bindtap="toggleRules">
-      <view class="title" style="margin-bottom: 0;">{{boardName}} · 计分规则</view>
-      <view class="muted">{{showRules ? '收起 ▲' : '展开 ▼'}}</view>
-    </view>
-    <view wx:if="{{showRules}}">
-      <view class="subtitle" style="margin-top: 16rpx; color: #e8b64c;">通用积分规则</view>
-      <view class="pre">{{generalRules}}</view>
-      <view class="subtitle" style="margin-top: 16rpx; color: #e8b64c;">角色积分规则</view>
-      <view class="pre">{{specialRules}}</view>
-    </view>
-  </view>
+  <!-- 积分规则：独立页面，此处只留 link -->
+  <view class="btn-ghost" style="margin-bottom: 24rpx;" bindtap="goRules">查看积分规则</view>
 
   <!-- 分享本局：加入本局后才可分享 -->
   <button wx:if="{{joined && !daifill}}" class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享本局</button>

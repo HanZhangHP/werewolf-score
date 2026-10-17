@@ -63,6 +63,7 @@ Page({
   },
   goCreate() { wx.navigateTo({ url: '/pages/create/create' }); },
   goJoin() { wx.navigateTo({ url: '/pages/join/join' }); },
+  goRules() { wx.navigateTo({ url: '/pages/rules/rules' }); },
 
   // 左滑手势：滑开"隐藏"按钮
   onSwipeStart(e) {
