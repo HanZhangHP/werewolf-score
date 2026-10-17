@@ -180,6 +180,9 @@
 >     - MVP 和 SVP 都变成选填；两者统一：得票最高且 ≥5 票，可多人并列；无人达 5 票则本局无 MVP/SVP。
 >     - scoring 主本改 calcMvpSvp（≥4→≥5）+ 删 validateGame 里"未投 MVP（必填）"校验 + common.js 通用规则文案；bash sync-scoring.sh 同步到 7 个内嵌函数。
 >     - gameSubmit：mvpSeat 选填（0=不投），只校验传了时的范围；前端去必填校验，MVP 下拉 placeholder 改"不选"。
+> 53. 规则页改头像 tab（2026-10-17，用户反馈 accordion 体验不好，已 push，纯前端）：
+>     - 改为个人页同款：横向滚动头像行（复用全局 role-tabs 样式），点谁下面出谁的专属规则；默认选中女巫。
+>     - 删掉 rules.wxss（样式全部复用全局）。
 > v2 包：werewolf-miniprogram-v2.zip（2026-10-12 23:08），需重新上传的云函数：login、groupCreate、gameApply、gameApplyConfirm。
 > 待 Han 确认：①"狼王守卫"还是"狼枪守卫"→ 已确认为狼王守卫；②狼王守卫板子配置 → 已确认无误。
 

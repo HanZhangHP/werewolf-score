@@ -11,7 +11,7 @@ const ROLE_ICONS = {
 };
 
 Page({
-  data: { generalRules: GENERAL_RULES, roles: [], selIdx: -1 },
+  data: { generalRules: GENERAL_RULES, roles: [], selIdx: 2 }, // 默认选中女巫（规则最典型）
 
   onLoad() {
     this.setData({
@@ -22,8 +22,5 @@ Page({
     });
   },
 
-  onToggle(e) {
-    const idx = +e.currentTarget.dataset.idx;
-    this.setData({ selIdx: this.data.selIdx === idx ? -1 : idx });
-  },
+  onSelect(e) { this.setData({ selIdx: +e.currentTarget.dataset.idx }); },
 });
