@@ -7,13 +7,13 @@
   <view class="card">
     <view class="title" style="margin-bottom: 4rpx;">角色积分规则</view>
     <view class="subtitle" style="margin-bottom: 12rpx;">点头像查看它的专属积分规则</view>
-    <scroll-view scroll-x class="role-tabs">
+    <view class="role-grid">
       <view wx:for="{{roles}}" wx:key="role" data-idx="{{index}}"
         class="role-tab {{index === selIdx ? 'role-tab-sel' : ''}}" bindtap="onSelect">
         <image class="role-icon" src="{{item.icon}}" mode="aspectFill"></image>
         <text class="role-games">{{item.role}}</text>
       </view>
-    </scroll-view>
+    </view>
     <view wx:if="{{selIdx >= 0}}" style="margin-top: 20rpx;">
       <view wx:if="{{roles[selIdx].rules}}" class="pre">{{roles[selIdx].rules}}</view>
       <view wx:else class="subtitle">无特殊积分规则，按通用规则计分</view>

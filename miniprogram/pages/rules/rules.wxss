@@ -1,0 +1,9 @@
+/* 角色头像网格：一排 4 个，换行铺满，页面纵滑 */
+.role-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12rpx;
+}
+.role-grid .role-tab {
+  margin-bottom: 16rpx;
+}
