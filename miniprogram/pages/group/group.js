@@ -73,8 +73,6 @@ Page({
     wx.setClipboardData({ data: this.data.inviteCode, success: () => wx.showToast({ title: '邀请码已复制', icon: 'none' }) });
   },
 
-  goRules() { wx.navigateTo({ url: '/pages/rules/rules' }); },
-
   // 群主改积分局名称
   startRename() { this._renameDraft = undefined; this.setData({ editingName: true, renameDraft: this.data.groupName || '' }); },
   cancelRename() { this._renameDraft = undefined; this.setData({ editingName: false, renameDraft: '' }); },
