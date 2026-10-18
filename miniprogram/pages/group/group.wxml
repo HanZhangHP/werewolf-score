@@ -33,7 +33,7 @@
   <view class="btn-ghost" style="margin-bottom: 24rpx;" bindtap="goRules">积分规则</view>
   <view class="tabs">
     <view class="tab {{tab === 'board' ? 'tab-sel' : ''}}" bindtap="switchTab" data-tab="board">积分榜</view>
-    <view class="tab {{tab === 'history' ? 'tab-sel' : ''}}" bindtap="switchTab" data-tab="history">历史对局</view>
+    <view class="tab {{tab === 'history' ? 'tab-sel' : ''}}" bindtap="switchTab" data-tab="history">所有对局</view>
   </view>
 
   <!-- 排行榜 -->
@@ -75,19 +75,25 @@
   </view>
   </block>
 
-  <!-- 历史对局 -->
+  <!-- 所有对局：进行中显示进度，已结算显示结果 -->
   <block wx:if="{{tab === 'history'}}">
   <view class="card">
-    <view wx:if="{{recentGames.length === 0}}" class="empty">还没有历史对局</view>
+    <view wx:if="{{recentGames.length === 0}}" class="empty">还没有对局，点"记一场"开第一局</view>
     <view class="table-row" wx:for="{{recentGames}}" wx:key="gameId" bindtap="goGame" data-id="{{item.gameId}}">
       <view class="col col-left" style="flex: 2;">{{item.name || item.boardName}}</view>
-      <view class="col" style="flex: 1.4;">
-        <text wx:if="{{item.winnerCamp === 'wolf'}}" class="tag tag-wolf">狼胜</text>
-        <text wx:else class="tag tag-good">好人胜</text>
-      </view>
-      <view class="col col-left" style="flex: 2.4; font-size: 24rpx;">
-        MVP:{{item.mvpText || '无'}} SVP:{{item.svpText || '无'}}
-      </view>
+      <block wx:if="{{item.status === 'open'}}">
+        <view class="col" style="flex: 1.4;"><text class="tag">进行中</text></view>
+        <view class="col col-left muted" style="flex: 2.4; font-size: 24rpx;">{{item.submittedCount}}/{{item.playerCount}} 已提交</view>
+      </block>
+      <block wx:else>
+        <view class="col" style="flex: 1.4;">
+          <text wx:if="{{item.winnerCamp === 'wolf'}}" class="tag tag-wolf">狼胜</text>
+          <text wx:else class="tag tag-good">好人胜</text>
+        </view>
+        <view class="col col-left" style="flex: 2.4; font-size: 24rpx;">
+          MVP:{{item.mvpText || '无'}} SVP:{{item.svpText || '无'}}
+        </view>
+      </block>
       <view class="col muted" style="flex: 0.6;">›</view>
     </view>
   </view>
@@ -95,4 +101,65 @@
 
   <view class="btn" bindtap="recordGame">记一场</view>
   <button class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享邀请朋友</button>
+
+  <!-- 记一场：创建弹窗 -->
+  <view wx:if="{{showCreate}}" class="modal-mask" bindtap="closeCreate">
+    <view class="modal" catchtap="noop">
+      <view class="title">记一场</view>
+      <text class="label">板子</text>
+      <dropdown class="dd" name="createBoard" options="{{boardOptions}}" value="{{selBoardIdx}}" placeholder="请选择板子" bind:change="onCreateBoard" />
+      <block wx:if="{{selBoardIdx === boards.length && customBoard}}">
+        <view class="between" style="margin-top: 8rpx;">
+          <view class="subtitle">{{customBoard.name}}（{{customTotal}}人）· {{customRolesText}}</view>
+          <view class="btn-ghost btn-small" bindtap="editCustomBoard">修改</view>
+        </view>
+      </block>
+      <text class="label" style="margin-top: 16rpx;">对局名称</text>
+      <input class="input" placeholder="如：{{nextSeqPad}}，不填自动用序号" value="{{createName}}" bindinput="onCreateNameInput" maxlength="20" />
+      <text class="label" style="margin-top: 16rpx;">获胜阵营</text>
+      <view class="between">
+        <view class="btn-ghost {{createCamp === 'good' ? 'pill-sel' : ''}}" style="flex: 1; margin-right: 12rpx; margin-top: 0; text-align: center;" bindtap="setCreateCamp" data-camp="good">{{createCamp === 'good' ? '✓ ' : ''}}好人阵营胜</view>
+        <view class="btn-ghost {{createCamp === 'wolf' ? 'pill-sel' : ''}}" style="flex: 1; margin-left: 12rpx; margin-top: 0; text-align: center;" bindtap="setCreateCamp" data-camp="wolf">{{createCamp === 'wolf' ? '✓ ' : ''}}狼人阵营胜</view>
+      </view>
+      <block wx:if="{{showHunzi}}">
+        <text class="label" style="margin-top: 16rpx;">混子输赢（本局板子有混子）</text>
+        <view class="between">
+          <view class="btn-ghost {{createHunzi === true ? 'pill-sel' : ''}}" style="flex: 1; margin-right: 12rpx; margin-top: 0; text-align: center;" bindtap="setCreateHunzi" data-win="1">{{createHunzi === true ? '✓ ' : ''}}混子获胜</view>
+          <view class="btn-ghost {{createHunzi === false ? 'pill-sel' : ''}}" style="flex: 1; margin-left: 12rpx; margin-top: 0; text-align: center;" bindtap="setCreateHunzi" data-win="0">{{createHunzi === false ? '✓ ' : ''}}混子失败</view>
+        </view>
+      </block>
+      <view class="btn" style="margin-top: 24rpx;" bindtap="onCreateGame">{{creating ? '创建中…' : '创建本局'}}</view>
+    </view>
+  </view>
+
+  <!-- 自定义板子配置弹窗 -->
+  <view wx:if="{{customPopup}}" class="modal-mask" bindtap="onCustomCancel">
+    <view class="modal" catchtap="noop">
+      <view class="title">自定义板子</view>
+      <text class="label">板子名</text>
+      <input class="input" placeholder="如：预女猎白混12人局" value="{{customName}}" bindinput="onCustomNameInput" bindblur="onCustomNameBlur" maxlength="20" />
+      <view wx:for="{{customGroups}}" wx:key="title" wx:for-item="group" style="margin-top: 12rpx;">
+        <text class="label">{{group.title}}</text>
+        <view class="pill-row">
+          <block wx:for="{{group.roles}}" wx:key="*this" wx:for-item="role">
+            <view wx:if="{{role === '平民' || role === '小狼'}}" class="stepper">
+              <view class="step-btn" bindtap="stepRole" data-role="{{role}}" data-delta="-1">−</view>
+              <view class="step-name">{{role}} × {{customCounts[role] || 0}}</view>
+              <view class="step-btn" bindtap="stepRole" data-role="{{role}}" data-delta="1">＋</view>
+            </view>
+            <view wx:else class="btn-ghost {{customCounts[role] > 0 ? 'pill-sel' : ''}}" bindtap="toggleRole" data-role="{{role}}">{{customCounts[role] > 0 ? '✓ ' : ''}}{{role}}</view>
+          </block>
+        </view>
+      </view>
+      <view class="between" style="margin-top: 16rpx;">
+        <text class="label">总人数：{{popupTotal}} 人</text>
+        <text class="muted">须为 12/13/14/15 人</text>
+      </view>
+      <view wx:if="{{customError}}" class="error">{{customError}}</view>
+      <view class="between" style="margin-top: 16rpx;">
+        <view class="btn-ghost" style="flex: 1; margin-right: 12rpx; margin-top: 0; text-align: center;" bindtap="onCustomCancel">取消</view>
+        <view class="btn" style="flex: 1; margin-left: 12rpx; margin-top: 0; text-align: center;" bindtap="onCustomConfirm">确定</view>
+      </view>
+    </view>
+  </view>
 </view>

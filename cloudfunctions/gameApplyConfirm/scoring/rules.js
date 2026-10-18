@@ -61,7 +61,7 @@ const LONE_WOLVES = ['机械狼', '石像鬼'];
 const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士', '守墓人', '摄梦人', '魔术师'];
 // 可重复的身份（其他身份每局只能有一人）
 const MULTI_ROLES = ['平民', '小狼'];
-// 混子：阵营由 user 自行申报输赢，后端不判断
+// 混子：输赢由 admin 建局时指定（game.hunziWin），后端推导
 
 function isWolfRole(role) { return WOLF_ROLES.includes(role); }
 function isGoodRole(role) { return GOOD_ROLES.includes(role); }

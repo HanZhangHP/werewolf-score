@@ -77,14 +77,23 @@ exports.main = async (event) => {
     const boardNameMap = {};
     boardsRes.data.forEach(b => { boardNameMap[b.boardId] = b.name; });
 
-    const recentGames = allGames.data
+    // 全部对局（含进行中）：recentGames 改走"所有对局"（overall 统计仍只看已结算）
+    const allGamesForList = await safeGet(db.collection('games')
+      .where({ groupId }));
+    const recentGames = allGamesForList.data
       .sort((a, b) => new Date(b.date) - new Date(a.date))
       .slice(0, 20)
-      .map(x => ({
-        gameId: x._id, name: x.name || '', date: x.date, boardName: (x.customBoard && x.customBoard.name) || boardNameMap[x.boardId] || x.boardId,
-        winnerCamp: x.winnerCamp,
-        mvpText: (x.mvp || []).join('、'), svpText: (x.svp || []).join('、'),
-      }));
+      .map(x => {
+        const ps = x.players || [];
+        return {
+          gameId: x._id, name: x.name || '', date: x.date, boardName: (x.customBoard && x.customBoard.name) || boardNameMap[x.boardId] || x.boardId,
+          status: x.status, winnerCamp: x.winnerCamp,
+          playerCount: x.playerCount || 12,
+          joinedCount: ps.length,
+          submittedCount: ps.filter(p => p.submitted).length,
+          mvpText: (x.mvp || []).join('、'), svpText: (x.svp || []).join('、'),
+        };
+      });
 
     return {
       code: 0,
@@ -93,6 +102,7 @@ exports.main = async (event) => {
         overall, members: membersOut,
         myRank: membersOut.findIndex(m => m.isMe) + 1,
         recentGames,
+        nextGameSeq: (group.gameSeq || 0) + 1, // 创建弹窗默认对局名用
         isOwner: group.ownerOpenid === OPENID,
       },
     };

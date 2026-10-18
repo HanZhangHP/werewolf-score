@@ -90,3 +90,23 @@ page {
 .empty { text-align: center; color: #8a8f9e; padding: 60rpx 0; }
 .divider { height: 2rpx; background: #232a3d; margin: 24rpx 0; }
 .pre { white-space: pre-wrap; font-size: 26rpx; line-height: 1.7; color: #c9cede; }
+
+/* 全局弹窗（创建对局、自定义板子、结算确认共用） */
+.modal-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 0 48rpx; }
+.modal { background: #1a1f2e; border-radius: 16rpx; padding: 40rpx 32rpx; width: 100%; max-height: 80vh; overflow-y: auto; }
+.modal .mrow { font-size: 30rpx; margin-top: 16rpx; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 8rpx; }
+.pill-row .btn-ghost { padding: 12rpx 28rpx; }
+.stepper {
+  display: flex; align-items: center;
+  border: 2rpx solid #3a4358; border-radius: 999rpx; overflow: hidden;
+}
+.step-btn { padding: 18rpx 40rpx; font-size: 44rpx; color: #e8b64c; font-weight: 700; line-height: 1; }
+.step-name { padding: 18rpx 20rpx; font-size: 30rpx; color: #e8e4da; }
+.error { color: #ff7b7b; font-size: 26rpx; margin-top: 12rpx; }
+.muted { color: #8a8f9e; font-size: 24rpx; }
+
+/* dashboard 一人一行 */
+.srow { padding: 18rpx 0; border-bottom: 2rpx solid #1c2233; font-size: 28rpx; line-height: 1.6; }
+.srow:last-child { border-bottom: none; }
+.sname { font-weight: bold; }

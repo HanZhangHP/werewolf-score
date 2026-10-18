@@ -6,8 +6,6 @@
     "pages/create/create",
     "pages/join/join",
     "pages/game/game",
-    "pages/boardsel/boardsel",
-    "pages/submissions/submissions",
     "pages/rules/rules"
   ],
   "sitemapLocation": "sitemap.json",

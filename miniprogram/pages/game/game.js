@@ -1,9 +1,35 @@
-// 一局 game：填表 / admin 预览结算
+// 一局 game：表单 / dashboard / 只读（三态同页切换，不跳独立公示页）
+// 胜负全部由后端按 winnerCamp/hunziWin 推导，表单无胜负选项
 const { call } = require('../../utils/api');
 
 const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人', '石像鬼'];
 const MECH_LEARNS = ['平民', '双刀狼', '通灵师', '女巫', '猎人', '守卫'];
 const seatOptionsFor = n => Array.from({ length: n }, (_, i) => `${i + 1}号`);
+
+const POISON_TEXT = { hitWolf: '毒杀狼', hitGod: '毒杀神', blind: '盲毒', none: '未开毒' };
+const HUNTER_TEXT = { hitWolf: '枪杀狼', hitGod: '枪杀神', blind: '盲枪', none: '未开枪' };
+const KNIGHT_TEXT = { hitWolf: '命中狼人', miss: '未命中' };
+
+// dashboard 一人一行的明细（MVP/SVP 投票始终匿名，不在此展示）
+function detailLines(p) {
+  const lines = [];
+  if (p.role === '女巫' && p.poisonResult) lines.push('毒药：' + (POISON_TEXT[p.poisonResult] || p.poisonResult));
+  if (p.role === '猎人' && p.hunterResult) lines.push('开枪：' + (HUNTER_TEXT[p.hunterResult] || p.hunterResult));
+  if (p.role === '骑士' && p.knightResult) lines.push('决斗：' + (KNIGHT_TEXT[p.knightResult] || p.knightResult));
+  if (p.role === '摄梦人') {
+    if (p.dreamKills) lines.push('摄杀 ' + p.dreamKills + ' 匹狼');
+    if (p.dreamGods) lines.push('摄杀 ' + p.dreamGods + ' 名神职');
+    if (p.dreamGuards !== '' && p.dreamGuards != null) lines.push('守中 ' + p.dreamGuards + ' 次');
+  }
+  if (p.role === '魔术师' && p.magicHits !== '' && p.magicHits != null) lines.push('换中 ' + p.magicHits + ' 次');
+  if (p.role === '守卫' && p.shieldHits !== '' && p.shieldHits != null) lines.push('守中 ' + p.shieldHits + ' 次');
+  if (p.firstBloodWitch) lines.push('首刀女巫 ✓');
+  if (p.wolfTubian) lines.push('刀刀走神/刀刀走民 ✓');
+  if (p.hitBigBrother) lines.push('误刀大哥 ✓');
+  if (p.role === '机械狼' && p.mechLearn) lines.push('学到：' + p.mechLearn);
+  if (p.poisonBounce) lines.push('弹毒 ✓');
+  return lines;
+}
 
 const HELP = {
   poison: '毒杀狼 +0.5；毒杀神 -0.5。毒平民/盲毒不加不减（盲毒指首夜被首刀无信息开毒）。',
@@ -28,8 +54,13 @@ Page({
     daifill: false, asOpenid: '', asName: '',
     // 点分享链接进来但还不是局成员
     notMember: false, groupId: '', groupName: '', inviteCode: '',
+    // 视图：form（填表）/ dash（提交后的 dashboard）；daifill 代填时固定 form
+    view: 'form', mySubmitted: false,
+    // dashboard
+    submittedCount: 0, unjoinedMembers: [], showUnjoined: false, myOpenid: '',
+    canSettle: false, reveal: null, showSettleModal: false,
     // 表单
-    roleIdx: -1, win: true,
+    roleIdx: -1,
     seatIdx: -1, mvpSeatIdx: -1, svpSeatIdx: 0,
     poisonResult: '', hunterResult: '', shieldHits: '', knightResult: '',
     dreamKills: '', dreamGods: '', dreamGuards: '',
@@ -65,24 +96,39 @@ Page({
       // 代填模式：表单对象为目标成员
       const daifill = !!d.asEntry;
       const formEntry = daifill ? d.asEntry : d.myEntry;
+      const mySubmitted = !daifill && !!(d.myEntry && d.myEntry.submitted);
+      // dashboard：一人一行（MVP/SVP 匿名显示"隐藏"，胜负不展示）
+      const players = (d.players || []).map(p => {
+        const lines = p.submitted ? detailLines(p) : [];
+        if (p.submitted) lines.push('MVP/SVP 隐藏');
+        return { ...p, oneLine: lines.join(' · ') };
+      });
+      const submittedCount = players.filter(p => p.submitted).length;
+      const pc = d.game.playerCount || 12;
       // MVP/SVP 按座位号展示：N号 名字
       const seatName = n => {
-        const p = (d.players || []).find(x => x.name === n);
+        const p = players.find(x => x.name === n);
         return p && p.seat ? `${p.seat}号 ${n}` : n;
       };
       this.setData({
         status: d.game.status, winnerCamp: d.game.winnerCamp,
         boardId: d.board.boardId, boardName: d.board.name, gameName: d.game.name || '', roles: d.board.roles,
-        playerCount: d.game.playerCount || 12,
-        players: d.players, myEntry: formEntry, isAdmin: d.isAdmin,
+        playerCount: pc, groupId: d.game.groupId,
+        players, myEntry: formEntry, isAdmin: d.isAdmin,
         joined: daifill || !!d.myEntry,
         daifill, asName: daifill ? d.asEntry.name : '',
+        mySubmitted,
+        view: daifill ? 'form' : (mySubmitted ? 'dash' : 'form'),
+        submittedCount,
+        unjoinedMembers: d.unjoinedMembers || [],
+        myOpenid: (d.myEntry && d.myEntry._openid) || '',
+        canSettle: d.isAdmin && d.game.status === 'open' && submittedCount >= pc,
         mvpList: d.game.mvp || [], svpList: d.game.svp || [],
         mvpText: (d.game.mvp || []).map(seatName).join('、'),
         svpText: (d.game.svp || []).map(seatName).join('、'),
         scoreDetails: details,
-        seatOptions: seatOptionsFor(d.game.playerCount || 12),
-        svpSeatOptions: ['不选', ...seatOptionsFor(d.game.playerCount || 12)],
+        seatOptions: seatOptionsFor(pc),
+        svpSeatOptions: ['不选', ...seatOptionsFor(pc)],
       });
       wx.setNavigationBarTitle({ title: daifill ? `代填 · ${d.asEntry.name}` : `${d.game.name || d.board.name}（${d.players.length}/${d.game.playerCount || 12}）` });
       // 未加入本局时隐藏右上角原生分享，加入后才可分享
@@ -99,7 +145,6 @@ Page({
     const roles = this.data.roles;
     const patch = {
       roleIdx: roles.indexOf(myEntry.role),
-      win: !!myEntry.win,
       seatIdx: myEntry.seat ? myEntry.seat - 1 : -1,
       mvpSeatIdx: myEntry.mvpSeat ? myEntry.mvpSeat - 1 : -1,
       svpSeatIdx: myEntry.svpSeat ? myEntry.svpSeat : 0,
@@ -155,7 +200,6 @@ Page({
 
   // ---- 表单 ----
   onRoleChange(e) { this.setData({ roleIdx: +e.detail.value }); this.refreshRoleFlags(); },
-  onWinChange(e) { this.setData({ win: e.detail.value === '1' }); },
   onSeatChange(e) { this.setData({ seatIdx: +e.detail.value }); },
   onMvpSeatChange(e) { this.setData({ mvpSeatIdx: +e.detail.value }); },
   onSvpSeatChange(e) { this.setData({ svpSeatIdx: +e.detail.value }); },
@@ -209,7 +253,7 @@ Page({
     if (!role) return wx.showToast({ title: '请选择你的身份', icon: 'none' });
     if (d.seatIdx < 0) return wx.showToast({ title: '请选择座位号', icon: 'none' });
     const payload = {
-      gameId: d.gameId, role, win: d.win,
+      gameId: d.gameId, role,
       seat: d.seatIdx + 1,
       mvpSeat: d.mvpSeatIdx + 1,
       svpSeat: d.svpSeatIdx > 0 ? d.svpSeatIdx : 0,
@@ -227,14 +271,83 @@ Page({
     try {
       await call('gameSubmit', payload);
       if (d.daifill) {
-        // 代填完成，返回公示页
-        wx.navigateBack();
+        // 代填完成：回 dashboard
+        this.setData({ daifill: false, asOpenid: '', view: 'dash' });
+        await this.load(false);
       } else {
-        // 提交后进入公示页（reLaunch：公示页无系统返回键，修改走行内"修改"按钮）
-        wx.reLaunch({ url: `/pages/submissions/submissions?gameId=${d.gameId}` });
+        // 提交后留在本页，切到 dashboard（不再跳独立公示页）
+        wx.showToast({ title: '已提交', icon: 'none' });
+        await this.load(false);
       }
     } catch (e) { /* 已 toast */ }
     this.setData({ submitting: false });
+  },
+
+  // ---- dashboard ----
+  // 自己行内的"修改"：切回表单（表单用已提交数据回填）
+  goEdit() {
+    this.initForm(this.data.myEntry);
+    this.refreshRoleFlags();
+    this.setData({ view: 'form' });
+  },
+  // 表单里的"返回"：不改了，回 dashboard
+  backToDash() { this.setData({ view: 'dash' }); },
+  // dashboard 手动刷新（看别人提交进度）
+  refreshDash() { this.load(false); },
+
+  // admin 代填：本页内切代填模式（不再跳页面）
+  goDaifill(e) {
+    const { openid } = e.currentTarget.dataset;
+    this.setData({ daifill: true, asOpenid: openid, showUnjoined: false, view: 'form' });
+    this.load(false);
+  },
+  // 代填模式取消：回 dashboard/表单（按自己是否已提交）
+  cancelDaifill() {
+    this.setData({ daifill: false, asOpenid: '' });
+    this.load(false);
+  },
+  // admin 代填未加入本局的成员：展开名单选人
+  toggleUnjoined() { this.setData({ showUnjoined: !this.data.showUnjoined }); },
+
+  // 完成：回积分局"所有对局"
+  finish() {
+    wx.reLaunch({ url: `/pages/group/group?groupId=${this.data.groupId}&tab=history` });
+  },
+
+  // admin 结算：全员齐后可点，只验证+计算 MVP/SVP，不落库
+  onSettle() {
+    if (!this.data.canSettle) {
+      const N = this.data.playerCount || 12;
+      wx.showToast({ title: `还有 ${N - this.data.submittedCount} 人未提交`, icon: 'none' });
+      return;
+    }
+    this.revealMvpSvp();
+  },
+
+  async revealMvpSvp() {
+    try {
+      const r = await call('gameApply', { gameId: this.data.gameId });
+      this.setData({
+        reveal: {
+          ...r,
+          mvpText: (r.mvpText || []).join('、'),
+          svpText: (r.svpText || []).join('、'),
+        },
+        showSettleModal: true,
+      });
+    } catch (e) { this.setData({ reveal: null, showSettleModal: false }); }
+  },
+
+  closeSettleModal() { this.setData({ showSettleModal: false }); },
+
+  // admin 第二步：弹窗里确认后落库
+  async confirmApply() {
+    try {
+      await call('gameApplyConfirm', { gameId: this.data.gameId });
+      wx.showToast({ title: '结算成功', icon: 'none' });
+      this.setData({ reveal: null, showSettleModal: false });
+      this.load();
+    } catch (e) { /* 已 toast */ }
   },
 
   // dropdown 展开时关掉其他 dropdown
@@ -243,15 +356,6 @@ Page({
     this.selectAllComponents('.dd').forEach(c => {
       if (c.data.name !== name) c.setData({ open: false });
     });
-  },
-
-  // ---- admin ----
-  async setCamp(e) {
-    const camp = e.currentTarget.dataset.camp;
-    try {
-      await call('gameSetCamp', { gameId: this.data.gameId, winnerCamp: camp });
-      this.load();
-    } catch (e) { /* 已 toast */ }
   },
 
   // ---- admin 改对局名 ----

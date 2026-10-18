@@ -32,16 +32,6 @@
 
   <!-- 加入后才展示 -->
   <block wx:if="{{joined && status === 'open'}}">
-    <!-- admin：获胜阵营（代填模式不显示） -->
-    <view class="card" wx:if="{{isAdmin && !daifill}}">
-      <view class="title">获胜阵营</view>
-      <view class="between">
-        <view class="btn-ghost {{winnerCamp === 'good' ? 'pill-sel' : ''}}" style="flex: 1; margin-right: 12rpx;" bindtap="setCamp" data-camp="good">{{winnerCamp === 'good' ? '✓ ' : ''}}好人阵营胜</view>
-        <view class="btn-ghost {{winnerCamp === 'wolf' ? 'pill-sel' : ''}}" style="flex: 1; margin-left: 12rpx;" bindtap="setCamp" data-camp="wolf">{{winnerCamp === 'wolf' ? '✓ ' : ''}}狼人阵营胜</view>
-      </view>
-      <view class="subtitle" style="margin-top: 12rpx;">当前：{{winnerCamp === 'wolf' ? '狼人阵营胜' : winnerCamp === 'good' ? '好人阵营胜' : '未选择'}}</view>
-    </view>
-
     <!-- admin：对局名称（代填模式不显示） -->
     <view class="card" wx:if="{{isAdmin && !daifill}}">
       <view class="title">对局名称</view>
@@ -60,21 +50,15 @@
       </block>
     </view>
 
-    <!-- 填写本局数据 -->
-    <view class="card form-card">
-      <view class="title">{{daifill ? '代填 · ' + asName : '填写本局数据'}}<text class="muted" style="font-weight: normal; font-size: 24rpx;">（提交后公开，可修改）</text></view>
+    <!-- 填写本局数据（胜负由获胜阵营自动推导，无需选择） -->
+    <view class="card form-card" wx:if="{{view === 'form' || daifill}}">
+      <view class="title">{{daifill ? '代填 · ' + asName : (mySubmitted ? '修改本局数据' : '填写本局数据')}}<text class="muted" style="font-weight: normal; font-size: 24rpx;">（提交后公开，可修改）</text></view>
 
       <text class="label">我的身份</text>
       <dropdown class="dd" name="role" options="{{roles}}" value="{{roleIdx}}" placeholder="请选择身份" bind:change="onRoleChange" bind:open="onDdOpen" />
 
       <text class="label">座位号</text>
       <dropdown class="dd" name="seat" options="{{seatOptions}}" value="{{seatIdx}}" placeholder="请选择座位号" bind:change="onSeatChange" bind:open="onDdOpen" />
-
-      <text class="label">本局输赢</text>
-      <radio-group bindchange="onWinChange">
-        <label style="margin-right: 40rpx;"><radio value="1" checked="{{win}}" color="#e8b64c" /> 胜</label>
-        <label><radio value="0" checked="{{!win}}" color="#e8b64c" /> 负</label>
-      </radio-group>
 
       <block wx:if="{{showPoison}}">
         <text class="label">女巫毒药<text class="help" data-key="poison" bindtap="showHelp">？</text></text>
@@ -143,8 +127,64 @@
       <text class="label">SVP 投票（选填，投座位号）</text>
       <dropdown class="dd" name="svpSeat" options="{{svpSeatOptions}}" value="{{svpSeatIdx}}" placeholder="不选" bind:change="onSvpSeatChange" bind:open="onDdOpen" />
 
-      <view class="btn" bindtap="submit">{{submitting ? '提交中…' : (myEntry && myEntry.submitted ? '更新提交' : '提交')}}</view>
+      <view class="btn" bindtap="submit">{{submitting ? '提交中…' : (daifill ? '代填提交' : (mySubmitted ? '更新提交' : '确认提交'))}}</view>
+      <view wx:if="{{daifill}}" class="btn-ghost" style="margin-top: 16rpx;" bindtap="cancelDaifill">取消代填</view>
+      <view wx:elif="{{mySubmitted}}" class="btn-ghost" style="margin-top: 16rpx;" bindtap="backToDash">返回</view>
     </view>
+
+    <!-- dashboard：提交后在本页看所有人提交情况（MVP/SVP 匿名，胜负不展示） -->
+    <block wx:elif="{{view === 'dash'}}">
+      <view class="card">
+        <view class="between">
+          <view class="title" style="margin: 0;">{{gameName || boardName}} · 提交情况（{{submittedCount}}/{{playerCount}}）</view>
+          <view class="btn-ghost btn-small" style="flex-shrink: 0;" bindtap="refreshDash">刷新</view>
+        </view>
+        <view class="subtitle">除 MVP/SVP 投票匿名外，所有提交信息公开可查</view>
+      </view>
+      <view class="card">
+        <view class="srow between" wx:for="{{players}}" wx:key="name">
+          <view style="flex: 1;">
+            <text class="sname"><text wx:if="{{item.seat}}">{{item.seat}}号 · </text>{{item.name}}</text>
+            <block wx:if="{{item.submitted}}">
+              <text class="muted"> · {{item.role}}</text>
+              <text class="muted"> · {{item.oneLine}}</text>
+            </block>
+            <text wx:else class="muted"> · 待提交</text>
+          </view>
+          <view wx:if="{{item._openid === myOpenid}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goEdit">修改</view>
+          <view wx:elif="{{isAdmin}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goDaifill" data-openid="{{item._openid}}">{{item.submitted ? '修改' : '代填'}}</view>
+        </view>
+      </view>
+      <!-- admin 结算：全员齐后可点 -->
+      <view class="card" wx:if="{{isAdmin}}">
+        <view class="btn {{canSettle ? '' : 'btn-disabled'}}" bindtap="onSettle">结算</view>
+        <block wx:if="{{unjoinedMembers.length > 0}}">
+          <view class="btn-ghost" bindtap="toggleUnjoined">代填（{{unjoinedMembers.length}} 人未加入本局）{{showUnjoined ? ' ▲' : ' ▼'}}</view>
+          <block wx:if="{{showUnjoined}}">
+            <view class="srow between" wx:for="{{unjoinedMembers}}" wx:key="openid" style="margin-top: 8rpx;">
+              <text>{{item.name}}</text>
+              <view class="btn-small btn-ghost" style="flex-shrink: 0;" bindtap="goDaifill" data-openid="{{item.openid}}">代填</view>
+            </view>
+          </block>
+        </block>
+      </view>
+      <view style="padding-bottom: 40rpx;">
+        <view class="btn-ghost" bindtap="finish">完成</view>
+      </view>
+      <!-- 结算确认弹窗 -->
+      <view class="modal-mask" wx:if="{{showSettleModal}}" bindtap="closeSettleModal">
+        <view class="modal" catchtap="noop">
+          <view class="title">确认结算</view>
+          <view class="mrow">MVP：<text class="accent">{{reveal.mvpText || '无（无人达 5 票）'}}</text></view>
+          <view class="mrow">SVP：<text class="accent">{{reveal.svpText || '无（无人达 5 票）'}}</text></view>
+          <view class="subtitle" style="margin-top: 12rpx;">结算后锁定并写入排行榜</view>
+          <view class="between" style="margin-top: 24rpx;">
+            <view class="btn-ghost" style="flex: 1; margin-right: 12rpx; margin-top: 0;" bindtap="closeSettleModal">取消</view>
+            <view class="btn" style="flex: 1; margin-left: 12rpx; margin-top: 0;" bindtap="confirmApply">确认结算</view>
+          </view>
+        </view>
+      </view>
+    </block>
   </block>
 
   <!-- 已结算展示 -->

@@ -1,5 +1,8 @@
-// 云函数 gameCreate：在积分局下创建一局 game（选板子 + admin 指定获胜阵营 + 对局名称 + 总人数）
-// 入参：{ groupId, boardId, winnerCamp: 'good' | 'wolf', name?, playerCount?: 12 | 13 | 14 | 15 }
+// 云函数 gameCreate：在积分局下创建一局 game
+// 入参：{ groupId, boardId, winnerCamp: 'good' | 'wolf', hunziWin?: boolean（板子含混子时必填）, name?, customBoard? }
+// - 对局名：不填则用 group.gameSeq 序号（01、02…11、12…101），每建一局计数器+1
+// - 混子输赢由 admin 在创建时指定（不再由玩家自报）；胜负全部由后端按 winnerCamp/hunziWin 推导
+// - 建局者自动加入本局为第 1 个玩家
 // 建 game 者即为该 game 的 admin。返回 { gameId }
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
@@ -50,26 +53,40 @@ exports.main = async (event) => {
       : (parseInt(event.playerCount, 10) || 12);
     if (![12, 13, 14, 15].includes(playerCount)) throw new Error('总人数只能是 12/13/14/15');
 
-    // 对局名称：不填则按当天序号自动生成（如 1011-01）
-    let name = (event.name || '').trim();
-    if (!name) {
-      const now = new Date();
-      const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const c = await db.collection('games').where({
-        groupId, createdAt: db.command.gte(dayStart),
-      }).count();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      name = `${mm}${dd}-${String(c.total + 1).padStart(2, '0')}`;
+    // 本局身份列表（用于判断是否含混子）
+    const boardRoles = boardId === 'custom' ? customBoard.roles : (BOARDS[boardId].roles || []);
+    // 混子输赢：admin 在创建时指定（板子含混子时必填）；胜负不再由玩家自报
+    let hunziWin = null;
+    if (boardRoles.includes('混子')) {
+      if (typeof event.hunziWin !== 'boolean') throw new Error('请选择混子是获胜还是失败');
+      hunziWin = event.hunziWin;
     }
+
+    // 对局序号：group.gameSeq 计数，每建一局 +1；不填名则用序号（01、02…11…101）
+    const gDoc = await db.collection('groups').doc(groupId).get();
+    const seq = ((gDoc.data && gDoc.data.gameSeq) || 0) + 1;
+    await db.collection('groups').doc(groupId).update({ data: { gameSeq: seq } });
+    let name = (event.name || '').trim();
+    if (!name) name = String(seq).padStart(2, '0');
 
     // games 集合可能尚不存在 → 显式创建（本环境 add 不会自动建集合）
     await ensureCollection(db, 'games');
 
+    // 建局者自动加入本局（第 1 个玩家；字段与 gameJoin 一致）
+    const creator = me.data[0];
+    const firstPlayer = {
+      _openid: OPENID, name: creator.name,
+      role: '', win: false, mvpVote: '', svpVote: '',
+      poisonResult: '', hunterResult: '', shieldHits: 0,
+      firstBloodWitch: false, wolfTubian: false,
+      mechLearn: '', poisonBounce: false, hitBigBrother: false,
+      submitted: false, updated: db.serverDate(),
+    };
+
     const g = await db.collection('games').add({
       data: {
         groupId, boardId, name, playerCount, date: db.serverDate(), status: 'open',
-        winnerCamp, players: [], mvp: [], svp: [], scoreDetails: [],
+        winnerCamp, hunziWin, players: [firstPlayer], mvp: [], svp: [], scoreDetails: [],
         createdBy: OPENID, createdAt: db.serverDate(),
         ...(customBoard ? { customBoard } : {}),
       },

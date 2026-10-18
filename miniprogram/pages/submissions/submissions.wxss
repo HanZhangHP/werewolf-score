@@ -1,8 +1,0 @@
-/* 提交公示页：一人一行 */
-.srow { padding: 18rpx 0; border-bottom: 2rpx solid #1c2233; font-size: 28rpx; line-height: 1.6; }
-.srow:last-child { border-bottom: none; }
-.sname { font-weight: bold; }
-/* 结算确认弹窗 */
-.modal-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 0 48rpx; }
-.modal { background: #1a1f2e; border-radius: 16rpx; padding: 40rpx 32rpx; width: 100%; }
-.modal .mrow { font-size: 30rpx; margin-top: 16rpx; }

@@ -1,5 +1,8 @@
 // 云函数 gameSubmit：提交/更新本局的信息（本人提交，或管理员代填）
-// 入参：{ gameId, asOpenid?（管理员代填目标）, role, win, seat(1-N), mvpSeat(选填 1-N，0/不传=不投), svpSeat(选填 1-N),
+// 入参：{ gameId, asOpenid?（管理员代填目标）, role, seat(1-N), mvpSeat(选填 1-N，0/不传=不投), svpSeat(选填 1-N),
+//         poisonResult?, hunterResult?, shieldHits?, knightResult?, dreamKills?, dreamGods?, dreamGuards?, magicHits?,
+//         firstBloodWitch?, wolfTubian?, mechLearn?, poisonBounce?, hitBigBrother? }
+// 胜负由后端按 winnerCamp/hunziWin 推导（不再由玩家自报）。返回 { code: 0 }
 //        以下为各身份专属字段（见各板子 rules.js）}
 //         poisonResult, hunterResult, shieldHits, firstBloodWitch, wolfTubian,
 //         mechLearn, poisonBounce, hitBigBrother }
@@ -37,14 +40,12 @@ exports.main = async (event) => {
     const svpSeat = parseInt(event.svpSeat, 10) || 0;
     if (event.svpSeat && (!svpSeat || svpSeat < 1 || svpSeat > N)) throw new Error('SVP 投票座位号无效');
 
-    // 阵营输赢 vs admin 开局指定的获胜阵营（混子不校验）
-    if (game.winnerCamp === 'good' || game.winnerCamp === 'wolf') {
-      const win = !!event.win;
-      if (isWolfRole(event.role) && win !== (game.winnerCamp === 'wolf'))
-        throw new Error('身份为狼，输赢与获胜阵营矛盾');
-      if (isGoodRole(event.role) && win !== (game.winnerCamp === 'good'))
-        throw new Error('身份为好人，输赢与获胜阵营矛盾');
-    }
+    // 胜负推导（不再由玩家自报）：admin 在创建时已指定获胜阵营 + 混子输赢
+    // 狼身份 → 跟狼阵营；混子 → 跟 hunziWin；其余好人 → 跟好人阵营
+    let win;
+    if (event.role === '混子') win = !!game.hunziWin;
+    else if (isWolfRole(event.role)) win = (game.winnerCamp === 'wolf');
+    else win = (game.winnerCamp === 'good');
 
     const players = game.players || [];
     // 代填：仅管理员可为他人提交；目标未加入本局时自动建档
@@ -83,7 +84,7 @@ exports.main = async (event) => {
     players[idx] = {
       ...players[idx],
       role: event.role,
-      win: !!event.win,
+      win, // 后端按 winnerCamp/hunziWin 推导
       seat,
       mvpSeat,
       svpSeat,
