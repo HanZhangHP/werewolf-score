@@ -116,18 +116,6 @@
       </block>
       <text class="label" style="margin-top: 16rpx;">对局名称</text>
       <input class="input" placeholder="如：{{nextSeqPad}}，不填自动用序号" value="{{createName}}" bindinput="onCreateNameInput" maxlength="20" />
-      <text class="label" style="margin-top: 16rpx;">获胜阵营</text>
-      <view class="between">
-        <view class="btn-ghost {{createCamp === 'good' ? 'pill-sel' : ''}}" style="flex: 1; margin-right: 12rpx; margin-top: 0; text-align: center;" bindtap="setCreateCamp" data-camp="good">{{createCamp === 'good' ? '✓ ' : ''}}好人阵营胜</view>
-        <view class="btn-ghost {{createCamp === 'wolf' ? 'pill-sel' : ''}}" style="flex: 1; margin-left: 12rpx; margin-top: 0; text-align: center;" bindtap="setCreateCamp" data-camp="wolf">{{createCamp === 'wolf' ? '✓ ' : ''}}狼人阵营胜</view>
-      </view>
-      <block wx:if="{{showHunzi}}">
-        <text class="label" style="margin-top: 16rpx;">混子输赢（本局板子有混子）</text>
-        <view class="between">
-          <view class="btn-ghost {{createHunzi === true ? 'pill-sel' : ''}}" style="flex: 1; margin-right: 12rpx; margin-top: 0; text-align: center;" bindtap="setCreateHunzi" data-win="1">{{createHunzi === true ? '✓ ' : ''}}混子获胜</view>
-          <view class="btn-ghost {{createHunzi === false ? 'pill-sel' : ''}}" style="flex: 1; margin-left: 12rpx; margin-top: 0; text-align: center;" bindtap="setCreateHunzi" data-win="0">{{createHunzi === false ? '✓ ' : ''}}混子失败</view>
-        </view>
-      </block>
       <view class="btn" style="margin-top: 24rpx;" bindtap="onCreateGame">{{creating ? '创建中…' : '创建本局'}}</view>
     </view>
   </view>

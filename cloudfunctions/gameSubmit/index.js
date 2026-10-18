@@ -1,16 +1,12 @@
 // 云函数 gameSubmit：提交/更新本局的信息（本人提交，或管理员代填）
-// 入参：{ gameId, asOpenid?（管理员代填目标）, role, seat(1-N), mvpSeat(选填 1-N，0/不传=不投), svpSeat(选填 1-N),
-//         poisonResult?, hunterResult?, shieldHits?, knightResult?, dreamKills?, dreamGods?, dreamGuards?, magicHits?,
-//         firstBloodWitch?, wolfTubian?, mechLearn?, poisonBounce?, hitBigBrother? }
-// 胜负由后端按 winnerCamp/hunziWin 推导（不再由玩家自报）。返回 { code: 0 }
-//        以下为各身份专属字段（见各板子 rules.js）}
-//         poisonResult, hunterResult, shieldHits, firstBloodWitch, wolfTubian,
-//         mechLearn, poisonBounce, hitBigBrother }
+// 入参：{ gameId, asOpenid?（管理员代填目标）, role, seat(1-N), mvpSeat(选填 1-N，0/不传=不投), svpSeat(选填 1-N) }
+// 玩家只填身份/座位号/MVP/SVP；所有角色计分数据由 admin 在对局数据中统一填写（gameAdminUpdate）。
+// 胜负由后端按 adminData.winnerCamp/hunziWin 推导（admin 尚未填写时暂存 null，结算时重算）。
 // N = 该局总人数（admin 创建时指定，12/13/14/15）。status=open 时可反复修改。返回 ok
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
-const { ensureBoards, isWolfRole, isGoodRole, MULTI_ROLES, buildCustomBoard } = require('./scoring/rules');
+const { ensureBoards, isWolfRole, isGoodRole, MULTI_ROLES, buildCustomBoard, deriveWin } = require('./scoring/rules');
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
@@ -40,12 +36,13 @@ exports.main = async (event) => {
     const svpSeat = parseInt(event.svpSeat, 10) || 0;
     if (event.svpSeat && (!svpSeat || svpSeat < 1 || svpSeat > N)) throw new Error('SVP 投票座位号无效');
 
-    // 胜负推导（不再由玩家自报）：admin 在创建时已指定获胜阵营 + 混子输赢
+    // 胜负推导：按 admin 对局数据的 winnerCamp/hunziWin；admin 尚未填写时暂存 null（结算时重算）
     // 狼身份 → 跟狼阵营；混子 → 跟 hunziWin；其余好人 → 跟好人阵营
-    let win;
-    if (event.role === '混子') win = !!game.hunziWin;
-    else if (isWolfRole(event.role)) win = (game.winnerCamp === 'wolf');
-    else win = (game.winnerCamp === 'good');
+    const adminData = game.adminData || {};
+    let win = null;
+    if (adminData.winnerCamp === 'good' || adminData.winnerCamp === 'wolf') {
+      win = deriveWin(event.role, adminData.winnerCamp, adminData.hunziWin);
+    }
 
     const players = game.players || [];
     // 代填：仅管理员可为他人提交；目标未加入本局时自动建档
@@ -75,27 +72,22 @@ exports.main = async (event) => {
       if (dup) throw new Error(`${event.role}已由 ${dup.name} 选择`);
     }
 
-    // SVP 只能投给失败方：目标已提交时当场校验（目标尚未提交时，结算时校验）
+    // SVP 只能投给失败方：目标已提交且 admin 已填获胜阵营时当场校验（否则结算时校验）
     if (svpSeat) {
       const svpTarget = players.find(q => q.seat === svpSeat);
-      if (svpTarget && svpTarget.win) throw new Error(`SVP 只能投给失败方（${svpSeat}号 ${svpTarget.name} 获胜）`);
+      if (svpTarget && svpTarget.role && (adminData.winnerCamp === 'good' || adminData.winnerCamp === 'wolf')) {
+        const targetWin = deriveWin(svpTarget.role, adminData.winnerCamp, adminData.hunziWin);
+        if (targetWin) throw new Error(`SVP 只能投给失败方（${svpSeat}号 ${svpTarget.name} 获胜）`);
+      }
     }
 
     players[idx] = {
       ...players[idx],
       role: event.role,
-      win, // 后端按 winnerCamp/hunziWin 推导
+      win, // 按 admin 对局数据推导；admin 未填时为 null，结算时重算
       seat,
       mvpSeat,
       svpSeat,
-      poisonResult: event.poisonResult || '',
-      hunterResult: event.hunterResult || '',
-      shieldHits: Math.max(0, parseInt(event.shieldHits || 0, 10) || 0),
-      firstBloodWitch: !!event.firstBloodWitch,
-      wolfTubian: !!event.wolfTubian,
-      mechLearn: event.mechLearn || '',
-      poisonBounce: !!event.poisonBounce,
-      hitBigBrother: !!event.hitBigBrother,
       submitted: true,
       updated: db.serverDate(),
     };

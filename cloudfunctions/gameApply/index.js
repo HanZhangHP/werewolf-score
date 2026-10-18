@@ -1,11 +1,12 @@
 // 云函数 gameApply：apply 前预览（只验证+计算，不落库）
 // 入参：{ gameId }。仅 game admin。
-// 先跑 validation（人数、全员提交、阵营一致性等），不通过则 throw 中文 error；
+// 先校验 admin 对局数据完整性，再合并玩家提交（身份/座位/投票）与 admin 数据，
+// 跑 validation（人数、全员提交、阵营一致性等），不通过则 throw 中文 error；
 // 通过后计算 MVP/SVP 并返回，供前端展示确认界面。
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
-const { validateGame, calcMvpSvp } = require('./scoring/rules');
+const { validateGame, validateAdminData, buildEffectivePlayers, calcMvpSvp, ensureBoards, buildCustomBoard } = require('./scoring/rules');
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
@@ -18,12 +19,22 @@ exports.main = async (event) => {
     if (game.createdBy !== OPENID) throw new Error('只有该局 admin 可以操作');
     if (game.status !== 'open') throw new Error('该局已结算');
 
-    const errors = validateGame(game.players || [], game.winnerCamp, game.playerCount || 12);
+    await ensureBoards(db);
+    const boardRoles = game.boardId === 'custom'
+      ? buildCustomBoard(game.customBoard).roles
+      : (((await db.collection('boards').where({ boardId: game.boardId }).get()).data[0] || {}).roles || []);
+
+    const adminData = game.adminData || {};
+    const adminErrors = validateAdminData(adminData, boardRoles);
+    if (adminErrors.length) throw new Error('对局数据未填完：' + adminErrors.join('；'));
+
+    const players = buildEffectivePlayers(game.players || [], adminData);
+    const errors = validateGame(players, adminData, game.playerCount || 12);
     if (errors.length) throw new Error(errors.join('；'));
 
-    const { mvp, svp, mvpCount, svpCount, mvpSeats, svpSeats } = calcMvpSvp(game.players);
+    const { mvp, svp, mvpCount, svpCount, mvpSeats, svpSeats } = calcMvpSvp(players);
     const seatName = s => {
-      const p = (game.players || []).find(x => x.seat === s);
+      const p = players.find(x => x.seat === s);
       return p ? `${s}号 ${p.name}` : `${s}号`;
     };
     return { code: 0, data: {

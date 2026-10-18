@@ -61,10 +61,90 @@ const LONE_WOLVES = ['机械狼', '石像鬼'];
 const GOOD_ROLES = ['预言家', '女巫', '猎人', '守卫', '白痴', '平民', '通灵师', '骑士', '守墓人', '摄梦人', '魔术师'];
 // 可重复的身份（其他身份每局只能有一人）
 const MULTI_ROLES = ['平民', '小狼'];
-// 混子：输赢由 admin 建局时指定（game.hunziWin），后端推导
+// 混子：输赢由 admin 在对局数据中指定（game.adminData.hunziWin），后端推导
 
 function isWolfRole(role) { return WOLF_ROLES.includes(role); }
 function isGoodRole(role) { return GOOD_ROLES.includes(role); }
+
+// ---- admin 统一录入：对局数据模型（2026-10-18）----
+// 玩家只提交身份/座位号/MVP/SVP；所有角色计分字段由 admin 在 game.adminData 中统一填写。
+// adminData = {
+//   winnerCamp: 'good' | 'wolf',
+//   hunziWin: boolean,              // 板子含混子时必填
+//   roles: { '女巫': { poisonResult }, '猎人': { hunterResult }, '守卫': { shieldHits },
+//            '骑士': { knightResult }, '摄梦人': { dreamKills, dreamGods, dreamGuards },
+//            '魔术师': { magicHits }, '机械狼': { mechLearn, poisonBounce } },
+//   firstBloodWitch: boolean,  // 首刀女巫：第一夜睁眼的狼全员 +0.5（机械狼/石像鬼不见面，不吃）
+//   wolfTubian: boolean,       // 刀刀走神/刀刀走民：狼队全员 +1（混子不吃，且须狼胜）
+//   hitBigBrother: boolean,    // 误刀大哥：所有小狼 -1
+// }
+
+// 有专属计分字段、需 admin 按板子角色填写的角色
+const ADMIN_ROLE_FIELDS = {
+  '女巫': ['poisonResult'],
+  '猎人': ['hunterResult'],
+  '守卫': ['shieldHits'],
+  '骑士': ['knightResult'],
+  '摄梦人': ['dreamKills', 'dreamGods', 'dreamGuards'],
+  '魔术师': ['magicHits'],
+  '机械狼': ['mechLearn', 'poisonBounce'],
+};
+// 单选类字段的可选值（admin 必须明确选择）
+const ADMIN_RADIO_FIELDS = {
+  poisonResult: ['hitWolf', 'hitGod', 'blind', 'none'],
+  hunterResult: ['hitWolf', 'hitGod', 'blind', 'none'],
+  knightResult: ['hitWolf', 'miss'],
+};
+const FIELD_LABEL = { poisonResult: '毒药结果', hunterResult: '开枪结果', knightResult: '决斗结果' };
+const MECH_LEARNS = ['平民', '双刀狼', '通灵师', '女巫', '猎人', '守卫'];
+
+// 胜负推导：狼身份 → 跟狼阵营；混子 → 跟 hunziWin；其余好人 → 跟好人阵营
+function deriveWin(role, winnerCamp, hunziWin) {
+  if (role === '混子') return !!hunziWin;
+  if (isWolfRole(role)) return winnerCamp === 'wolf';
+  return winnerCamp === 'good';
+}
+
+// 合并玩家提交与 admin 对局数据，得到计分引擎可用的完整 player 对象
+// 兼容老数据：没有 adminData.winnerCamp 的对局（重构前创建）沿用玩家自带的字段
+function buildEffectivePlayers(players, adminData) {
+  const ad = adminData || {};
+  const roleData = ad.roles || {};
+  const isNewModel = ad.winnerCamp === 'good' || ad.winnerCamp === 'wolf';
+  return (players || []).map(p => {
+    const eff = { ...p, ...(roleData[p.role] || {}) };
+    eff.win = isNewModel ? deriveWin(p.role, ad.winnerCamp, ad.hunziWin) : !!p.win;
+    // 狼队公共开关：新模型下 admin 一处勾选，按身份自动分发到人；老模型沿用玩家自带
+    eff.firstBloodWitch = isNewModel ? !!ad.firstBloodWitch : !!p.firstBloodWitch;
+    eff.wolfTubian = isNewModel ? !!ad.wolfTubian : !!p.wolfTubian;
+    eff.hitBigBrother = isNewModel ? !!ad.hitBigBrother : !!p.hitBigBrother;
+    return eff;
+  });
+}
+
+// admin 对局数据完整性校验（结算前），返回中文错误数组（空数组 = 通过）
+function validateAdminData(adminData, boardRoles) {
+  const errors = [];
+  const ad = adminData || {};
+  const roles = boardRoles || [];
+  if (ad.winnerCamp !== 'good' && ad.winnerCamp !== 'wolf') errors.push('请先选择获胜阵营');
+  if (roles.includes('混子') && typeof ad.hunziWin !== 'boolean') errors.push('请选择混子是获胜还是失败');
+  const rd = ad.roles || {};
+  for (const [role, fields] of Object.entries(ADMIN_ROLE_FIELDS)) {
+    if (!roles.includes(role)) continue;
+    const d = rd[role] || {};
+    for (const f of fields) {
+      if (ADMIN_RADIO_FIELDS[f]) {
+        if (!ADMIN_RADIO_FIELDS[f].includes(d[f])) errors.push(`${role}：请选择${FIELD_LABEL[f] || f}`);
+      } else if (f === 'mechLearn') {
+        if (!MECH_LEARNS.includes(d[f])) errors.push('机械狼：请选择学到什么身份');
+      }
+      // 数字类（shieldHits/dreamKills/dreamGods/dreamGuards/magicHits）缺省按 0 处理，不强制
+      // 开关类（poisonBounce）缺省 false，不强制
+    }
+  }
+  return errors;
+}
 
 // 集合可能尚不存在 → 显式创建（已存在则忽略报错）
 // 注意：本环境 add() 不会自动建集合，必须先 createCollection，否则报 -502005
@@ -112,10 +192,11 @@ function bonusParts(p) {
     parts.push({ label: `守中${n}次`, delta: Math.max(0, n - 1) });
   }
   if (isWolfRole(r)) {
-    // 首刀女巫：只有小狼/狼王能拿，机械狼不参与刀人不加分
+    // 首刀女巫：admin 在对局数据中一处勾选，第一夜睁眼的狼全员 +0.5（机械狼/石像鬼不见面，不吃）
     if (p.firstBloodWitch && !LONE_WOLVES.includes(r)) parts.push({ label: '首刀女巫', delta: 0.5 });
-    // 刀刀走神/刀刀走民：仅狼人身份，混子不吃；且本局狼人获胜才生效
+    // 刀刀走神/刀刀走民：admin 在对局数据中一处勾选，仅狼人身份（混子不吃），且本局狼人获胜才生效
     if (p.wolfTubian && p.win) parts.push({ label: '刀刀走神/刀刀走民', delta: 1 });
+    // 误刀大哥：admin 在对局数据中一处勾选，所有小狼 -1，大哥不扣分
     if (r === '小狼' && p.hitBigBrother) parts.push({ label: '误刀大哥', delta: -1 });
   }
   if (r === '机械狼' && p.mechLearn === '守卫' && p.poisonBounce) {
@@ -158,8 +239,11 @@ function scoreGame(players, mvpList, svpList) {
 }
 
 // apply 前 validation，返回中文错误数组（空数组 = 通过）
-function validateGame(players, winnerCamp, playerCount) {
+// players 为 buildEffectivePlayers 合并后的完整对象（含推导出的 win 与 admin 角色数据）
+function validateGame(players, adminData, playerCount) {
   const N = playerCount || 12;
+  const ad = adminData || {};
+  const winnerCamp = ad.winnerCamp;
   const errors = [];
   if (players.length !== N) errors.push(`人数为 ${players.length}，必须为 ${N} 人`);
   if (!players.every(p => p.submitted)) errors.push('有人尚未提交');
@@ -171,7 +255,7 @@ function validateGame(players, winnerCamp, playerCount) {
   players.forEach(p => {
     if (!p.role) errors.push(`${p.name}：未填身份`);
     if (p.mvpSeat && (p.mvpSeat < 1 || p.mvpSeat > N)) errors.push(`${p.name}：MVP 投票座位号无效`);
-    // 混子阵营自定，不校验；狼/好人身份的输赢必须与获胜阵营一致
+    // 混子输赢由 admin 指定，不校验；狼/好人身份的输赢由后端推导，此处复核一致性
     if (isWolfRole(p.role) && p.win !== (winnerCamp === 'wolf')) errors.push(`${p.name}：身份为狼，输赢与获胜阵营矛盾`);
     if (isGoodRole(p.role) && p.win !== (winnerCamp === 'good')) errors.push(`${p.name}：身份为好人，输赢与获胜阵营矛盾`);
     if (p.mvpSeat && !bySeat.has(p.mvpSeat)) errors.push(`${p.name}：MVP 投票的座位号不在本局`);
@@ -183,27 +267,18 @@ function validateGame(players, winnerCamp, playerCount) {
     }
   });
 
-  // ---- 跨玩家一致性（结算时）----
-  const wolves = players.filter(p => isWolfRole(p.role));
+  // ---- 对局数据一致性（结算时，数据来自 admin 统一录入）----
   const witch = players.find(p => p.role === '女巫');
-  // 狼队对首刀女巫/刀刀走神/刀刀走民口径必须一致（首刀只看参夜刀人的狼：不见面的狼大哥不参与）
-  const killWolves = players.filter(p => p.role === '小狼' || p.role === '狼王' || p.role === '狼美人');
-  const fbw = killWolves.filter(p => p.firstBloodWitch);
-  if (fbw.length > 0 && fbw.length < killWolves.length)
-    errors.push('狼队对"首刀女巫"口径不一致（有人勾选、有人没选）');
-  const tb = wolves.filter(p => p.wolfTubian);
-  if (tb.length > 0 && tb.length < wolves.length)
-    errors.push('狼队对"刀刀走神/刀刀走民"口径不一致（有人勾选、有人没选）');
   // 首刀女巫需要女巫在场
-  if (fbw.length > 0 && !witch)
-    errors.push('有人勾选"首刀女巫"，但本局没有女巫身份');
+  if (ad.firstBloodWitch && !witch)
+    errors.push('已勾选"首刀女巫"，但本局没有女巫身份');
   // 女巫盲毒 ⟺ 狼首刀（注："毒平民/盲毒"为合并选项，无法区分毒平民与真盲毒，不校验）
   // 狼首刀 + 女巫毒杀神 ⟹ 矛盾（应选毒平民/盲毒）；毒杀狼不互斥
-  if (witch && fbw.length > 0 && witch.poisonResult === 'hitGod')
+  if (witch && ad.firstBloodWitch && witch.poisonResult === 'hitGod')
     errors.push('狼队首刀女巫，女巫毒杀神应选"毒平民/盲毒"而非"毒杀神"');
   // 误刀大哥需要不见面的狼大哥（机械狼/石像鬼）在场
-  if (players.some(p => p.hitBigBrother) && !players.some(p => LONE_WOLVES.includes(p.role)))
-    errors.push('有人勾选"误刀大哥"，但本局没有机械狼或石像鬼');
+  if (ad.hitBigBrother && !players.some(p => LONE_WOLVES.includes(p.role)))
+    errors.push('已勾选"误刀大哥"，但本局没有机械狼或石像鬼');
   // 注：弹毒不校验女巫是否开毒——被弹死的女巫可以选"未开毒"（毒被弹回不算毒神）
   // 唯一身份不可重复（平民/小狼除外）
   const seenRole = {};
@@ -252,4 +327,7 @@ module.exports = {
   baseParts, bonusParts, calcMvpSvp, scoreGame, validateGame,
   buildCustomBoard, resolveBoard,
   ensureBoards, ensureCollection,
+  // admin 统一录入模型
+  ADMIN_ROLE_FIELDS, ADMIN_RADIO_FIELDS, MECH_LEARNS,
+  deriveWin, buildEffectivePlayers, validateAdminData,
 };

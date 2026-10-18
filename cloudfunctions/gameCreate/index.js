@@ -1,7 +1,7 @@
 // 云函数 gameCreate：在积分局下创建一局 game
-// 入参：{ groupId, boardId, winnerCamp: 'good' | 'wolf', hunziWin?: boolean（板子含混子时必填）, name?, customBoard? }
+// 入参：{ groupId, boardId, name?, customBoard? }
 // - 对局名：不填则用 group.gameSeq 序号（01、02…11、12…101），每建一局计数器+1
-// - 混子输赢由 admin 在创建时指定（不再由玩家自报）；胜负全部由后端按 winnerCamp/hunziWin 推导
+// - 创建时只选板子；获胜阵营/混子输赢/角色计分数据由 admin 在对局数据中统一填写（gameAdminUpdate）
 // - 建局者自动加入本局为第 1 个玩家
 // 建 game 者即为该 game 的 admin。返回 { gameId }
 const cloud = require('wx-server-sdk');
@@ -12,9 +12,8 @@ const { ensureBoards, ensureCollection, BOARDS, CUSTOM_POOL, CUSTOM_MULTI, CUSTO
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
   try {
-    const { groupId, boardId, winnerCamp } = event;
+    const { groupId, boardId } = event;
     if (!groupId) throw new Error('缺少 groupId');
-    if (winnerCamp !== 'good' && winnerCamp !== 'wolf') throw new Error('请选择获胜阵营');
     const me = await db.collection('members').where({ groupId, openid: OPENID }).get();
     if (!me.data.length) throw new Error('你不是该局成员');
 
@@ -53,15 +52,6 @@ exports.main = async (event) => {
       : (parseInt(event.playerCount, 10) || 12);
     if (![12, 13, 14, 15].includes(playerCount)) throw new Error('总人数只能是 12/13/14/15');
 
-    // 本局身份列表（用于判断是否含混子）
-    const boardRoles = boardId === 'custom' ? customBoard.roles : (BOARDS[boardId].roles || []);
-    // 混子输赢：admin 在创建时指定（板子含混子时必填）；胜负不再由玩家自报
-    let hunziWin = null;
-    if (boardRoles.includes('混子')) {
-      if (typeof event.hunziWin !== 'boolean') throw new Error('请选择混子是获胜还是失败');
-      hunziWin = event.hunziWin;
-    }
-
     // 对局序号：group.gameSeq 计数，每建一局 +1；不填名则用序号（01、02…11…101）
     const gDoc = await db.collection('groups').doc(groupId).get();
     const seq = ((gDoc.data && gDoc.data.gameSeq) || 0) + 1;
@@ -76,17 +66,15 @@ exports.main = async (event) => {
     const creator = me.data[0];
     const firstPlayer = {
       _openid: OPENID, name: creator.name,
-      role: '', win: false, mvpVote: '', svpVote: '',
-      poisonResult: '', hunterResult: '', shieldHits: 0,
-      firstBloodWitch: false, wolfTubian: false,
-      mechLearn: '', poisonBounce: false, hitBigBrother: false,
+      role: '', seat: 0, mvpSeat: 0, svpSeat: 0, win: false,
       submitted: false, updated: db.serverDate(),
     };
 
     const g = await db.collection('games').add({
       data: {
         groupId, boardId, name, playerCount, date: db.serverDate(), status: 'open',
-        winnerCamp, hunziWin, players: [firstPlayer], mvp: [], svp: [], scoreDetails: [],
+        adminData: { roles: {} }, // admin 统一录入的对局数据（获胜阵营/角色计分/狼队开关）
+        players: [firstPlayer], mvp: [], svp: [], scoreDetails: [],
         createdBy: OPENID, createdAt: db.serverDate(),
         ...(customBoard ? { customBoard } : {}),
       },

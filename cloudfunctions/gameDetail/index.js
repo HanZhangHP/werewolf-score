@@ -80,7 +80,8 @@ exports.main = async (event) => {
         game: {
           gameId, groupId: game.groupId, boardId: game.boardId,
           name: game.name || '', playerCount: game.playerCount || 12,
-          date: game.date, status: game.status, winnerCamp: game.winnerCamp,
+          date: game.date, status: game.status,
+          adminData: game.adminData || { roles: {} },
           mvp: game.mvp || [], svp: game.svp || [],
           scoreDetails: game.status === 'applied' ? (game.scoreDetails || []) : [],
         },

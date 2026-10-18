@@ -18,8 +18,20 @@
     </block>
   </view>
 
-  <!-- 积分规则：独立页面，此处只留 link -->
-  <view class="btn-ghost" style="margin-bottom: 24rpx;" bindtap="goRules">查看积分规则</view>
+  <!-- 积分规则：弹窗，只显示本板子角色的规则（纯文字） -->
+  <view class="btn-ghost" style="margin-bottom: 24rpx;" bindtap="openRulesPopup">查看积分规则</view>
+  <view wx:if="{{showRulesPopup}}" class="modal-mask" bindtap="closeRulesPopup">
+    <view class="modal" catchtap="noop">
+      <view class="title">积分规则 · {{boardName}}</view>
+      <scroll-view scroll-y style="max-height: 60vh;">
+        <block wx:for="{{rulesPopupItems}}" wx:key="title">
+          <view class="label" style="margin-top: 16rpx;">{{item.title}}</view>
+          <view class="subtitle" style="white-space: pre-line; line-height: 1.7;">{{item.text}}</view>
+        </block>
+      </scroll-view>
+      <view class="btn" style="margin-top: 24rpx;" bindtap="closeRulesPopup">知道了</view>
+    </view>
+  </view>
 
   <!-- 分享本局：加入本局后才可分享 -->
   <button wx:if="{{joined && !daifill}}" class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享本局</button>
@@ -50,7 +62,67 @@
       </block>
     </view>
 
-    <!-- 填写本局数据（胜负由获胜阵营自动推导，无需选择） -->
+    <!-- admin：对局数据（统一录入本局计分信息，仅 admin 可见） -->
+    <view class="card" wx:if="{{isAdmin && !daifill && status === 'open'}}">
+      <view class="between" bindtap="toggleAdminForm">
+        <view>
+          <view class="title" style="margin: 0;">对局数据<text class="muted" style="font-weight: normal; font-size: 24rpx;">（仅管理员）</text></view>
+          <view class="subtitle">{{adminHint}}</view>
+        </view>
+        <view class="btn-ghost btn-small" style="flex-shrink: 0;">{{showAdminForm ? '收起 ▲' : '填写 ▼'}}</view>
+      </view>
+      <block wx:if="{{showAdminForm}}">
+        <text class="label">获胜阵营</text>
+        <view class="between">
+          <view class="btn-ghost {{adWinnerCamp === 'good' ? 'pill-sel' : ''}}" style="flex: 1; margin-right: 12rpx; margin-top: 0; text-align: center;" bindtap="onAdCamp" data-camp="good">{{adWinnerCamp === 'good' ? '✓ ' : ''}}好人阵营胜</view>
+          <view class="btn-ghost {{adWinnerCamp === 'wolf' ? 'pill-sel' : ''}}" style="flex: 1; margin-left: 12rpx; margin-top: 0; text-align: center;" bindtap="onAdCamp" data-camp="wolf">{{adWinnerCamp === 'wolf' ? '✓ ' : ''}}狼人阵营胜</view>
+        </view>
+        <block wx:if="{{showAdHunzi}}">
+          <text class="label" style="margin-top: 16rpx;">混子输赢</text>
+          <view class="between">
+            <view class="btn-ghost {{adHunziWin === true ? 'pill-sel' : ''}}" style="flex: 1; margin-right: 12rpx; margin-top: 0; text-align: center;" bindtap="onAdHunzi" data-win="1">{{adHunziWin === true ? '✓ ' : ''}}混子获胜</view>
+            <view class="btn-ghost {{adHunziWin === false ? 'pill-sel' : ''}}" style="flex: 1; margin-left: 12rpx; margin-top: 0; text-align: center;" bindtap="onAdHunzi" data-win="0">{{adHunziWin === false ? '✓ ' : ''}}混子失败</view>
+          </view>
+        </block>
+        <!-- 按板子角色动态生成的计分字段 -->
+        <block wx:for="{{adminFieldList}}" wx:key="key" wx:for-item="af">
+          <block wx:if="{{af.type === 'radio'}}">
+            <text class="label">{{af.role}}<text class="help" data-key="{{af.help}}" bindtap="showHelp">？</text></text>
+            <radio-group bindchange="onAdRadio" data-role="{{af.role}}" data-field="{{af.field}}" class="opt-grid">
+              <label class="opt" wx:for="{{af.options}}" wx:key="*this" wx:for-item="op">
+                <radio value="{{op[0]}}" checked="{{af.value === op[0]}}" color="#e8b64c" /> {{op[1]}}
+              </label>
+            </radio-group>
+          </block>
+          <block wx:elif="{{af.type === 'number'}}">
+            <text class="label">{{af.role}}<text class="help" data-key="{{af.help}}" bindtap="showHelp">？</text></text>
+            <input class="input" type="number" placeholder="{{af.placeholder}}" value="{{af.value}}" bindinput="onAdNumber" data-role="{{af.role}}" data-field="{{af.field}}" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
+          </block>
+          <block wx:elif="{{af.key === 'dream'}}">
+            <text class="label">摄梦人摄杀<text class="help" data-key="dream" bindtap="showHelp">？</text></text>
+            <input class="input" type="number" placeholder="摄死几匹狼（每匹+0.5）" value="{{af.dreamKills}}" bindinput="onAdDream" data-sub="dreamKills" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
+            <input class="input" type="number" placeholder="摄死几名神职（每名-0.5）" value="{{af.dreamGods}}" bindinput="onAdDream" data-sub="dreamGods" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" style="margin-top: 12rpx;" />
+            <text class="label" style="margin-top: 16rpx;">摄梦人守中次数</text>
+            <input class="input" type="number" placeholder="守中几次" value="{{af.dreamGuards}}" bindinput="onAdDream" data-sub="dreamGuards" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
+          </block>
+          <block wx:elif="{{af.key === 'mech'}}">
+            <text class="label">机械狼学到什么身份</text>
+            <dropdown class="dd" name="adMech" options="{{mechLearns}}" value="{{adMechIdx}}" placeholder="请选择" bind:change="onAdMech" bind:open="onDdOpen" />
+            <label class="opt" wx:if="{{showAdBounce}}"><checkbox-group bindchange="onAdBounce"><checkbox value="pb" checked="{{af.poisonBounce}}" color="#e8b64c" /></checkbox-group> 弹到毒（+1）<text class="help" data-key="bounce" bindtap="showHelp">？</text></label>
+          </block>
+        </block>
+        <!-- 狼队公共开关 -->
+        <block wx:if="{{showAdFirstBlood || showAdTubian || showAdBigBrother}}">
+          <text class="label" style="margin-top: 16rpx;">狼队</text>
+          <label class="opt" wx:if="{{showAdFirstBlood}}"><checkbox-group bindchange="onAdFirstBlood"><checkbox value="fb" checked="{{adFirstBlood}}" color="#e8b64c" /></checkbox-group> 首刀女巫（第一夜睁眼的狼 +0.5）<text class="help" data-key="firstBlood" bindtap="showHelp">？</text></label>
+          <label class="opt" wx:if="{{showAdTubian}}"><checkbox-group bindchange="onAdTubian"><checkbox value="tb" checked="{{adTubian}}" color="#e8b64c" /></checkbox-group> 刀刀走神/刀刀走民（狼队 +1）<text class="help" data-key="tubian" bindtap="showHelp">？</text></label>
+          <label class="opt" wx:if="{{showAdBigBrother}}"><checkbox-group bindchange="onAdBigBrother"><checkbox value="bb" checked="{{adBigBrother}}" color="#e8b64c" /></checkbox-group> 误刀大哥（所有小狼 -1）<text class="help" data-key="bigBrother" bindtap="showHelp">？</text></label>
+        </block>
+        <view class="btn" style="margin-top: 24rpx;" bindtap="saveAdminData">{{savingAdmin ? '保存中…' : '保存对局数据'}}</view>
+      </block>
+    </view>
+
+    <!-- 填写本局数据（玩家只填身份/座位号/MVP/SVP） -->
     <view class="card form-card" wx:if="{{view === 'form' || daifill}}">
       <view class="title">{{daifill ? '代填 · ' + asName : (mySubmitted ? '修改本局数据' : '填写本局数据')}}<text class="muted" style="font-weight: normal; font-size: 24rpx;">（提交后公开，可修改）</text></view>
 
@@ -59,67 +131,6 @@
 
       <text class="label">座位号</text>
       <dropdown class="dd" name="seat" options="{{seatOptions}}" value="{{seatIdx}}" placeholder="请选择座位号" bind:change="onSeatChange" bind:open="onDdOpen" />
-
-      <block wx:if="{{showPoison}}">
-        <text class="label">女巫毒药<text class="help" data-key="poison" bindtap="showHelp">？</text></text>
-        <radio-group bindchange="onPoison" class="opt-grid">
-          <label class="opt"><radio value="hitWolf" checked="{{poisonResult === 'hitWolf'}}" color="#e8b64c" /> 毒杀狼</label>
-          <label class="opt"><radio value="hitGod" checked="{{poisonResult === 'hitGod'}}" color="#e8b64c" /> 毒杀神</label>
-          <label class="opt"><radio value="blind" checked="{{poisonResult === 'blind'}}" color="#e8b64c" /> 毒平民/盲毒</label>
-          <label class="opt"><radio value="none" checked="{{poisonResult === 'none'}}" color="#e8b64c" /> 未开毒</label>
-        </radio-group>
-      </block>
-
-      <block wx:if="{{showHunter}}">
-        <text class="label">猎人开枪<text class="help" data-key="hunter" bindtap="showHelp">？</text></text>
-        <radio-group bindchange="onHunter" class="opt-grid">
-          <label class="opt"><radio value="hitWolf" checked="{{hunterResult === 'hitWolf'}}" color="#e8b64c" /> 枪杀狼</label>
-          <label class="opt"><radio value="hitGod" checked="{{hunterResult === 'hitGod'}}" color="#e8b64c" /> 枪杀神</label>
-          <label class="opt"><radio value="blind" checked="{{hunterResult === 'blind'}}" color="#e8b64c" /> 枪平民/盲枪</label>
-          <label class="opt"><radio value="none" checked="{{hunterResult === 'none'}}" color="#e8b64c" /> 未开枪</label>
-        </radio-group>
-      </block>
-
-      <block wx:if="{{showShield}}">
-        <text class="label">守卫守中次数<text class="help" data-key="shield" bindtap="showHelp">？</text></text>
-        <input class="input" type="number" placeholder="守中几次" value="{{shieldHits}}" bindinput="onShield" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
-      </block>
-
-      <block wx:if="{{showKnight}}">
-        <text class="label">骑士决斗<text class="help" data-key="knight" bindtap="showHelp">？</text></text>
-        <radio-group bindchange="onKnight" class="opt-grid">
-          <label class="opt"><radio value="hitWolf" checked="{{knightResult === 'hitWolf'}}" color="#e8b64c" /> 命中狼人（+0.5）</label>
-          <label class="opt"><radio value="miss" checked="{{knightResult === 'miss'}}" color="#e8b64c" /> 未命中（-0.5）</label>
-        </radio-group>
-      </block>
-
-      <block wx:if="{{showDream}}">
-        <text class="label">摄梦人摄杀<text class="help" data-key="dream" bindtap="showHelp">？</text></text>
-        <input class="input" type="number" placeholder="摄死几匹狼（每匹+0.5）" value="{{dreamKills}}" bindinput="onDreamKills" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
-        <input class="input" type="number" placeholder="摄死几名神职（每名-0.5）" value="{{dreamGods}}" bindinput="onDreamGods" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" style="margin-top: 12rpx;" />
-        <text class="label" style="margin-top: 16rpx;">摄梦人守中次数</text>
-        <input class="input" type="number" placeholder="守中几次" value="{{dreamGuards}}" bindinput="onDreamGuards" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
-      </block>
-
-      <block wx:if="{{showMagic}}">
-        <text class="label">魔术师换中次数<text class="help" data-key="magic" bindtap="showHelp">？</text></text>
-        <input class="input" type="number" placeholder="换中几次" value="{{magicHits}}" bindinput="onMagic" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
-      </block>
-
-      <block wx:if="{{showWolf}}">
-        <label class="opt" wx:if="{{showFirstBlood}}"><checkbox-group bindchange="onFirstBlood"><checkbox value="fb" checked="{{firstBloodWitch}}" color="#e8b64c" /></checkbox-group> 首刀女巫（+0.5）<text class="help" data-key="firstBlood" bindtap="showHelp">？</text></label>
-        <label class="opt"><checkbox-group bindchange="onTubian"><checkbox value="tb" checked="{{wolfTubian}}" color="#e8b64c" /></checkbox-group> 刀刀走神/刀刀走民（+1）<text class="help" data-key="tubian" bindtap="showHelp">？</text></label>
-      </block>
-
-      <block wx:if="{{showBigBrother}}">
-        <label class="opt"><checkbox-group bindchange="onBigBrother"><checkbox value="bb" checked="{{hitBigBrother}}" color="#e8b64c" /></checkbox-group> 误刀大哥（-1）<text class="help" data-key="bigBrother" bindtap="showHelp">？</text></label>
-      </block>
-
-      <block wx:if="{{showMech}}">
-        <text class="label">学到什么身份</text>
-        <dropdown class="dd" name="mech" options="{{mechLearns}}" value="{{mechIdx}}" placeholder="请选择" bind:change="onMech" bind:open="onDdOpen" />
-        <label class="opt" wx:if="{{showBounce}}"><checkbox-group bindchange="onBounce"><checkbox value="pb" checked="{{poisonBounce}}" color="#e8b64c" /></checkbox-group> 弹到毒（+1）<text class="help" data-key="bounce" bindtap="showHelp">？</text></label>
-      </block>
 
       <text class="label">MVP 投票（选填，投座位号）</text>
       <dropdown class="dd" name="mvpSeat" options="{{seatOptions}}" value="{{mvpSeatIdx}}" placeholder="不选" bind:change="onMvpSeatChange" bind:open="onDdOpen" />

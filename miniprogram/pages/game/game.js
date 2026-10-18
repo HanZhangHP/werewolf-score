@@ -1,16 +1,32 @@
 // 一局 game：表单 / dashboard / 只读（三态同页切换，不跳独立公示页）
-// 胜负全部由后端按 winnerCamp/hunziWin 推导，表单无胜负选项
+// 数据模型（2026-10-18）：玩家只填身份/座位号/MVP/SVP；所有角色计分数据由 admin
+// 在"对局数据"中统一填写；结算时后端合并两份数据算分。
 const { call } = require('../../utils/api');
+const { GENERAL_RULES, ROLE_RULES } = require('../../data/roles');
 
-const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人', '石像鬼'];
+const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人', '石像鬼', '梦魇'];
 const MECH_LEARNS = ['平民', '双刀狼', '通灵师', '女巫', '猎人', '守卫'];
 const seatOptionsFor = n => Array.from({ length: n }, (_, i) => `${i + 1}号`);
 
-const POISON_TEXT = { hitWolf: '毒杀狼', hitGod: '毒杀神', blind: '盲毒', none: '未开毒' };
-const HUNTER_TEXT = { hitWolf: '枪杀狼', hitGod: '枪杀神', blind: '盲枪', none: '未开枪' };
+const POISON_TEXT = { hitWolf: '毒杀狼', hitGod: '毒杀神', blind: '毒平民/盲毒', none: '未开毒' };
+const HUNTER_TEXT = { hitWolf: '枪杀狼', hitGod: '枪杀神', blind: '枪平民/盲枪', none: '未开枪' };
 const KNIGHT_TEXT = { hitWolf: '命中狼人', miss: '未命中' };
 
-// dashboard 一人一行的明细（MVP/SVP 投票始终匿名，不在此展示）
+// admin 对局数据：按板子角色动态生成的计分字段
+const ADMIN_FIELDS = [
+  { role: '女巫', key: 'poison', type: 'radio', field: 'poisonResult',
+    options: [['hitWolf', '毒杀狼'], ['hitGod', '毒杀神'], ['blind', '毒平民/盲毒'], ['none', '未开毒']], help: 'poison' },
+  { role: '猎人', key: 'hunter', type: 'radio', field: 'hunterResult',
+    options: [['hitWolf', '枪杀狼'], ['hitGod', '毒杀神'], ['blind', '枪平民/盲枪'], ['none', '未开枪']], help: 'hunter' },
+  { role: '守卫', key: 'shield', type: 'number', field: 'shieldHits', placeholder: '守中几次', help: 'shield' },
+  { role: '骑士', key: 'knight', type: 'radio', field: 'knightResult',
+    options: [['hitWolf', '命中狼人（+0.5）'], ['miss', '未命中（-0.5）']], help: 'knight' },
+  { role: '摄梦人', key: 'dream', type: 'dream', help: 'dream' },
+  { role: '魔术师', key: 'magic', type: 'number', field: 'magicHits', placeholder: '换中几次', help: 'magic' },
+  { role: '机械狼', key: 'mech', type: 'mech', help: 'bounce' },
+];
+
+// dashboard 一人一行的明细（p 为玩家提交 + admin 对局数据合并后的对象；MVP/SVP 投票始终匿名，不在此展示）
 function detailLines(p) {
   const lines = [];
   if (p.role === '女巫' && p.poisonResult) lines.push('毒药：' + (POISON_TEXT[p.poisonResult] || p.poisonResult));
@@ -46,7 +62,7 @@ const HELP = {
 
 Page({
   data: {
-    gameId: '', status: 'open', winnerCamp: '', playerCount: 12,
+    gameId: '', status: 'open', playerCount: 12,
     loading: true, // 首次加载完成前不渲染加入按钮/表单，避免“加入本局”闪一下再跳走
     boardId: '', boardName: '', roles: [],
     players: [], myEntry: null, isAdmin: false, joined: false,
@@ -59,18 +75,23 @@ Page({
     // dashboard
     submittedCount: 0, unjoinedMembers: [], showUnjoined: false, myOpenid: '',
     canSettle: false, reveal: null, showSettleModal: false,
-    // 表单
+    // 玩家表单（只填身份/座位号/MVP/SVP）
     roleIdx: -1,
     seatIdx: -1, mvpSeatIdx: -1, svpSeatIdx: 0,
-    poisonResult: '', hunterResult: '', shieldHits: '', knightResult: '',
-    dreamKills: '', dreamGods: '', dreamGuards: '',
-    magicHits: '',
-    firstBloodWitch: false, wolfTubian: false,
-    mechIdx: -1, poisonBounce: false, hitBigBrother: false,
     submitting: false,
     editingName: false, renameDraft: '',
     mechLearns: MECH_LEARNS,
     joinName: '', joining: false, // 非成员一键加入：昵称 + 进行中状态
+    // ---- admin 对局数据（仅 admin 可见可填）----
+    adminData: null, showAdminForm: false, savingAdmin: false,
+    adWinnerCamp: '', adHunziWin: null,
+    adFirstBlood: false, adTubian: false, adBigBrother: false,
+    adMechIdx: -1,
+    adminFieldList: [], // 按板子角色过滤后的 ADMIN_FIELDS（值直接带在项上）
+    showAdHunzi: false, showAdFirstBlood: false, showAdTubian: false, showAdBigBrother: false, showAdBounce: false,
+    adminHint: '',
+    // ---- 本局积分规则弹窗（只显示本板子角色）----
+    showRulesPopup: false, rulesPopupItems: [],
   },
 
   onLoad(options) {
@@ -97,22 +118,42 @@ Page({
       const daifill = !!d.asEntry;
       const formEntry = daifill ? d.asEntry : d.myEntry;
       const mySubmitted = !daifill && !!(d.myEntry && d.myEntry.submitted);
-      // dashboard：一人一行（MVP/SVP 匿名显示"隐藏"，胜负不展示）
+      const adminData = d.game.adminData || { roles: {} };
+      const isNewModel = adminData.winnerCamp === 'good' || adminData.winnerCamp === 'wolf';
+      // dashboard：一人一行（玩家提交 + admin 对局数据合并；MVP/SVP 匿名显示"隐藏"，胜负不展示）
+      // 兼容老数据：无 adminData.winnerCamp 的对局沿用玩家自带的字段
       const players = (d.players || []).map(p => {
-        const lines = p.submitted ? detailLines(p) : [];
+        const eff = {
+          ...p,
+          ...((adminData.roles || {})[p.role] || {}),
+          firstBloodWitch: isNewModel ? !!adminData.firstBloodWitch : !!p.firstBloodWitch,
+          wolfTubian: isNewModel ? !!adminData.wolfTubian : !!p.wolfTubian,
+          hitBigBrother: isNewModel ? !!adminData.hitBigBrother : !!p.hitBigBrother,
+        };
+        const lines = p.submitted ? detailLines(eff) : [];
         if (p.submitted) lines.push('MVP/SVP 隐藏');
         return { ...p, oneLine: lines.join(' · ') };
       });
       const submittedCount = players.filter(p => p.submitted).length;
       const pc = d.game.playerCount || 12;
+      const roles = d.board.roles || [];
+      // admin 对局数据表单：按板子角色过滤字段
+      const adminFieldList = ADMIN_FIELDS.filter(f => roles.includes(f.role));
+      // 本局积分规则弹窗：通用规则 + 本板子各角色规则（纯文字）
+      const ruleMap = {};
+      (ROLE_RULES || []).forEach(x => { ruleMap[x.role] = x.rules; });
+      const rulesPopupItems = [
+        { title: '通用积分规则', text: GENERAL_RULES },
+        ...roles.map(r => ({ title: r, text: ruleMap[r] || '无特殊计分' })),
+      ];
       // MVP/SVP 按座位号展示：N号 名字
       const seatName = n => {
         const p = players.find(x => x.name === n);
         return p && p.seat ? `${p.seat}号 ${n}` : n;
       };
       this.setData({
-        status: d.game.status, winnerCamp: d.game.winnerCamp,
-        boardId: d.board.boardId, boardName: d.board.name, gameName: d.game.name || '', roles: d.board.roles,
+        status: d.game.status,
+        boardId: d.board.boardId, boardName: d.board.name, gameName: d.game.name || '', roles,
         playerCount: pc, groupId: d.game.groupId,
         players, myEntry: formEntry, isAdmin: d.isAdmin,
         joined: daifill || !!d.myEntry,
@@ -129,46 +170,84 @@ Page({
         scoreDetails: details,
         seatOptions: seatOptionsFor(pc),
         svpSeatOptions: ['不选', ...seatOptionsFor(pc)],
+        adminData, adminFieldList, rulesPopupItems,
+        showAdHunzi: roles.includes('混子'),
+        showAdFirstBlood: roles.some(r => ['小狼', '狼王', '狼美人', '梦魇'].includes(r)),
+        showAdTubian: roles.some(r => WOLF_ROLES.includes(r)),
+        showAdBigBrother: roles.includes('小狼') && (roles.includes('机械狼') || roles.includes('石像鬼')),
+        adminHint: this.adminHintText(adminData, roles),
       });
       wx.setNavigationBarTitle({ title: daifill ? `代填 · ${d.asEntry.name}` : `${d.game.name || d.board.name}（${d.players.length}/${d.game.playerCount || 12}）` });
       // 未加入本局时隐藏右上角原生分享，加入后才可分享
       if (d.myEntry && !daifill) wx.showShareMenu(); else wx.hideShareMenu();
-      this.initForm(formEntry);
-      this.refreshRoleFlags();
+      this.initForm(formEntry, roles);
+      this.initAdminForm(adminData, roles);
     } catch (e) { /* 已 toast */ }
     this.setData({ loading: false });
   },
 
-  // 用已提交的数据回填表单（可修改）
-  initForm(myEntry) {
+  // admin 对局数据完成度提示
+  adminHintText(adminData, roles) {
+    const ad = adminData || {};
+    const missing = [];
+    if (ad.winnerCamp !== 'good' && ad.winnerCamp !== 'wolf') missing.push('获胜阵营');
+    if ((roles || []).includes('混子') && typeof ad.hunziWin !== 'boolean') missing.push('混子输赢');
+    const radioNeeded = { '女巫': 'poisonResult', '猎人': 'hunterResult', '骑士': 'knightResult' };
+    for (const [role, f] of Object.entries(radioNeeded)) {
+      if ((roles || []).includes(role) && !((ad.roles || {})[role] || {})[f]) missing.push(role);
+    }
+    if ((roles || []).includes('机械狼') && !(((ad.roles || {})['机械狼'] || {}).mechLearn)) missing.push('机械狼');
+    return missing.length ? `待填写：${missing.join('、')}` : '对局数据已填完';
+  },
+
+  // 用已提交的数据回填玩家表单（只回填身份/座位号/MVP/SVP）
+  initForm(myEntry, roles) {
     if (!myEntry) return;
-    const roles = this.data.roles;
-    const patch = {
-      roleIdx: roles.indexOf(myEntry.role),
+    this.setData({
+      roleIdx: (roles || []).indexOf(myEntry.role),
       seatIdx: myEntry.seat ? myEntry.seat - 1 : -1,
       mvpSeatIdx: myEntry.mvpSeat ? myEntry.mvpSeat - 1 : -1,
       svpSeatIdx: myEntry.svpSeat ? myEntry.svpSeat : 0,
-      poisonResult: myEntry.poisonResult || '',      hunterResult: myEntry.hunterResult || '',
-      knightResult: myEntry.knightResult || '',
-      dreamKills: myEntry.dreamKills ? String(myEntry.dreamKills) : '',
-      dreamGods: myEntry.dreamGods ? String(myEntry.dreamGods) : '',
-      dreamGuards: myEntry.dreamGuards ? String(myEntry.dreamGuards) : '',
-      magicHits: myEntry.magicHits ? String(myEntry.magicHits) : '',
-      shieldHits: myEntry.shieldHits ? String(myEntry.shieldHits) : '',
-      firstBloodWitch: !!myEntry.firstBloodWitch,
-      wolfTubian: !!myEntry.wolfTubian,
-      mechIdx: MECH_LEARNS.indexOf(myEntry.mechLearn),
-      poisonBounce: !!myEntry.poisonBounce,
-      hitBigBrother: !!myEntry.hitBigBrother,
-    };
-    this.setData(patch);
+    });
+  },
+
+  // 用已保存的对局数据回填 admin 表单（字段值直接带在列表项上，wxml 无需动态 key）
+  initAdminForm(adminData, roles) {
+    const ad = adminData || {};
+    const list = ADMIN_FIELDS.filter(f => (roles || []).includes(f.role)).map(f => {
+      const saved = ((ad.roles || {})[f.role]) || {};
+      const item = { ...f, value: '' };
+      if (f.type === 'radio') item.value = saved[f.field] || '';
+      else if (f.type === 'number') item.value = (saved[f.field] != null && saved[f.field] !== '') ? String(saved[f.field]) : '';
+      else if (f.key === 'dream') {
+        item.dreamKills = (saved.dreamKills != null && saved.dreamKills !== '') ? String(saved.dreamKills) : '';
+        item.dreamGods = (saved.dreamGods != null && saved.dreamGods !== '') ? String(saved.dreamGods) : '';
+        item.dreamGuards = (saved.dreamGuards != null && saved.dreamGuards !== '') ? String(saved.dreamGuards) : '';
+      } else if (f.key === 'mech') {
+        item.mechLearn = saved.mechLearn || '';
+        item.poisonBounce = !!saved.poisonBounce;
+      }
+      return item;
+    });
+    this.setData({
+      adWinnerCamp: ad.winnerCamp || '',
+      adHunziWin: typeof ad.hunziWin === 'boolean' ? ad.hunziWin : null,
+      adFirstBlood: !!ad.firstBloodWitch,
+      adTubian: !!ad.wolfTubian,
+      adBigBrother: !!ad.hitBigBrother,
+      adMechIdx: MECH_LEARNS.indexOf((((ad.roles || {})['机械狼']) || {}).mechLearn || ''),
+      adminFieldList: list,
+      showAdBounce: (((ad.roles || {})['机械狼']) || {}).mechLearn === '守卫',
+    });
   },
 
   showHelp(e) {
     const key = e.currentTarget.dataset.key;
     wx.showModal({ title: '规则说明', content: HELP[key] || '', showCancel: false });
   },
-  goRules() { wx.navigateTo({ url: '/pages/rules/rules' }); },
+  // 本局积分规则：弹窗，只显示本板子角色的规则（纯文字）
+  openRulesPopup() { this.setData({ showRulesPopup: true }); },
+  closeRulesPopup() { this.setData({ showRulesPopup: false }); },
 
   // ---- 加入 ----
   async joinGame() {
@@ -198,8 +277,8 @@ Page({
     this.setData({ joining: false });
   },
 
-  // ---- 表单 ----
-  onRoleChange(e) { this.setData({ roleIdx: +e.detail.value }); this.refreshRoleFlags(); },
+  // ---- 玩家表单（只填身份/座位号/MVP/SVP）----
+  onRoleChange(e) { this.setData({ roleIdx: +e.detail.value }); },
   onSeatChange(e) { this.setData({ seatIdx: +e.detail.value }); },
   onMvpSeatChange(e) { this.setData({ mvpSeatIdx: +e.detail.value }); },
   onSvpSeatChange(e) { this.setData({ svpSeatIdx: +e.detail.value }); },
@@ -209,42 +288,10 @@ Page({
   noop() {},
   onHide() { wx.hideKeyboard(); },
   onUnload() { wx.hideKeyboard(); },
-  onPoison(e) { this.setData({ poisonResult: e.detail.value }); },
-  onHunter(e) { this.setData({ hunterResult: e.detail.value }); },
-  onKnight(e) { this.setData({ knightResult: e.detail.value }); },
-  onDreamKills(e) { this.setData({ dreamKills: e.detail.value }); },
-  onDreamGods(e) { this.setData({ dreamGods: e.detail.value }); },
-  onDreamGuards(e) { this.setData({ dreamGuards: e.detail.value }); },
-  onMagic(e) { this.setData({ magicHits: e.detail.value }); },
-  onShield(e) { this.setData({ shieldHits: e.detail.value }); },
-  onFirstBlood(e) { this.setData({ firstBloodWitch: (e.detail.value || []).includes('fb') }); },
-  onTubian(e) { this.setData({ wolfTubian: (e.detail.value || []).includes('tb') }); },
-  onMech(e) { this.setData({ mechIdx: +e.detail.value }); this.refreshRoleFlags(); },
-  onBounce(e) { this.setData({ poisonBounce: (e.detail.value || []).includes('pb') }); },
-  onBigBrother(e) { this.setData({ hitBigBrother: (e.detail.value || []).includes('bb') }); },
 
   curRole() {
     const i = this.data.roleIdx;
     return i >= 0 ? this.data.roles[i] : '';
-  },
-
-  // 根据身份显隐动态字段
-  refreshRoleFlags() {
-    const role = this.curRole();
-    this.setData({
-      showPoison: role === '女巫',
-      showHunter: role === '猎人',
-      showShield: role === '守卫',
-      showKnight: role === '骑士',
-      showDream: role === '摄梦人',
-      showMagic: role === '魔术师',
-      showWolf: WOLF_ROLES.includes(role),
-      // 首刀女巫：小狼/狼王/狼美人能拿（参夜刀人）；机械狼与小狼不见面，不参与刀人
-      showFirstBlood: role === '小狼' || role === '狼王' || role === '狼美人',
-      showBigBrother: role === '小狼' && (this.data.roles || []).some(r => r === '机械狼' || r === '石像鬼'),
-      showMech: role === '机械狼',
-      showBounce: role === '机械狼' && this.data.mechIdx === MECH_LEARNS.indexOf('守卫'),
-    });
   },
 
   async submit() {
@@ -257,14 +304,6 @@ Page({
       seat: d.seatIdx + 1,
       mvpSeat: d.mvpSeatIdx + 1,
       svpSeat: d.svpSeatIdx > 0 ? d.svpSeatIdx : 0,
-      poisonResult: d.poisonResult, hunterResult: d.hunterResult,
-      knightResult: d.knightResult,
-      dreamKills: d.dreamKills, dreamGods: d.dreamGods, dreamGuards: d.dreamGuards,
-      magicHits: d.magicHits,
-      shieldHits: d.shieldHits,
-      firstBloodWitch: d.firstBloodWitch, wolfTubian: d.wolfTubian,
-      mechLearn: d.mechIdx >= 0 ? MECH_LEARNS[d.mechIdx] : '',
-      poisonBounce: d.poisonBounce, hitBigBrother: d.hitBigBrother,
     };
     if (d.daifill) payload.asOpenid = d.asOpenid;
     this.setData({ submitting: true });
@@ -283,11 +322,94 @@ Page({
     this.setData({ submitting: false });
   },
 
+  // ---- admin 对局数据（仅 admin 可见可填）----
+  toggleAdminForm() { this.setData({ showAdminForm: !this.data.showAdminForm }); },
+  onAdCamp(e) { this.setData({ adWinnerCamp: e.currentTarget.dataset.camp }); },
+  onAdHunzi(e) { this.setData({ adHunziWin: e.currentTarget.dataset.win === '1' }); },
+  _updateAdField(role, field, patch) {
+    const list = this.data.adminFieldList.map(f =>
+      (f.role === role && (field ? f.field === field : true)) ? { ...f, ...patch } : f);
+    this.setData({ adminFieldList: list });
+  },
+  // 角色单选：data-role / data-field
+  onAdRadio(e) {
+    const { role, field } = e.currentTarget.dataset;
+    this._updateAdField(role, field, { value: e.detail.value });
+  },
+  // 角色数字：data-role / data-field
+  onAdNumber(e) {
+    const { role, field } = e.currentTarget.dataset;
+    this._updateAdField(role, field, { value: e.detail.value });
+  },
+  // 摄梦人三项数字：data-sub
+  onAdDream(e) {
+    const sub = e.currentTarget.dataset.sub;
+    const list = this.data.adminFieldList.map(f =>
+      f.key === 'dream' ? { ...f, [sub]: e.detail.value } : f);
+    this.setData({ adminFieldList: list });
+  },
+  // 机械狼学到什么
+  onAdMech(e) {
+    const idx = +e.detail.value;
+    const list = this.data.adminFieldList.map(f =>
+      f.key === 'mech' ? { ...f, mechLearn: idx >= 0 ? MECH_LEARNS[idx] : '' } : f);
+    this.setData({
+      adminFieldList: list,
+      adMechIdx: idx,
+      showAdBounce: idx >= 0 && MECH_LEARNS[idx] === '守卫',
+    });
+  },
+  onAdBounce(e) {
+    const list = this.data.adminFieldList.map(f =>
+      f.key === 'mech' ? { ...f, poisonBounce: (e.detail.value || []).includes('pb') } : f);
+    this.setData({ adminFieldList: list });
+  },
+  // 狼队开关
+  onAdFirstBlood(e) { this.setData({ adFirstBlood: (e.detail.value || []).includes('fb') }); },
+  onAdTubian(e) { this.setData({ adTubian: (e.detail.value || []).includes('tb') }); },
+  onAdBigBrother(e) { this.setData({ adBigBrother: (e.detail.value || []).includes('bb') }); },
+
+  async saveAdminData() {
+    const d = this.data;
+    if (d.adWinnerCamp !== 'good' && d.adWinnerCamp !== 'wolf') {
+      return wx.showToast({ title: '请选择获胜阵营', icon: 'none' });
+    }
+    this.setData({ savingAdmin: true });
+    try {
+      const roles = {};
+      for (const f of (d.adminFieldList || [])) {
+        const dst = {};
+        if (f.type === 'radio') dst[f.field] = f.value || '';
+        else if (f.type === 'number') dst[f.field] = f.value || '';
+        else if (f.key === 'dream') {
+          dst.dreamKills = f.dreamKills || ''; dst.dreamGods = f.dreamGods || ''; dst.dreamGuards = f.dreamGuards || '';
+        } else if (f.key === 'mech') {
+          dst.mechLearn = f.mechLearn || ''; dst.poisonBounce = !!f.poisonBounce;
+        }
+        roles[f.role] = dst;
+      }
+      await call('gameAdminUpdate', {
+        gameId: d.gameId,
+        adminData: {
+          winnerCamp: d.adWinnerCamp,
+          ...(d.showAdHunzi ? { hunziWin: d.adHunziWin } : {}),
+          roles,
+          firstBloodWitch: !!d.adFirstBlood,
+          wolfTubian: !!d.adTubian,
+          hitBigBrother: !!d.adBigBrother,
+        },
+      });
+      wx.showToast({ title: '已保存', icon: 'none' });
+      this.setData({ showAdminForm: false });
+      await this.load(false);
+    } catch (e) { /* 已 toast */ }
+    this.setData({ savingAdmin: false });
+  },
+
   // ---- dashboard ----
   // 自己行内的"修改"：切回表单（表单用已提交数据回填）
   goEdit() {
-    this.initForm(this.data.myEntry);
-    this.refreshRoleFlags();
+    this.initForm(this.data.myEntry, this.data.roles);
     this.setData({ view: 'form' });
   },
   // 表单里的"返回"：不改了，回 dashboard

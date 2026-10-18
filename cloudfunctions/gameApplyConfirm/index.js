@@ -1,12 +1,13 @@
 // 云函数 gameApplyConfirm：确认结算（落库）
 // 入参：{ gameId }。仅 game admin。
-// 重新跑 validation → 计算 MVP/SVP → 按规则引擎算每人分数 →
+// 校验 admin 对局数据 → 合并玩家提交与 admin 数据 → 重新跑 validation →
+// 计算 MVP/SVP → 按规则引擎算每人分数 →
 // 写 games（status=applied，存 mvp/svp/明细）→ 批量更新 members（totalScore/gamesPlayed/wins/mvps/svps）。
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const _ = db.command;
-const { validateGame, calcMvpSvp, scoreGame } = require('./scoring/rules');
+const { validateGame, validateAdminData, buildEffectivePlayers, calcMvpSvp, scoreGame, ensureBoards, buildCustomBoard } = require('./scoring/rules');
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
@@ -19,8 +20,17 @@ exports.main = async (event) => {
     if (game.createdBy !== OPENID) throw new Error('只有该局 admin 可以操作');
     if (game.status !== 'open') throw new Error('该局已结算，请勿重复提交');
 
-    const players = game.players || [];
-    const errors = validateGame(players, game.winnerCamp, game.playerCount || 12);
+    await ensureBoards(db);
+    const boardRoles = game.boardId === 'custom'
+      ? buildCustomBoard(game.customBoard).roles
+      : (((await db.collection('boards').where({ boardId: game.boardId }).get()).data[0] || {}).roles || []);
+
+    const adminData = game.adminData || {};
+    const adminErrors = validateAdminData(adminData, boardRoles);
+    if (adminErrors.length) throw new Error('对局数据未填完：' + adminErrors.join('；'));
+
+    const players = buildEffectivePlayers(game.players || [], adminData);
+    const errors = validateGame(players, adminData, game.playerCount || 12);
     if (errors.length) throw new Error(errors.join('；'));
 
     const { mvp, svp } = calcMvpSvp(players);

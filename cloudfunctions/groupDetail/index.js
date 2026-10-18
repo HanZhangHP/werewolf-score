@@ -63,8 +63,10 @@ exports.main = async (event) => {
     const allGames = await safeGet(db.collection('games')
       .where({ groupId, status: 'applied' }));
     const total = allGames.data.length;
-    const goodWins = allGames.data.filter(x => x.winnerCamp === 'good').length;
-    const wolfWins = allGames.data.filter(x => x.winnerCamp === 'wolf').length;
+    // winnerCamp 新模型在 adminData 里，老对局在顶层；统一取
+    const campOf = x => (x.adminData && x.adminData.winnerCamp) || x.winnerCamp;
+    const goodWins = allGames.data.filter(x => campOf(x) === 'good').length;
+    const wolfWins = allGames.data.filter(x => campOf(x) === 'wolf').length;
     const overall = {
       totalGames: total,
       goodWinRate: total ? Math.round((goodWins / total) * 100) : 0,
@@ -87,7 +89,7 @@ exports.main = async (event) => {
         const ps = x.players || [];
         return {
           gameId: x._id, name: x.name || '', date: x.date, boardName: (x.customBoard && x.customBoard.name) || boardNameMap[x.boardId] || x.boardId,
-          status: x.status, winnerCamp: x.winnerCamp,
+          status: x.status, winnerCamp: campOf(x),
           playerCount: x.playerCount || 12,
           joinedCount: ps.length,
           submittedCount: ps.filter(p => p.submitted).length,

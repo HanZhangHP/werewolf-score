@@ -329,3 +329,16 @@
 - 所有对局里，群主可在"进行中"的行点"删除"（二次确认），删掉测试废局。
 - gameDelete 重写：群主或建局者可删；仅允许删进行中，已结算拒绝（旧版允许删已结算但不回滚积分，会 corrupt 排行榜——已堵上；删结算+回滚仍是 P1）。
 - 序号 gameSeq 不回收（删了也不重用序号）。
+
+## admin 统一录入模型（2026-10-18，56）
+- 数据模型重构：玩家只填身份/座位号/MVP/SVP（4 项）；所有角色计分数据由 admin 在 game 页"对局数据"中统一填写，按板子角色动态生成字段。
+- game.adminData = { winnerCamp, hunziWin（板子含混子时必填）, roles: {女巫:{poisonResult}, 猎人:{hunterResult}, 守卫:{shieldHits}, 骑士:{knightResult}, 摄梦人:{dreamKills,dreamGods,dreamGuards}, 魔术师:{magicHits}, 机械狼:{mechLearn,poisonBounce}}, firstBloodWitch, wolfTubian, hitBigBrother }。
+- 狼队开关 admin 一处勾选、后端按身份分发：首刀女巫→第一夜睁眼的狼全员 +0.5（机械狼/石像鬼不见面，不吃，老规则）；刀刀走神/刀刀走民→狼队全员 +1（混子不吃，须狼胜）；误刀大哥→所有小狼 -1（大哥不扣分）。
+- 创建弹窗简化：只选板子 + 对局名（板子下拉字号/高度放大）；获胜阵营/混子输赢移到对局数据里由 admin 赛后填。admin 可提前建好多局。
+- 结算：N 人提交齐 + admin 数据完整（validateAdminData：获胜阵营必填；混子输赢条件必填；板子有的角色的单选类字段必填）→ 后端 buildEffectivePlayers 合并 → validateGame → 算分。MVP/SVP 照旧按投票，结算后公示。
+- 新增 gameAdminUpdate 云函数（仅创建者，open 状态可改，每次全量替换）。
+- gameSubmit 只收 4 项；win 改为结算时重算（提交时若 admin 已填阵营则预填，否则 null）。
+- 兼容老数据：无 adminData.winnerCamp 的对局沿用玩家自带字段（buildEffectivePlayers + 前端合并 + groupDetail campOf + memberDetail 均做兼容）。
+- game 页"查看积分规则"改为弹窗：只显示本板子角色的规则（通用规则 + 各角色，纯文字），不再跳独立页。
+- 填写本局数据表单字号放大（label/input 28→32rpx，控件加高）；dropdown 组件全局放大（创建弹窗的板子下拉同步受益）。
+- memberDetail 个人统计改为合并后聚合（需重传）；groupDetail 的 winnerCamp 改从 adminData 取（带老数据 fallback）。

@@ -9,6 +9,7 @@
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
+const { buildEffectivePlayers } = require('./scoring/rules');
 
 // 集合可能尚不存在 → 视为查到空
 async function safeGet(q) {
@@ -43,11 +44,11 @@ exports.main = async (event) => {
       return { code: 0, data: { hidden: true, name: target.name } };
     }
 
-    // 只取聚合需要的字段：date（排序用）+ players；裁掉 scoreDetails 等大字段，省传输
+    // 只取聚合需要的字段：date（排序用）+ players + adminData；裁掉 scoreDetails 等大字段，省传输
     const gamesRes = await safeGet(db.collection('games')
       .where({ groupId, status: 'applied' })
       .orderBy('date', 'desc').limit(200)
-      .field({ date: true, players: true }));
+      .field({ date: true, players: true, adminData: true }));
 
     // 按身份聚合
     const MECH_KEYS = ['平民', '双刀狼', '通灵师', '女巫', '猎人', '守卫'];
@@ -65,7 +66,8 @@ exports.main = async (event) => {
     });
 
     for (const g of gamesRes.data) {
-      const players = g.players || [];
+      // 玩家提交（身份/座位）+ admin 对局数据（角色计分/狼队开关/胜负）合并后再聚合
+      const players = buildEffectivePlayers(g.players || [], g.adminData || {});
       const p = players.find(x => x._openid === targetOpenid);
       if (!p || !p.role) continue;
       const a = agg[p.role] || (agg[p.role] = newAgg());

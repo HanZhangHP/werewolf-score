@@ -48,10 +48,7 @@ exports.main = async (event) => {
 
     players.push({
       _openid: OPENID, name: memberName,
-      role: '', win: false, mvpVote: '', svpVote: '',
-      poisonResult: '', hunterResult: '', shieldHits: 0,
-      firstBloodWitch: false, wolfTubian: false,
-      mechLearn: '', poisonBounce: false, hitBigBrother: false,
+      role: '', seat: 0, mvpSeat: 0, svpSeat: 0, win: false,
       submitted: false, updated: db.serverDate(),
     });
     await db.collection('games').doc(gameId).update({ data: { players } });

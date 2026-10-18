@@ -19,7 +19,7 @@ Page({
     editingName: false, renameDraft: '',
     // 记一场创建弹窗
     showCreate: false, boards: [], boardOptions: [], selBoardIdx: -1,
-    createName: '', createCamp: '', createHunzi: null, showHunzi: false,
+    createName: '',
     nextGameSeq: 1, nextSeqPad: '01', creating: false,
     // 自定义板子配置弹窗
     customGroups: CUSTOM_GROUPS,
@@ -95,14 +95,15 @@ Page({
     wx.navigateTo({ url: `/pages/member/member?groupId=${this.data.groupId}&targetOpenid=${openid}` });
   },
 
-  // 记一场：弹窗创建（板子下拉 + 对局名 + 获胜阵营 + 混子输赢），创建后直接进"所有对局"
+  // 记一场：弹窗创建（板子下拉 + 对局名），创建后直接进"所有对局"
+  // 获胜阵营/混子输赢/角色计分由 admin 在 game 页"对局数据"中统一填写
   recordGame() {
     const boards = (BOARDS || []).map(x => ({ ...x, rolesText: (x.roles || []).join('、') }));
     this._createName = undefined;
     this.setData({
       showCreate: true, boards,
       boardOptions: [...boards.map(b => b.name), '自定义板子…'],
-      selBoardIdx: -1, createName: '', createCamp: '', createHunzi: null, showHunzi: false,
+      selBoardIdx: -1, createName: '',
       customBoard: null, customTotal: 0, customRolesText: '',
     });
   },
@@ -115,41 +116,20 @@ Page({
     if (idx === this.data.boards.length) {
       this._customName = undefined;
       if (!this.data.customBoard) this.setData({ customPopup: true, customError: '' });
-      else this._updateHunzi();
-      return;
     }
-    this._updateHunzi();
   },
-  // 当前选中板子的身份列表（用于判断是否显示混子选项）
-  _selRoles() {
-    const { boards, selBoardIdx, customBoard } = this.data;
-    if (selBoardIdx === boards.length) return customBoard ? (customBoard.roles || []) : [];
-    if (selBoardIdx >= 0 && boards[selBoardIdx]) return boards[selBoardIdx].roles || [];
-    return [];
-  },
-  _updateHunzi() {
-    const showHunzi = this._selRoles().includes('混子');
-    this.setData({ showHunzi, createHunzi: showHunzi ? this.data.createHunzi : null });
-  },
-  setCreateCamp(e) { this.setData({ createCamp: e.currentTarget.dataset.camp }); },
-  setCreateHunzi(e) { this.setData({ createHunzi: e.currentTarget.dataset.win === '1' }); },
-  onCreateNameInput(e) { this._createName = e.detail.value; },
 
   async onCreateGame() {
-    const { boards, selBoardIdx, createCamp, createHunzi, showHunzi, groupId, customBoard } = this.data;
+    const { boards, selBoardIdx, groupId, customBoard } = this.data;
     const isCustom = selBoardIdx === boards.length;
     if (selBoardIdx < 0) return wx.showToast({ title: '请选择板子', icon: 'none' });
     if (isCustom && !customBoard) return wx.showToast({ title: '请先配置自定义板子', icon: 'none' });
-    if (!createCamp) return wx.showToast({ title: '请选择获胜阵营', icon: 'none' });
-    if (showHunzi && typeof createHunzi !== 'boolean') return wx.showToast({ title: '请选择混子是获胜还是失败', icon: 'none' });
     this.setData({ creating: true });
     wx.showLoading({ title: '创建中' });
     try {
       await call('gameCreate', {
         groupId,
         boardId: isCustom ? 'custom' : boards[selBoardIdx].boardId,
-        winnerCamp: createCamp,
-        ...(showHunzi ? { hunziWin: createHunzi } : {}),
         name: ((this._createName !== undefined ? this._createName : this.data.createName) || '').trim(),
         ...(isCustom ? { customBoard } : {}),
       });
@@ -213,7 +193,6 @@ Page({
       customBoard: { name, counts, roles }, customTotal: total, customRolesText: rolesText,
       customPopup: false, customError: '',
     });
-    this._updateHunzi();
   },
 
   goGame(e) {
