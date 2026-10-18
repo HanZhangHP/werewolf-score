@@ -223,6 +223,24 @@ Page({
     wx.navigateTo({ url: `/pages/game/game?gameId=${e.currentTarget.dataset.id}` });
   },
 
+  // 群主删除废对局（仅进行中；已结算对局后端拒绝）
+  deleteGame(e) {
+    const { id, name } = e.currentTarget.dataset;
+    wx.showModal({
+      title: '删除对局',
+      content: `确定删除「${name}」吗？删除后无法恢复。`,
+      confirmColor: '#e64343',
+      success: async (res) => {
+        if (!res.confirm) return;
+        try {
+          await call('gameDelete', { gameId: id });
+          wx.showToast({ title: '已删除', icon: 'none' });
+          this.load();
+        } catch (err) { /* 已 toast */ }
+      },
+    });
+  },
+
   // 群主移除成员
   removeMember(e) {
     const { openid, name } = e.currentTarget.dataset;
