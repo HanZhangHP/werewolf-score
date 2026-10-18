@@ -11,7 +11,7 @@ const ROLE_ICONS = {
 };
 
 Page({
-  data: { generalRules: GENERAL_RULES, roles: [], selIdx: 2 }, // 默认选中女巫（规则最典型）
+  data: { generalRules: GENERAL_RULES, roles: [] },
 
   onLoad() {
     this.setData({
@@ -22,5 +22,14 @@ Page({
     });
   },
 
-  onSelect(e) { this.setData({ selIdx: +e.currentTarget.dataset.idx }); },
+  // 点头像：小弹窗直接看该角色规则
+  onSelect(e) {
+    const r = this.data.roles[+e.currentTarget.dataset.idx];
+    if (!r) return;
+    wx.showModal({
+      title: r.role,
+      content: r.rules || '无特殊积分规则，按通用规则计分',
+      showCancel: false,
+    });
+  },
 });
