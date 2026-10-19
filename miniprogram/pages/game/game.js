@@ -464,6 +464,35 @@ Page({
       this.goDaifill({ currentTarget: { dataset: { openid: cell.openid, seat } } });
       return;
     }
+    if (isAdmin && !cell.openid && !mySeat) {
+      // 管理员没占位，点空位：自己占这个位
+      this.setData({ view: 'form', seatIdx: seat - 1 });
+      this.initForm(this.data.myEntry, this.data.roles);
+      this.setData({ seatIdx: seat - 1 });
+      return;
+    }
+    if (isAdmin && !cell.openid && mySeat) {
+      // 管理员点空位代填：选人（未占位的局成员 + 未加入本局的群成员）
+      const candidates = [];
+      (this.data.players || []).forEach(p => {
+        if (!p.seat && p._openid !== this.data.myOpenid) candidates.push({ openid: p._openid, name: p.name });
+      });
+      (this.data.unjoinedMembers || []).forEach(m => {
+        candidates.push({ openid: m.openid, name: m.name });
+      });
+      if (!candidates.length) {
+        wx.showToast({ title: '没有可代填的人', icon: 'none' });
+        return;
+      }
+      wx.showActionSheet({
+        itemList: candidates.map(c => c.name),
+        success: (res) => {
+          const c = candidates[res.tapIndex];
+          this.goDaifill({ currentTarget: { dataset: { openid: c.openid, seat } } });
+        },
+      });
+      return;
+    }
     if (mySeat) return; // 已占位，不能再点别的格（静默）
     if (!cell.openid) {
       // 空位：进表单，座位号预填
