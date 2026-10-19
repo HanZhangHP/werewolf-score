@@ -14,4 +14,13 @@
       </view>
     </view>
   </view>
+
+  <!-- 角色规则弹窗：自定义样式 -->
+  <view wx:if="{{showPopup}}" class="modal-mask" bindtap="closePopup">
+    <view class="modal" catchtap="noop">
+      <view class="title">{{popupRole}} · 积分规则</view>
+      <view class="rule-body">{{popupRules}}</view>
+      <view class="btn" style="margin-top: 24rpx;" bindtap="closePopup">知道了</view>
+    </view>
+  </view>
 </view>

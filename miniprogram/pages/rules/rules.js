@@ -11,7 +11,7 @@ const ROLE_ICONS = {
 };
 
 Page({
-  data: { generalRules: GENERAL_RULES, roles: [] },
+  data: { generalRules: GENERAL_RULES, roles: [], showPopup: false, popupRole: '', popupRules: '' },
 
   onLoad() {
     this.setData({
@@ -22,14 +22,15 @@ Page({
     });
   },
 
-  // 点头像：小弹窗直接看该角色规则
+  // 点头像：自定义弹窗看该角色规则（不用系统 showModal，看起来像报错）
   onSelect(e) {
     const r = this.data.roles[+e.currentTarget.dataset.idx];
     if (!r) return;
-    wx.showModal({
-      title: r.role,
-      content: r.rules || '无特殊积分规则，按通用规则计分',
-      showCancel: false,
+    this.setData({
+      showPopup: true,
+      popupRole: r.role,
+      popupRules: r.rules || '无特殊积分规则，按通用规则计分',
     });
   },
+  closePopup() { this.setData({ showPopup: false }); },
 });

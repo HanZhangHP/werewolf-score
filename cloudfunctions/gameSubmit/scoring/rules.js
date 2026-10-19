@@ -36,11 +36,11 @@ function buildCustomBoard(cb) {
   const roles = sortRoles([...new Set((cb && cb.roles) || [])]);
   const has = r => roles.includes(r);
   const specials = [];
-  if (has('女巫')) specials.push('• 女巫：毒杀狼 +0.5 分；毒杀神 -0.5 分（盲毒不扣分）');
-  if (has('猎人')) specials.push('• 猎人：枪杀狼 +0.5 分；枪杀神 -0.5 分（盲开枪不扣分）');
-  if (has('守卫')) specials.push('• 守卫：守中 N 次 +max(0, N-1) 分（0 次不扣分，1 次 0 分，2 次 +1 分，3 次 +2 分）');
-  if (has('女巫')) specials.push('• 狼人首刀女巫 +0.5 分');
-  specials.push('• 刀刀走神/刀刀走民：狼人刀杀的好人全部在同一边，全为平民或全为神职，且本局狼人获胜，狼队每人 +1 分');
+  if (has('女巫')) specials.push('女巫：毒杀狼 +0.5 分；毒杀神 -0.5 分（盲毒不扣分）');
+  if (has('猎人')) specials.push('猎人：枪杀狼 +0.5 分；枪杀神 -0.5 分（盲开枪不扣分）');
+  if (has('守卫')) specials.push('守卫：守中 N 次 +max(0, N-1) 分（0 次不扣分，1 次 0 分，2 次 +1 分，3 次 +2 分）');
+  if (has('女巫')) specials.push('狼人首刀女巫 +0.5 分');
+  specials.push('刀刀走神/刀刀走民：狼人刀杀的好人全部在同一边，全为平民或全为神职，且本局狼人获胜，狼队每人 +1 分');
   return {
     boardId: 'custom',
     name: (cb && cb.name) || '自定义',
@@ -206,10 +206,9 @@ function bonusParts(p) {
 }
 
 // MVP/SVP 计算（投票按 name 统计）
-// MVP：得票最高且 ≥5 票，可多人并列；无人达标则空（MVP 投票为选填）
-// SVP：得票 ≥5 票，可多人并列（选填）
+// MVP/SVP：均为得票最高且 ≥5 票，可多人并列；无人达标则空（投票为选填）
+// SVP 只能投失败方（提交/结算时校验），此处只按票数计算
 // MVP/SVP 计算：投票对象为座位号（1-12），按座位号计票后映射回玩家名字
-// MVP：得票最高且 ≥5 票（可并列）；SVP：得票 ≥5 票（可并列）
 // 返回 { mvp（名字数组）, svp（名字数组）, mvpCount, svpCount, mvpSeats, svpSeats }
 function calcMvpSvp(players) {
   const seatOf = new Map(players.map(p => [p.seat, p]));
@@ -221,7 +220,8 @@ function calcMvpSvp(players) {
   });
   const maxMvp = Math.max(0, ...Object.values(mvpCount));
   const mvpSeats = maxMvp >= 5 ? Object.keys(mvpCount).filter(s => mvpCount[s] === maxMvp).map(Number) : [];
-  const svpSeats = Object.keys(svpCount).filter(s => svpCount[s] >= 5).map(Number);
+  const maxSvp = Math.max(0, ...Object.values(svpCount));
+  const svpSeats = maxSvp >= 5 ? Object.keys(svpCount).filter(s => svpCount[s] === maxSvp).map(Number) : [];
   const mvp = mvpSeats.map(s => seatOf.get(s)).filter(Boolean).map(p => p.name);
   const svp = svpSeats.map(s => seatOf.get(s)).filter(Boolean).map(p => p.name);
   return { mvp, svp, mvpCount, svpCount, mvpSeats, svpSeats };
