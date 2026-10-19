@@ -28,6 +28,7 @@ exports.main = async (event) => {
 
     const g = await db.collection('groups').doc(groupId).get();
     const group = g.data;
+    const adminOpenids = group.adminOpenids || [];
 
     const membersRes = await db.collection('members')
       .where({ groupId }).orderBy('totalScore', 'desc').get();
@@ -99,7 +100,6 @@ exports.main = async (event) => {
         };
       });
 
-    const adminOpenids = group.adminOpenids || [];
     const isOwner = group.ownerOpenid === OPENID;
     const isAdmin = isOwner || adminOpenids.includes(OPENID);
     const ownerMember = members.find(m => m.openid === group.ownerOpenid);
