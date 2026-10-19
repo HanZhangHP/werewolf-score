@@ -20,7 +20,7 @@ async function safeGet(q) {
 // 对局列表（分页）：按 date 倒序，DB 层排序+分页
 async function fetchGameList(db, groupId, skip, limit) {
   const campOf = x => (x.adminData && x.adminData.winnerCamp) || x.winnerCamp;
-  const boardsRes = await safeGet(db.collection('boards').get());
+  const boardsRes = await safeGet(db.collection('boards'));
   const boardNameMap = {};
   boardsRes.data.forEach(b => { boardNameMap[b.boardId] = b.name; });
   const res = await safeGet(db.collection('games')
