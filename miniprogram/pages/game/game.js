@@ -447,15 +447,22 @@ Page({
   },
 
   // ---- 座位格 ----
-  // 严格一人一位：没占位可点任意空位；占位后只能点自己的格；点别人格子静默无反应
+  // 普通玩家：一人一位，点自己格修改，点别人格静默
+  // 管理员：可点任意格（代填/改别人）；空位无玩家可代填
   onSeatTap(e) {
     const seat = +e.currentTarget.dataset.seat;
     const grid = this.data.seatGrid || [];
     const cell = grid.find(x => x.seat === seat);
     if (!cell) return;
     const mySeat = grid.find(x => x.isMine);
+    const isAdmin = this.data.canManage;
     if (cell.isMine) { this.goEdit(); return; }
-    if (mySeat) return; // 已占位，不能再点别的格（含管理员）
+    if (isAdmin && cell.openid) {
+      // 管理员点别人的格：代填/改那个人，座位号为该格
+      this.goDaifill({ currentTarget: { dataset: { openid: cell.openid, seat } } });
+      return;
+    }
+    if (mySeat) return; // 已占位，不能再点别的格（静默）
     if (!cell.openid) {
       // 空位：进表单，座位号预填
       this.setData({ view: 'form', seatIdx: seat - 1 });
@@ -474,11 +481,11 @@ Page({
 
   // admin 代填：本页内切代填模式（不再跳页面）
   goDaifill(e) {
-    const { openid } = e.currentTarget.dataset;
-    // 先清空表单，避免残留上次的选择（如平民）
+    const { openid, seat } = e.currentTarget.dataset;
+    // 先清空表单，避免残留上次的选择（如平民）；座位号按点的格预填
     this.setData({
       daifill: true, asOpenid: openid, showUnjoined: false, view: 'form',
-      roleIdx: -1, seatIdx: -1, mvpSeatIdx: -1, svpSeatIdx: 0,
+      roleIdx: -1, seatIdx: seat ? (+seat - 1) : -1, mvpSeatIdx: -1, svpSeatIdx: 0,
     });
     this.load(false);
   },

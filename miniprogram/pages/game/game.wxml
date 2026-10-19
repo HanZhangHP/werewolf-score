@@ -144,7 +144,7 @@
     <block wx:elif="{{view === 'dash'}}">
       <view class="card">
         <view class="title" style="margin: 0;">个人数据提交详情（{{submittedCount}}/{{playerCount}}）</view>
-        <view class="subtitle">点空座位填写，一人一位，提交后锁定</view>
+        <view class="subtitle">点空座位填写，一人一位；管理员可点任意格代填</view>
       </view>
       <view class="card">
         <view class="seat-grid">
@@ -160,15 +160,6 @@
       <!-- 结算：全员齐后可点（创建者或群房主/管理员） -->
       <view class="card" wx:if="{{canManage}}">
         <view class="btn {{canSettle ? '' : 'btn-disabled'}}" bindtap="onSettle">结算</view>
-        <block wx:if="{{unjoinedMembers.length > 0}}">
-          <view class="btn-ghost" bindtap="toggleUnjoined">代填（{{unjoinedMembers.length}} 人未加入本局）{{showUnjoined ? ' ▲' : ' ▼'}}</view>
-          <block wx:if="{{showUnjoined}}">
-            <view class="srow between" wx:for="{{unjoinedMembers}}" wx:key="openid" style="margin-top: 8rpx;">
-              <text>{{item.name}}</text>
-              <view class="btn-small btn-ghost" style="flex-shrink: 0;" bindtap="goDaifill" data-openid="{{item.openid}}">代填</view>
-            </view>
-          </block>
-        </block>
       </view>
       <!-- 结算确认弹窗 -->
       <view class="modal-mask" wx:if="{{showSettleModal}}" bindtap="closeSettleModal">
