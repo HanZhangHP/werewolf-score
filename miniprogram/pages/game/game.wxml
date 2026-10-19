@@ -62,7 +62,6 @@
       <!-- 未填完：管理员看表单，其他人看等待文案；点修改也进表单 -->
       <block wx:elif="{{canManage || editingAdmin}}">
       <!-- 表单（随个人提交一起保存，无单独保存按钮） -->
-      <block wx:else>
       <view class="subtitle">{{adminHint}}</view>
         <text class="label">获胜阵营</text>
         <view class="between">
