@@ -20,19 +20,20 @@ exports.main = async () => {
   try {
     const myMembers = await safeGet(db.collection('members')
       .where({ openid: OPENID }).orderBy('joinedAt', 'desc'));
-    const list = [];
-    for (const m of myMembers.data) {
-      const g = await db.collection('groups').doc(m.groupId).get().catch(() => null);
-      if (!g || !g.data) continue;
-      const all = await db.collection('members')
-        .where({ groupId: m.groupId }).orderBy('totalScore', 'desc').get();
+    // 并行查每个局：groups 详情 + 全员（算排名/人数），Promise.all 保持原顺序（joinedAt 倒序）
+    const list = (await Promise.all(myMembers.data.map(async (m) => {
+      const [g, all] = await Promise.all([
+        db.collection('groups').doc(m.groupId).get().catch(() => null),
+        safeGet(db.collection('members').where({ groupId: m.groupId }).orderBy('totalScore', 'desc')),
+      ]);
+      if (!g || !g.data) return null;
       const rank = all.data.findIndex(x => x.openid === OPENID) + 1;
-      list.push({
+      return {
         groupId: m.groupId, name: g.data.name,
         myScore: m.totalScore, myRank: rank, memberCount: all.data.length,
         pinned: !!m.pinned,
-      });
-    }
+      };
+    }))).filter(Boolean);
     // 置顶的排前面（稳定排序，其余保持加入时间倒序）
     list.sort((a, b) => (b.pinned - a.pinned));
     return { code: 0, data: { list } };
