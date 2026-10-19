@@ -146,7 +146,7 @@ Page({
       (ROLE_RULES || []).forEach(x => { ruleMap[x.role] = x.rules; });
       const rulesPopupItems = [
         { title: '通用积分规则', text: GENERAL_RULES },
-        ...roles.map(r => ({ title: r, text: ruleMap[r] || '无特殊计分' })),
+        ...roles.map(r => ({ title: r, text: ruleMap[r] || '该角色无特殊积分规则' })),
       ];
       // MVP/SVP 按座位号展示：N号 名字
       const seatName = n => {
