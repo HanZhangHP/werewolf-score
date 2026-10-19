@@ -32,7 +32,7 @@ exports.main = async (event) => {
     const allM = await db.collection('members').where({ groupId: game.groupId }).get();
     const inGameSet = new Set((game.players || []).map(p => p._openid));
     const avatarMap = {};
-    (allM.data || []).forEach(m => { avatarMap[m.openid] = m.avatar || ''; });
+    (allM.data || []).forEach(m => { avatarMap[m.openid] = m.avatarUrl || ''; });
 
     await ensureBoards(db);
     // 自定义板子：按 game.customBoard 动态拼装；正式板子走 boards 集合
