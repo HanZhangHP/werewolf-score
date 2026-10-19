@@ -8,9 +8,11 @@
     <!-- 个人资料头：本人可点头像更换 -->
     <view class="card profile">
       <button wx:if="{{isMe}}" class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
-        <image wx:if="{{avatarUrl}}" class="profile-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
-        <view wx:else class="profile-avatar profile-avatar-empty">{{nameInitial}}</view>
-        <view class="avatar-badge">更换</view>
+        <view class="avatar-wrap">
+          <image wx:if="{{avatarUrl}}" class="profile-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
+          <view wx:else class="profile-avatar profile-avatar-empty">{{nameInitial}}</view>
+          <view class="avatar-badge">更换</view>
+        </view>
       </button>
       <block wx:else>
         <image wx:if="{{avatarUrl}}" class="profile-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
