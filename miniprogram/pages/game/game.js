@@ -516,8 +516,12 @@ Page({
     this.initForm(this.data.myEntry, this.data.roles);
     this.setData({ view: 'form' });
   },
-  // navbar 返回：表单视图下回座位格，否则走默认（back:history）
+  // navbar 返回：代填模式下取消代填回座位格；普通表单回座位格；否则走默认
   onNavBack() {
+    if (this.data.daifill) {
+      this.cancelDaifill();
+      return;
+    }
     if (this.data.view === 'form') {
       this.backToDash();
       return;
