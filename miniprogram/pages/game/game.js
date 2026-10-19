@@ -478,7 +478,7 @@ Page({
       // 管理员点空位：先问给自己填还是代填（独立弹窗）
       wx.showModal({
         title: `${seat}号座位`,
-        content: '给自己填写，还是为他人代填？',
+        content: '给自己填写，还是为他人代填？（仅管理员可为他人代填）',
         confirmText: '代填他人',
         cancelText: '给自己填',
         success: (res) => {
