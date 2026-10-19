@@ -3,7 +3,7 @@
 # 用法：bash cloudfunctions/sync-scoring.sh
 set -e
 cd "$(dirname "$0")"
-for fn in groupDetail boards gameCreate gameDetail gameSubmit gameApply gameApplyConfirm gameAdminUpdate memberDetail; do
+for fn in groupDetail gameCreate gameDetail gameSubmit gameApply gameApplyConfirm gameAdminUpdate memberDetail; do
   rm -rf "$fn/scoring"
   cp -r scoring "$fn/scoring"
   # 把跨目录引用改成本地引用
