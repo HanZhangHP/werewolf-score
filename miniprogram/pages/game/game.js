@@ -95,6 +95,8 @@ Page({
   },
 
   onLoad(options) {
+    // game 分享已下线：禁掉右上角原生分享，只保留局分享入口
+    wx.hideShareMenu();
     this.setData({ gameId: options.gameId, asOpenid: options.as || '' });
     this.load();
   },
@@ -495,15 +497,8 @@ Page({
     } catch (e) { /* 已 toast */ }
   },
 
-  // 点分享链接进来但还不是局成员：去加入积分局
+  // 点分享链接进来但还不是局成员：去加入积分局（老分享链接兜底；game 分享已下线）
   goJoinGroup() {
     wx.navigateTo({ url: `/pages/join/join?code=${this.data.inviteCode}&gameId=${this.data.gameId}` });
-  },
-
-  onShareAppMessage() {
-    return {
-      title: `狼人杀记分 · ${this.data.gameName || this.data.boardName}（${this.data.players.length}/${this.data.playerCount || 12}）`,
-      path: `/pages/game/game?gameId=${this.data.gameId}`,
-    };
   },
 });
