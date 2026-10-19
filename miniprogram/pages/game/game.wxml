@@ -1,4 +1,5 @@
 <view class="container" bindtap="dismissKb">
+  <navbar title="{{navTitle || '记分'}}" backUrl="{{groupId ? '/pages/group/group?groupId=' + groupId + '&tab=history' : ''}}" />
   <!-- 加载中：数据回来前不渲染加入按钮/表单，避免“加入本局”闪一下 -->
   <view class="card" wx:if="{{loading}}">
     <view class="empty" style="padding: 60rpx 0;">加载中…</view>
@@ -50,10 +51,12 @@
         <view class="title" style="margin: 0;">对局数据</view>
         <view wx:if="{{adminDataDone && !editingAdmin && canManage}}" class="btn-ghost btn-small" style="flex-shrink: 0;" bindtap="editAdminData">修改</view>
       </view>
-      <!-- 已填完且不在编辑：只读展示 -->
+      <!-- 已填完且不在编辑：只读展示（流式紧凑） -->
       <block wx:if="{{adminDataDone && !editingAdmin}}">
-        <view wx:for="{{adminDisplay}}" wx:key="label" style="margin-top: 10rpx; font-size: 28rpx;">
-          <text class="muted">{{item.label}}：</text><text>{{item.text}}</text>
+        <view class="ad-display">
+          <view wx:for="{{adminDisplay}}" wx:key="label" class="ad-item">
+            <text class="muted">{{item.label}}：</text><text>{{item.text}}</text>
+          </view>
         </view>
       </block>
       <!-- 未填完或点修改：表单 -->
@@ -139,7 +142,6 @@
 
     <!-- dashboard：提交后在本页看所有人提交情况（MVP/SVP 匿名，胜负不展示） -->
     <block wx:elif="{{view === 'dash'}}">
-      <view class="btn-ghost btn-small" style="margin-bottom: 16rpx; align-self: flex-start;" bindtap="finish">‹ 返回</view>
       <view class="card">
         <view class="title" style="margin: 0;">个人数据提交详情（{{submittedCount}}/{{playerCount}}）</view>
       </view>

@@ -33,8 +33,8 @@ Page({
   noop() {},
   switchTab(e) { this.setData({ tab: e.currentTarget.dataset.tab }); },
 
-  onLoad(options) { this.setData({ groupId: options.groupId, tab: options.tab || 'board' }); },
-  onShow() { this.load(); },
+  onLoad(options) { this.setData({ groupId: options.groupId, tab: options.tab || 'board' }); this.load(); },
+  // 注意：onShow 不自动刷新，回来只看缓存；要最新数据就下拉刷新
   onPullDownRefresh() { this.load().finally(() => wx.stopPullDownRefresh()); },
 
   async load() {

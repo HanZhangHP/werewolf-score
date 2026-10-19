@@ -2,6 +2,7 @@ Component({
   properties: {
     title: { type: String, value: '' },
     showBack: { type: Boolean, value: true },
+    backUrl: { type: String, value: '' },
   },
   data: { statusH: 0, navH: 44 },
   attached() {
@@ -16,6 +17,7 @@ Component({
   },
   methods: {
     goBack() {
+      if (this.data.backUrl) { wx.reLaunch({ url: this.data.backUrl }); return; }
       const pages = getCurrentPages();
       if (pages.length > 1) wx.navigateBack();
       else wx.reLaunch({ url: '/pages/index/index' });

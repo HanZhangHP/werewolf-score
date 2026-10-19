@@ -449,11 +449,6 @@ Page({
   // admin 代填未加入本局的成员：展开名单选人
   toggleUnjoined() { this.setData({ showUnjoined: !this.data.showUnjoined }); },
 
-  // 完成：回积分局"所有对局"
-  finish() {
-    wx.reLaunch({ url: `/pages/group/group?groupId=${this.data.groupId}&tab=history` });
-  },
-
   // admin 结算：全员齐后可点，只验证+计算 MVP/SVP，不落库
   onSettle() {
     if (!this.data.canSettle) {

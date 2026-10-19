@@ -16,3 +16,6 @@ radio-group label, .card label { font-size: 32rpx; }
 /* admin 对局数据卡片沿用填报区字号 */
 .card .label { font-size: 32rpx; }
 .card .opt { font-size: 32rpx; min-height: 104rpx; display: flex; align-items: center; }
+/* 对局数据只读展示：流式紧凑，短项并排 */
+.ad-display { display: flex; flex-wrap: wrap; margin-top: 8rpx; }
+.ad-item { font-size: 28rpx; margin: 0 28rpx 10rpx 0; line-height: 1.5; }
