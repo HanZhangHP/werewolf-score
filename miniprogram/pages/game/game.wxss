@@ -22,19 +22,22 @@ radio-group label, .card label { font-size: 32rpx; }
 /* 座位格：3 行 × 4 列 */
 .seat-grid { display: flex; flex-wrap: wrap; margin: -6rpx; }
 .seat-cell {
-  position: relative;
+  position: relative; box-sizing: border-box;
   width: calc(25% - 12rpx); margin: 6rpx;
-  min-height: 170rpx;
+  min-height: 160rpx;
   background: #1a1f2e; border-radius: 12rpx;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 30rpx 8rpx 12rpx;
+  padding: 28rpx 8rpx 12rpx;
 }
 .seat-num {
   font-size: 28rpx; font-weight: bold; color: #e8b64c;
   position: absolute; top: 8rpx; left: 12rpx;
 }
-.seat-avatar { width: 80rpx; height: 80rpx; border-radius: 50%; margin-top: 4rpx; }
-.seat-avatar-empty { background: #232a3d; }
+.seat-avatar { width: 72rpx; height: 72rpx; border-radius: 50%; margin-top: 4rpx; }
+.seat-avatar-empty {
+  background: #2a3348; color: #8a8f9e; font-size: 32rpx;
+  display: flex; align-items: center; justify-content: center;
+}
 .seat-name { font-size: 24rpx; color: #d0d3dc; margin-top: 6rpx; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seat-badge {
   position: absolute; bottom: 6rpx; right: 6rpx;

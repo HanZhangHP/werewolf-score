@@ -128,9 +128,11 @@ Page({
       const seatGrid = [];
       for (let s = 1; s <= pc; s++) {
         const pl = players.find(p => p.seat === s);
+        const nm = pl ? pl.name : '';
         seatGrid.push({
           seat: s,
-          name: pl ? pl.name : '',
+          name: nm,
+          nameInitial: nm ? nm[0] : '',
           avatar: pl ? (pl.avatar || '') : '',
           submitted: !!(pl && pl.submitted),
           openid: pl ? pl._openid : '',
