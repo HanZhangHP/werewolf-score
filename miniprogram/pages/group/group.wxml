@@ -101,6 +101,7 @@
       <text wx:if="{{isAdmin && item.status === 'open'}}" class="col" style="flex: 0.8; color: #ff7b7b; font-size: 24rpx;" catchtap="deleteGame" data-id="{{item.gameId}}" data-name="{{item.name || item.boardName}}">删除</text>
       <view class="col muted" style="flex: 0.6;">›</view>
     </view>
+    <view wx:if="{{hasMoreGames}}" class="btn-ghost" style="margin-top: 16rpx;" bindtap="loadMoreGames">{{loadingMore ? '加载中…' : '加载更多'}}</view>
   </view>
   </block>
 

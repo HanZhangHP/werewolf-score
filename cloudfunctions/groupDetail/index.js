@@ -17,6 +17,28 @@ async function safeGet(q) {
   }
 }
 
+// 对局列表（分页）：按 date 倒序，DB 层排序+分页
+async function fetchGameList(db, groupId, skip, limit) {
+  const campOf = x => (x.adminData && x.adminData.winnerCamp) || x.winnerCamp;
+  const boardsRes = await safeGet(db.collection('boards').get());
+  const boardNameMap = {};
+  boardsRes.data.forEach(b => { boardNameMap[b.boardId] = b.name; });
+  const res = await safeGet(db.collection('games')
+    .where({ groupId }).orderBy('date', 'desc').skip(skip).limit(limit));
+  return res.data.map(x => {
+    const ps = x.players || [];
+    return {
+      gameId: x._id, name: x.name || '', date: x.date,
+      boardName: (x.customBoard && x.customBoard.name) || boardNameMap[x.boardId] || x.boardId,
+      status: x.status, winnerCamp: campOf(x),
+      playerCount: x.playerCount || 12,
+      joinedCount: ps.length,
+      submittedCount: ps.filter(p => p.submitted).length,
+      mvpText: (x.mvp || []).join('、'), svpText: (x.svp || []).join('、'),
+    };
+  });
+}
+
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
   try {
@@ -25,6 +47,14 @@ exports.main = async (event) => {
 
     const me = await db.collection('members').where({ groupId, openid: OPENID }).get();
     if (!me.data.length) throw new Error('你不是该局成员');
+
+    // 分页模式：只返回对局列表（"加载更多"用，不查成员/统计）
+    if (event.gamesOnly) {
+      const skip = parseInt(event.gamesSkip, 10) || 0;
+      const limit = Math.min(parseInt(event.gamesLimit, 10) || 50, 100);
+      const recentGames = await fetchGameList(db, groupId, skip, limit);
+      return { code: 0, data: { recentGames } };
+    }
 
     const g = await db.collection('groups').doc(groupId).get();
     const group = g.data;
@@ -76,28 +106,8 @@ exports.main = async (event) => {
       wolfWinRate: total ? Math.round((wolfWins / total) * 100) : 0,
     };
 
-    // 板子名映射
-    await ensureBoards(db);
-    const boardsRes = await db.collection('boards').get();
-    const boardNameMap = {};
-    boardsRes.data.forEach(b => { boardNameMap[b.boardId] = b.name; });
-
     // 全部对局（含进行中）：recentGames 改走"所有对局"（overall 统计仍只看已结算）
-    // 注意：必须在 DB 层按 date 倒序，否则默认 100 条上限会截掉最新的
-    const allGamesForList = await safeGet(db.collection('games')
-      .where({ groupId }).orderBy('date', 'desc').limit(50));
-    const recentGames = allGamesForList.data
-      .map(x => {
-        const ps = x.players || [];
-        return {
-          gameId: x._id, name: x.name || '', date: x.date, boardName: (x.customBoard && x.customBoard.name) || boardNameMap[x.boardId] || x.boardId,
-          status: x.status, winnerCamp: campOf(x),
-          playerCount: x.playerCount || 12,
-          joinedCount: ps.length,
-          submittedCount: ps.filter(p => p.submitted).length,
-          mvpText: (x.mvp || []).join('、'), svpText: (x.svp || []).join('、'),
-        };
-      });
+    const recentGames = await fetchGameList(db, groupId, 0, 50);
 
     const isOwner = group.ownerOpenid === OPENID;
     const isAdmin = isOwner || adminOpenids.includes(OPENID);

@@ -14,6 +14,7 @@ Page({
     groupId: '', groupName: '',
     overall: { totalGames: 0, goodWinRate: 0, wolfWinRate: 0 },
     members: [], recentGames: [], myRank: 0, isOwner: false, isAdmin: false,
+    hasMoreGames: false, loadingMore: false,
     memberCount: 0, ownerName: '', adminNames: [], adminText: '暂无',
     sortKey: 'totalScore', sortDesc: true,
     tab: 'board',
@@ -36,6 +37,23 @@ Page({
   onLoad(options) { this.setData({ groupId: options.groupId, tab: options.tab || 'board' }); this.load(); },
   // 注意：onShow 不自动刷新，回来只看缓存；要最新数据就下拉刷新
   onPullDownRefresh() { this.load().finally(() => wx.stopPullDownRefresh()); },
+  // 所有对局：加载更多（分页）
+  async loadMoreGames() {
+    if (this.data.loadingMore || !this.data.hasMoreGames) return;
+    this.setData({ loadingMore: true });
+    try {
+      const r = await call('groupDetail', {
+        groupId: this.data.groupId, gamesOnly: true,
+        gamesSkip: this.data.recentGames.length, gamesLimit: 50,
+      });
+      const more = r.recentGames || [];
+      this.setData({
+        recentGames: [...this.data.recentGames, ...more],
+        hasMoreGames: more.length >= 50,
+      });
+    } catch (e) { /* 已 toast */ }
+    this.setData({ loadingMore: false });
+  },
 
   async load() {
     const { groupId } = this.data;
@@ -49,6 +67,7 @@ Page({
         memberCount: d.memberCount || 0, ownerName: d.ownerName || '',
         adminNames, adminText: this.fmtAdminText(adminNames),
         recentGames: d.recentGames || [],
+        hasMoreGames: (d.recentGames || []).length >= 50,
         nextGameSeq: nextSeq, nextSeqPad: String(nextSeq).padStart(2, '0'),
       });
       this.setData({ members: d.members || [] });
