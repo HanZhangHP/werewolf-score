@@ -150,7 +150,8 @@
         <view class="seat-grid">
           <view wx:for="{{seatGrid}}" wx:key="seat" class="seat-cell {{item.submitted ? 'seat-done' : ''}} {{item.isMine ? 'seat-mine' : ''}}" bindtap="onSeatTap" data-seat="{{item.seat}}">
             <text class="seat-num">{{item.seat}}号</text>
-            <text wx:if="{{item.submitted}}" class="seat-role">{{item.role}}</text>
+            <image wx:if="{{item.avatar}}" class="seat-avatar" src="{{item.avatar}}" mode="aspectFill" />
+            <view wx:else class="seat-avatar seat-avatar-empty" />
             <text wx:if="{{item.name}}" class="seat-name">{{item.name}}</text>
             <text wx:if="{{item.submitted}}" class="seat-badge">✓ 已提交</text>
           </view>

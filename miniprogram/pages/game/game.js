@@ -124,14 +124,14 @@ Page({
       const submittedCount = players.filter(p => p.submitted).length;
       const pc = d.game.playerCount || 12;
       const roles = d.board.roles || [];
-      // 座位格：1..N，每个格关联已提交该座位的玩家（若有）
+      // 座位格：1..N，每个格关联已提交该座位的玩家（若有）；不展示身份（防剧透），只显示头像+名字
       const seatGrid = [];
       for (let s = 1; s <= pc; s++) {
         const pl = players.find(p => p.seat === s);
         seatGrid.push({
           seat: s,
           name: pl ? pl.name : '',
-          role: pl && pl.submitted ? pl.role : '',
+          avatar: pl ? (pl.avatar || '') : '',
           submitted: !!(pl && pl.submitted),
           openid: pl ? pl._openid : '',
           isMine: !!(pl && pl._openid === ((d.myEntry && d.myEntry._openid) || '')),

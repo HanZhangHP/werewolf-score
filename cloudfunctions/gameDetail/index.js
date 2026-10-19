@@ -31,6 +31,8 @@ exports.main = async (event) => {
     // 全体局成员：admin 代填未加入名单从这里派生
     const allM = await db.collection('members').where({ groupId: game.groupId }).get();
     const inGameSet = new Set((game.players || []).map(p => p._openid));
+    const avatarMap = {};
+    (allM.data || []).forEach(m => { avatarMap[m.openid] = m.avatar || ''; });
 
     await ensureBoards(db);
     // 自定义板子：按 game.customBoard 动态拼装；正式板子走 boards 集合
@@ -41,7 +43,7 @@ exports.main = async (event) => {
 
     const players = (game.players || []).map(p => {
       const isMe = p._openid === OPENID;
-      const pub = { ...p };
+      const pub = { ...p, avatar: avatarMap[p._openid] || '' };
       if (!isMe) {
         // 匿名：隐藏别人的投票对象，只保留是否已投
         pub.mvpVoted = !!p.mvpSeat;

@@ -82,7 +82,7 @@
   <block wx:if="{{tab === 'history'}}">
   <view class="card">
     <view wx:if="{{recentGames.length === 0}}" class="empty">还没有对局，点"记一场"开第一局</view>
-    <view class="table-row" wx:for="{{recentGames}}" wx:key="gameId" bindtap="goGame" data-id="{{item.gameId}}">
+    <view class="table-row game-row" wx:for="{{recentGames}}" wx:key="gameId" bindtap="goGame" data-id="{{item.gameId}}">
       <view class="col col-left" style="flex: 2;">{{item.name || item.boardName}}</view>
       <block wx:if="{{item.status === 'open'}}">
         <view class="col" style="flex: 1.4;"><text class="tag tag-open">进行中</text></view>

@@ -7,3 +7,6 @@
 .rename-link { font-size: 24rpx; color: #8a8f9e; margin-left: 16rpx; padding: 10rpx 6rpx; }
 /* 局信息行：成员数 / 管理员（一行） */
 .info-line { font-size: 26rpx; color: #dfe3ee; margin-top: 10rpx; display: flex; align-items: center; flex-wrap: wrap; }
+/* 所有对局列表：行调大 */
+.game-row { padding: 24rpx 8rpx; font-size: 30rpx; }
+.game-row .col { font-size: 30rpx; }
