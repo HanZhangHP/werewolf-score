@@ -447,37 +447,23 @@ Page({
   },
 
   // ---- 座位格 ----
-  // 点座位：管理员可点任意格代填/改；普通玩家只能点自己的格（提交后锁定）或空位（未提交时）
+  // 严格一人一位：没占位可点任意空位；占位后只能点自己的格；点别人格子静默无反应
   onSeatTap(e) {
     const seat = +e.currentTarget.dataset.seat;
     const grid = this.data.seatGrid || [];
     const cell = grid.find(x => x.seat === seat);
     if (!cell) return;
     const mySeat = grid.find(x => x.isMine);
-    if (this.data.canManage) {
-      // 管理员：有人的格→代填/改那个人；空格→代填（需先选人？暂按空位处理，seat 预填）
-      if (cell.openid) {
-        this.goDaifill({ currentTarget: { dataset: { openid: cell.openid } } });
-      } else {
-        // 空位代填：先选未加入成员？简化：提示先让成员加入
-        wx.showToast({ title: '空位：请成员先加入本局', icon: 'none' });
-      }
-      return;
-    }
     if (cell.isMine) { this.goEdit(); return; }
-    if (mySeat) {
-      wx.showToast({ title: `你已在 ${mySeat.seat} 号`, icon: 'none' });
-      return;
-    }
+    if (mySeat) return; // 已占位，不能再点别的格（含管理员）
     if (!cell.openid) {
       // 空位：进表单，座位号预填
       this.setData({ view: 'form', seatIdx: seat - 1 });
       this.initForm(this.data.myEntry, this.data.roles);
-      // 保持座位号为点的格
       this.setData({ seatIdx: seat - 1 });
       return;
     }
-    wx.showToast({ title: `这是 ${cell.name} 的座位`, icon: 'none' });
+    // 别人的格：静默无反应
   },
   goEdit() {
     this.initForm(this.data.myEntry, this.data.roles);

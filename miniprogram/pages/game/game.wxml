@@ -145,7 +145,7 @@
     <block wx:elif="{{view === 'dash'}}">
       <view class="card">
         <view class="title" style="margin: 0;">个人数据提交详情（{{submittedCount}}/{{playerCount}}）</view>
-        <view class="subtitle">点自己的座位格填写/修改；绿色为已提交</view>
+        <view class="subtitle">点空座位填写，一人一位，提交后锁定</view>
       </view>
       <view class="card">
         <view class="seat-grid">
