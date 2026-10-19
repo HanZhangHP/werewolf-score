@@ -7,9 +7,9 @@
 .profile-info { margin-left: 20rpx; text-align: left; }
 .motto-action { color: #e8b64c; font-size: 24rpx; margin-top: 8rpx; }
 .motto-input { margin-top: 12rpx; min-height: 80rpx; font-size: 28rpx; }
-/* 本人点头像更换：去掉 button 默认样式；定死128rpx，badge 贴圆头像右下角 */
-.avatar-btn { width: 128rpx; height: 128rpx; flex: 0 0 auto; margin: 0; padding: 0; background: transparent; border: 0; line-height: 1; }
-.avatar-btn::after { border: 0; }
-.avatar-wrap { position: relative; width: 128rpx; height: 128rpx; }
-.avatar-wrap .profile-avatar { margin-right: 0; }
-.avatar-badge { position: absolute; right: -6rpx; bottom: -6rpx; background: rgba(0,0,0,.6); color: #e8b64c; font-size: 20rpx; padding: 4rpx 14rpx; border-radius: 20rpx; border: 1rpx solid #e8b64c; }
+/* 头像区：view 做布局（128rpx 定死），button 透明覆盖只触发选头像 */
+.avatar-wrap { position: relative; width: 128rpx; height: 128rpx; flex-shrink: 0; }
+.avatar-wrap .profile-avatar { margin: 0; }
+.avatar-btn-hidden { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; margin: 0; padding: 0; border: 0; background: transparent; }
+.avatar-btn-hidden::after { border: 0; }
+.avatar-badge { position: absolute; right: -6rpx; bottom: -6rpx; background: rgba(0,0,0,.6); color: #e8b64c; font-size: 20rpx; padding: 4rpx 14rpx; border-radius: 20rpx; border: 1rpx solid #e8b64c; pointer-events: none; }
