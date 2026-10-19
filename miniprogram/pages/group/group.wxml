@@ -19,8 +19,9 @@
         </block>
         <view class="info-line">
           <text class="muted">成员：</text>{{memberCount}}人
-          <text class="muted" style="margin-left: 20rpx;">房主：</text>{{ownerName}}<text class="q-mark" bindtap="showPerm" data-role="owner">?</text>
-          <text class="muted" style="margin-left: 20rpx;">管理员：</text>{{adminText}}<text class="q-mark" bindtap="showPerm" data-role="admin">?</text>
+          <text class="muted" style="margin-left: 20rpx;">房主<text class="q-mark" bindtap="showPerm" data-role="owner">?</text>：</text>{{ownerName}}
+          <text class="muted" style="margin-left: 20rpx;">管理员<text class="q-mark" bindtap="showPerm" data-role="admin">?</text>：</text>{{adminText}}
+          <text wx:if="{{isOwner}}" class="rename-link" bindtap="openAdminMgr">修改</text>
         </view>
       </view>
     </view>
@@ -58,7 +59,6 @@
       <view class="col" style="flex: 0.6;">{{idx + 1}}</view>
       <view class="col col-left" style="flex: 1.6;">
         {{item.name}}
-        <text wx:if="{{isOwner && !item.isMe && !item.isOwnerMember}}" class="muted" style="font-size: 22rpx;" bindtap="toggleAdmin" data-openid="{{item.targetOpenid}}" data-name="{{item.name}}" data-isadmin="{{item.isAdminMember}}">{{item.isAdminMember ? ' ·撤管' : ' ·设管'}}</text>
         <text wx:if="{{isOwner && !item.isMe}}" class="muted" style="font-size: 22rpx;" bindtap="removeMember" data-openid="{{item.targetOpenid}}" data-name="{{item.name}}"> ·移除</text>
       </view>
       <view class="col accent" style="font-weight: bold;">{{item.totalScore}}</view>
@@ -162,6 +162,22 @@
       <view class="title">{{permRole === 'owner' ? '房主权限' : '管理员权限'}}</view>
       <view class="rule-body" style="white-space: pre-line;">{{permText}}</view>
       <view class="btn" style="margin-top: 24rpx;" bindtap="closePerm">知道了</view>
+    </view>
+  </view>
+
+  <!-- 管理管理员（房主专属） -->
+  <view wx:if="{{showAdminMgr}}" class="modal-mask" bindtap="closeAdminMgr">
+    <view class="modal" catchtap="noop">
+      <view class="title">管理管理员</view>
+      <view class="subtitle" style="margin-bottom: 8rpx;">管理员可以创建对局、代填或修改对局数据</view>
+      <view wx:for="{{members}}" wx:key="targetOpenid" class="between" style="padding: 14rpx 0; border-bottom: 1rpx solid #242b3f;">
+        <view style="font-size: 28rpx;">{{item.name}}
+          <text wx:if="{{item.isOwnerMember}}" class="muted" style="font-size: 22rpx;">（房主）</text>
+          <text wx:if="{{item.isAdminMember}}" class="accent" style="font-size: 22rpx;">（管理员）</text>
+        </view>
+        <view wx:if="{{!item.isOwnerMember}}" class="btn-small {{item.isAdminMember ? 'btn-ghost' : 'btn'}}" bindtap="toggleAdmin" data-openid="{{item.targetOpenid}}" data-name="{{item.name}}" data-isadmin="{{item.isAdminMember}}">{{item.isAdminMember ? '撤销' : '设为管理员'}}</view>
+      </view>
+      <view class="btn" style="margin-top: 24rpx;" bindtap="closeAdminMgr">完成</view>
     </view>
   </view>
 </view>

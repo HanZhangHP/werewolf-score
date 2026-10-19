@@ -19,6 +19,7 @@ Page({
     tab: 'board',
     editingName: false, renameDraft: '',
     showPerm: false, permRole: '', permText: '',
+    showAdminMgr: false,
     // 记一场创建弹窗
     showCreate: false, boards: [], boardOptions: [], selBoardIdx: -1,
     createName: '',
@@ -90,7 +91,11 @@ Page({
   },
   closePerm() { this.setData({ showPerm: false }); },
 
-  // 房主：任命 / 撤销管理员（成员列表里点）
+  // 房主：管理管理员弹窗
+  openAdminMgr() { this.setData({ showAdminMgr: true }); },
+  closeAdminMgr() { this.setData({ showAdminMgr: false }); },
+
+  // 房主：任命 / 撤销管理员（管理弹窗里点，不关窗可连续操作）
   async toggleAdmin(e) {
     const { openid, name } = e.currentTarget.dataset;
     const isAdminNow = e.currentTarget.dataset.isadmin === true || e.currentTarget.dataset.isadmin === 'true';
