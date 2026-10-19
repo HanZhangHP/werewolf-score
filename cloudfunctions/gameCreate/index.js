@@ -58,9 +58,18 @@ exports.main = async (event) => {
       : (parseInt(event.playerCount, 10) || 12);
     if (![12, 13, 14, 15].includes(playerCount)) throw new Error('总人数只能是 12/13/14/15');
 
-    // 对局序号：group.gameSeq 计数，每建一局 +1；不填名则用序号（01、02…11…101）
+    // 对局序号：取 max(计数器+1, 现有最大序号+1)；删局后序号可回填（如删03后新建为03），删中间号不重用（如删02后新建为04）
     const gDoc = await db.collection('groups').doc(groupId).get();
-    const seq = ((gDoc.data && gDoc.data.gameSeq) || 0) + 1;
+    const counterSeq = ((gDoc.data && gDoc.data.gameSeq) || 0) + 1;
+    let maxExisting = 0;
+    try {
+      const existRes = await db.collection('games').where({ groupId }).field({ name: true }).get();
+      for (const g of (existRes.data || [])) {
+        const m = String(g.name || '').match(/^0*(\d+)$/);
+        if (m) maxExisting = Math.max(maxExisting, parseInt(m[1], 10));
+      }
+    } catch (e) { /* 忽略，沿用计数器 */ }
+    const seq = Math.max(counterSeq, maxExisting + 1);
     await db.collection('groups').doc(groupId).update({ data: { gameSeq: seq } });
     let name = (event.name || '').trim();
     if (!name) name = String(seq).padStart(2, '0');
