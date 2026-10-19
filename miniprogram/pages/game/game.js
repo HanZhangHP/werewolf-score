@@ -156,7 +156,7 @@ Page({
         joined: daifill || !!d.myEntry,
         daifill, asName: daifill ? d.asEntry.name : '',
         mySubmitted,
-        view: daifill ? 'form' : (mySubmitted ? 'dash' : 'form'),
+        view: daifill ? 'form' : 'dash',
         submittedCount,
         seatGrid,
         unjoinedMembers: d.unjoinedMembers || [],

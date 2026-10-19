@@ -45,8 +45,8 @@
       </block>
     </view>
 
-    <!-- 对局数据：填完后展示，所有人可见；canManage 可点修改 -->
-    <view class="card" wx:if="{{!notMember && !daifill && status === 'open'}}">
+    <!-- 对局数据：填完后展示，所有人可见；canManage 可点修改（仅 dash 视图显示，表单视图时隐藏避免堆叠） -->
+    <view class="card" wx:if="{{!notMember && !daifill && status === 'open' && view === 'dash'}}">
       <view class="between">
         <view class="title" style="margin: 0;">对局数据</view>
         <view wx:if="{{adminDataDone && !editingAdmin && canManage}}" class="btn-ghost btn-small" style="flex-shrink: 0;" bindtap="editAdminData">修改</view>
