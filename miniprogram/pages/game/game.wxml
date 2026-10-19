@@ -161,6 +161,19 @@
       <view class="card" wx:if="{{canManage}}">
         <view class="btn {{canSettle ? '' : 'btn-disabled'}}" bindtap="onSettle">结算</view>
       </view>
+      <!-- 代填选人：独立居中弹窗 -->
+      <view class="modal-mask" wx:if="{{showPickMember}}" bindtap="onPickMemberCancel">
+        <view class="modal" catchtap="noop">
+          <view class="title">代填 · {{pickSeat}}号座位</view>
+          <view class="subtitle">选择未入座的成员</view>
+          <scroll-view scroll-y class="pick-list">
+            <view wx:for="{{pickCandidates}}" wx:key="openid" class="pick-item" bindtap="onPickMember" data-openid="{{item.openid}}">
+              <text>{{item.name}}</text>
+            </view>
+          </scroll-view>
+          <view class="btn-ghost" bindtap="onPickMemberCancel" style="margin-top: 16rpx;">取消</view>
+        </view>
+      </view>
       <!-- 结算确认弹窗 -->
       <view class="modal-mask" wx:if="{{showSettleModal}}" bindtap="closeSettleModal">
         <view class="modal" catchtap="noop">

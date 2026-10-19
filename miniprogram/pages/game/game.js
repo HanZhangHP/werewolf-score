@@ -60,6 +60,8 @@ Page({
     view: 'form', mySubmitted: false,
     // dashboard
     submittedCount: 0, seatGrid: [], unjoinedMembers: [], showUnjoined: false, myOpenid: '',
+    // 管理员代填选人弹窗
+    showPickMember: false, pickCandidates: [], pickSeat: 0,
     canSettle: false, reveal: null, showSettleModal: false,
     // 玩家表单（只填身份/座位号/MVP/SVP）
     roleIdx: -1,
@@ -464,31 +466,38 @@ Page({
       this.goDaifill({ currentTarget: { dataset: { openid: cell.openid, seat } } });
       return;
     }
-    if (isAdmin && !cell.openid && !mySeat) {
-      // 管理员没占位，点空位：自己占这个位
-      this.setData({ view: 'form', seatIdx: seat - 1 });
-      this.initForm(this.data.myEntry, this.data.roles);
-      this.setData({ seatIdx: seat - 1 });
-      return;
-    }
-    if (isAdmin && !cell.openid && mySeat) {
-      // 管理员点空位代填：选人（未占位的局成员 + 未加入本局的群成员）
-      const candidates = [];
-      (this.data.players || []).forEach(p => {
-        if (!p.seat && p._openid !== this.data.myOpenid) candidates.push({ openid: p._openid, name: p.name });
-      });
-      (this.data.unjoinedMembers || []).forEach(m => {
-        candidates.push({ openid: m.openid, name: m.name });
-      });
-      if (!candidates.length) {
-        wx.showToast({ title: '没有可代填的人', icon: 'none' });
-        return;
-      }
-      wx.showActionSheet({
-        itemList: candidates.map(c => c.name),
+    if (isAdmin && !cell.openid) {
+      // 管理员点空位：先问给自己填还是代填（独立弹窗）
+      wx.showModal({
+        title: `${seat}号座位`,
+        content: '给自己填写，还是为他人代填？',
+        confirmText: '代填他人',
+        cancelText: '给自己填',
         success: (res) => {
-          const c = candidates[res.tapIndex];
-          this.goDaifill({ currentTarget: { dataset: { openid: c.openid, seat } } });
+          if (res.confirm) {
+            // 代填：列出所有未入座的人（未占位的局成员 + 未加入本局的群成员）
+            const candidates = [];
+            (this.data.players || []).forEach(p => {
+              if (!p.seat && p._openid !== this.data.myOpenid) candidates.push({ openid: p._openid, name: p.name });
+            });
+            (this.data.unjoinedMembers || []).forEach(m => {
+              candidates.push({ openid: m.openid, name: m.name });
+            });
+            if (!candidates.length) {
+              wx.showToast({ title: '没有可代填的人', icon: 'none' });
+              return;
+            }
+            this.setData({ showPickMember: true, pickCandidates: candidates, pickSeat: seat });
+          } else if (res.cancel) {
+            // 给自己填：跟普通成员一样；已占位则提示
+            if (mySeat) {
+              wx.showToast({ title: `你已在 ${mySeat.seat} 号`, icon: 'none' });
+              return;
+            }
+            this.setData({ view: 'form', seatIdx: seat - 1 });
+            this.initForm(this.data.myEntry, this.data.roles);
+            this.setData({ seatIdx: seat - 1 });
+          }
         },
       });
       return;
@@ -530,7 +539,16 @@ Page({
     });
     this.load(false);
   },
-  // 代填模式取消：回 dashboard/表单（按自己是否已提交）
+  // 代填选人弹窗：选人 / 取消
+  onPickMember(e) {
+    const openid = e.currentTarget.dataset.openid;
+    const seat = this.data.pickSeat;
+    this.setData({ showPickMember: false, pickCandidates: [], pickSeat: 0 });
+    this.goDaifill({ currentTarget: { dataset: { openid, seat } } });
+  },
+  onPickMemberCancel() {
+    this.setData({ showPickMember: false, pickCandidates: [], pickSeat: 0 });
+  },
   cancelDaifill() {
     this.setData({ daifill: false, asOpenid: '' });
     this.load(false);
