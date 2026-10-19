@@ -26,7 +26,7 @@ exports.main = async (event) => {
     }
 
     const g = await db.collection('groups').add({
-      data: { name, ownerOpenid: OPENID, adminOpenids: [], createdAt: db.serverDate() },
+      data: { name, ownerOpenid: OPENID, adminOpenids: [OPENID], createdAt: db.serverDate() },
     });
     await db.collection('members').add({
       data: {

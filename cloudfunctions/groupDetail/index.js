@@ -87,7 +87,7 @@ exports.main = async (event) => {
       isPublicDetail: !!m.isPublicDetail,
       isMe: m.openid === OPENID,
       isOwnerMember: m.openid === group.ownerOpenid,
-      isAdminMember: adminOpenids.includes(m.openid),
+      isAdminMember: m.openid === group.ownerOpenid || adminOpenids.includes(m.openid),
       targetOpenid: m.openid,
       rank: i + 1,
     }));
@@ -112,7 +112,9 @@ exports.main = async (event) => {
     const isOwner = group.ownerOpenid === OPENID;
     const isAdmin = isOwner || adminOpenids.includes(OPENID);
     const ownerMember = members.find(m => m.openid === group.ownerOpenid);
-    const adminNames = adminOpenids
+    // 管理员名单：房主默认在首位（兼容老数据 owner 不在 adminOpenids 里）
+    const adminOidSet = new Set([group.ownerOpenid, ...adminOpenids]);
+    const adminNames = [...adminOidSet]
       .map(oid => { const m = members.find(x => x.openid === oid); return m ? m.name : ''; })
       .filter(Boolean);
 

@@ -15,11 +15,10 @@ Page({
     overall: { totalGames: 0, goodWinRate: 0, wolfWinRate: 0 },
     members: [], recentGames: [], myRank: 0, isOwner: false, isAdmin: false,
     hasMoreGames: false, loadingMore: false,
-    memberCount: 0, ownerName: '', adminNames: [], adminText: '暂无',
+    memberCount: 0, adminNames: [], adminText: '暂无',
     sortKey: 'totalScore', sortDesc: true,
     tab: 'board',
     editingName: false, renameDraft: '',
-    showPerm: false, permRole: '', permText: '',
     showAdminMgr: false,
     // 记一场创建弹窗
     showCreate: false, boards: [], boardOptions: [], selBoardIdx: -1,
@@ -64,7 +63,7 @@ Page({
       this.setData({
         groupName: d.group.name,
         overall: d.overall, myRank: d.myRank, isOwner: d.isOwner, isAdmin: !!d.isAdmin,
-        memberCount: d.memberCount || 0, ownerName: d.ownerName || '',
+        memberCount: d.memberCount || 0,
         adminNames, adminText: this.fmtAdminText(adminNames),
         recentGames: d.recentGames || [],
         hasMoreGames: (d.recentGames || []).length >= 50,
@@ -100,21 +99,11 @@ Page({
     return `${names.slice(0, 2).join('、')}等${names.length}人`;
   },
 
-  // 问号：权限说明弹窗
-  showPerm(e) {
-    const role = e.currentTarget.dataset.role;
-    const text = role === 'owner'
-      ? '任命或撤销管理员\n移除成员\n创建对局\n代填或修改对局数据'
-      : '创建对局\n代填或修改对局数据';
-    this.setData({ showPerm: true, permRole: role, permText: text });
-  },
-  closePerm() { this.setData({ showPerm: false }); },
-
-  // 房主：管理管理员弹窗
+  // 管理员：管理管理员弹窗
   openAdminMgr() { this.setData({ showAdminMgr: true }); },
   closeAdminMgr() { this.setData({ showAdminMgr: false }); },
 
-  // 房主：任命 / 撤销管理员（管理弹窗里点，不关窗可连续操作）
+  // 管理员：任命 / 撤销管理员（管理弹窗里点，不关窗可连续操作）
   async toggleAdmin(e) {
     const { openid, name } = e.currentTarget.dataset;
     const isAdminNow = e.currentTarget.dataset.isadmin === true || e.currentTarget.dataset.isadmin === 'true';

@@ -5,13 +5,5 @@
 /* 局名后的改名小字：去边框，贴在名字边上 */
 .group-title-row { display: flex; align-items: baseline; }
 .rename-link { font-size: 24rpx; color: #8a8f9e; margin-left: 16rpx; padding: 10rpx 6rpx; }
-/* 局信息行：成员数 / 房主 / 管理员（一行） */
+/* 局信息行：成员数 / 管理员（一行） */
 .info-line { font-size: 26rpx; color: #dfe3ee; margin-top: 10rpx; display: flex; align-items: center; flex-wrap: wrap; }
-/* 圆圈问号：点开看权限说明（比正文小） */
-.q-mark {
-  display: inline-block;
-  width: 20rpx; height: 20rpx; line-height: 20rpx; text-align: center;
-  border: 2rpx solid #8a8f9e; border-radius: 50%;
-  color: #8a8f9e; font-size: 12rpx;
-  margin-left: 4rpx; vertical-align: 2rpx;
-}
