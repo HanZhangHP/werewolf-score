@@ -2,28 +2,27 @@
 // 数据模型（2026-10-18）：玩家只填身份/座位号/MVP/SVP；所有角色计分数据由 admin
 // 在"对局数据"中统一填写；结算时后端合并两份数据算分。
 const { call } = require('../../utils/api');
-const { GENERAL_RULES, ROLE_RULES } = require('../../data/roles');
 
 const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人', '石像鬼', '梦魇'];
 const MECH_LEARNS = ['平民', '双刀狼', '通灵师', '女巫', '猎人', '守卫'];
 const seatOptionsFor = n => Array.from({ length: n }, (_, i) => `${i + 1}号`);
 
-const POISON_TEXT = { hitWolf: '毒杀狼', hitGod: '毒杀神', blind: '毒平民/盲毒', none: '未开毒' };
-const HUNTER_TEXT = { hitWolf: '枪杀狼', hitGod: '枪杀神', blind: '枪平民/盲枪', none: '未开枪' };
+const POISON_TEXT = { hitWolf: '毒杀狼', hitGod: '毒杀神', blind: '毒平民/盲毒', none: '盲毒/毒平民/未开毒' };
+const HUNTER_TEXT = { hitWolf: '枪杀狼', hitGod: '枪杀神', blind: '枪平民/盲枪', none: '盲枪/枪平民/未开枪' };
 const KNIGHT_TEXT = { hitWolf: '命中狼人', miss: '未命中' };
 
 // admin 对局数据：按板子角色动态生成的计分字段
 const ADMIN_FIELDS = [
-  { role: '女巫', key: 'poison', type: 'radio', field: 'poisonResult',
-    options: [['hitWolf', '毒杀狼'], ['hitGod', '毒杀神'], ['blind', '毒平民/盲毒'], ['none', '未开毒']], help: 'poison' },
-  { role: '猎人', key: 'hunter', type: 'radio', field: 'hunterResult',
-    options: [['hitWolf', '枪杀狼'], ['hitGod', '毒杀神'], ['blind', '枪平民/盲枪'], ['none', '未开枪']], help: 'hunter' },
-  { role: '守卫', key: 'shield', type: 'number', field: 'shieldHits', placeholder: '守中几次', help: 'shield' },
+  { role: '女巫', key: 'poison', type: 'radio', ui: 'btn3', field: 'poisonResult',
+    options: [['hitWolf', '+0.5（毒杀狼）'], ['hitGod', '-0.5（毒杀神）'], ['none', '+0（盲毒/毒平民/未开毒）']] },
+  { role: '猎人', key: 'hunter', type: 'radio', ui: 'btn3', field: 'hunterResult',
+    options: [['hitWolf', '+0.5（枪杀狼）'], ['hitGod', '-0.5（枪杀神）'], ['none', '+0（盲枪/枪平民/未开枪）']] },
+  { role: '守卫', key: 'shield', type: 'number', field: 'shieldHits', placeholder: '守中几次' },
   { role: '骑士', key: 'knight', type: 'radio', field: 'knightResult',
-    options: [['hitWolf', '命中狼人（+0.5）'], ['miss', '未命中（-0.5）']], help: 'knight' },
-  { role: '摄梦人', key: 'dream', type: 'dream', help: 'dream' },
-  { role: '魔术师', key: 'magic', type: 'number', field: 'magicHits', placeholder: '换中几次', help: 'magic' },
-  { role: '机械狼', key: 'mech', type: 'mech', help: 'bounce' },
+    options: [['hitWolf', '命中狼人（+0.5）'], ['miss', '未命中（-0.5）']] },
+  { role: '摄梦人', key: 'dream', type: 'dream' },
+  { role: '魔术师', key: 'magic', type: 'number', field: 'magicHits', placeholder: '换中几次' },
+  { role: '机械狼', key: 'mech', type: 'mech' },
 ];
 
 // dashboard 一人一行的明细（p 为玩家提交 + admin 对局数据合并后的对象；MVP/SVP 投票始终匿名，不在此展示）
@@ -47,19 +46,6 @@ function detailLines(p) {
   return lines;
 }
 
-const HELP = {
-  poison: '毒杀狼 +0.5；毒杀神 -0.5。毒平民/盲毒不加不减（盲毒指首夜被首刀无信息开毒）。',
-  hunter: '枪杀狼 +0.5；枪杀神 -0.5。枪平民/盲枪不加不减（盲枪指第一天被迫开枪）。',
-  knight: '骑士决斗：命中狼人 +0.5；未命中 -0.5。',
-  dream: '摄梦人：摄杀狼每匹 +0.5（死亡时带走狼同样 +0.5），摄杀神职每名 -0.5（摄死平民不扣分）；守中 N 次得 max(0,N-1) 分（0次不扣分，1次0分，2次+1分）。',
-  magic: '魔术师：换中躲刀，每次 +0.5 分。',
-  shield: '守中 N 次得 max(0,N-1) 分：0次不扣分，1次0分，2次+1分，3次+2分。',
-  tubian: '刀刀走神/刀刀走民：狼人刀杀的好人全部在同一边，全为平民或全为神职，且本局狼人获胜，狼队每人 +1。',
-  firstBlood: '狼人首刀刀中女巫，+0.5。',
-  bounce: '机械狼（学了守卫）弹毒：机械狼 +1 分，女巫被弹死不扣分（女巫可填未开毒）。',
-  bigBrother: '小狼误刀大哥：只扣小狼 -1 分，大哥不扣分。',
-};
-
 Page({
   data: {
     gameId: '', status: 'open', playerCount: 12,
@@ -82,16 +68,14 @@ Page({
     editingName: false, renameDraft: '',
     mechLearns: MECH_LEARNS,
     joinName: '', joining: false, // 非成员一键加入：昵称 + 进行中状态
-    // ---- admin 对局数据（仅 admin 可见可填）----
-    adminData: null, showAdminForm: false, savingAdmin: false,
+    // ---- admin 对局数据（局内成员谁都可以填）----
+    adminData: null, savingAdmin: false,
     adWinnerCamp: '', adHunziWin: null,
     adFirstBlood: false, adTubian: false, adBigBrother: false,
     adMechIdx: -1,
     adminFieldList: [], // 按板子角色过滤后的 ADMIN_FIELDS（值直接带在项上）
     showAdHunzi: false, showAdFirstBlood: false, showAdTubian: false, showAdBigBrother: false, showAdBounce: false,
     adminHint: '',
-    // ---- 本局积分规则弹窗（只显示本板子角色）----
-    showRulesPopup: false, rulesPopupItems: [],
   },
 
   onLoad(options) {
@@ -141,13 +125,6 @@ Page({
       const roles = d.board.roles || [];
       // admin 对局数据表单：按板子角色过滤字段
       const adminFieldList = ADMIN_FIELDS.filter(f => roles.includes(f.role));
-      // 本局积分规则弹窗：通用规则 + 本板子各角色规则（纯文字）
-      const ruleMap = {};
-      (ROLE_RULES || []).forEach(x => { ruleMap[x.role] = x.rules; });
-      const rulesPopupItems = [
-        { title: '通用积分规则', text: GENERAL_RULES },
-        ...roles.map(r => ({ title: r, text: ruleMap[r] || '该角色无特殊积分规则' })),
-      ];
       // MVP/SVP 按座位号展示：N号 名字
       const seatName = n => {
         const p = players.find(x => x.name === n);
@@ -172,7 +149,7 @@ Page({
         scoreDetails: details,
         seatOptions: seatOptionsFor(pc),
         svpSeatOptions: ['不选', ...seatOptionsFor(pc)],
-        adminData, adminFieldList, rulesPopupItems,
+        adminData, adminFieldList,
         showAdHunzi: roles.includes('混子'),
         showAdFirstBlood: roles.some(r => ['小狼', '狼王', '狼美人', '梦魇'].includes(r)),
         showAdTubian: roles.some(r => WOLF_ROLES.includes(r)),
@@ -240,14 +217,6 @@ Page({
       showAdBounce: (((ad.roles || {})['机械狼']) || {}).mechLearn === '守卫',
     });
   },
-
-  showHelp(e) {
-    const key = e.currentTarget.dataset.key;
-    wx.showModal({ title: '规则说明', content: HELP[key] || '', showCancel: false });
-  },
-  // 本局积分规则：弹窗，只显示本板子角色的规则（纯文字）
-  openRulesPopup() { this.setData({ showRulesPopup: true }); },
-  closeRulesPopup() { this.setData({ showRulesPopup: false }); },
 
   // ---- 加入 ----
   async joinGame() {
@@ -322,8 +291,7 @@ Page({
     this.setData({ submitting: false });
   },
 
-  // ---- admin 对局数据（仅 admin 可见可填）----
-  toggleAdminForm() { this.setData({ showAdminForm: !this.data.showAdminForm }); },
+  // ---- admin 对局数据（局内成员谁都可以填）----
   onAdCamp(e) { this.setData({ adWinnerCamp: e.currentTarget.dataset.camp }); },
   onAdHunzi(e) { this.setData({ adHunziWin: e.currentTarget.dataset.win === '1' }); },
   _updateAdField(role, field, patch) {
@@ -335,6 +303,11 @@ Page({
   onAdRadio(e) {
     const { role, field } = e.currentTarget.dataset;
     this._updateAdField(role, field, { value: e.detail.value });
+  },
+  // 三按钮选项（女巫/猎人）：data-role / data-field / data-value
+  onAdOption(e) {
+    const { role, field, value } = e.currentTarget.dataset;
+    this._updateAdField(role, field, { value });
   },
   // 角色数字：data-role / data-field
   onAdNumber(e) {
@@ -400,7 +373,6 @@ Page({
         },
       });
       wx.showToast({ title: '已保存', icon: 'none' });
-      this.setData({ showAdminForm: false });
       await this.load(false);
     } catch (e) { /* 已 toast */ }
     this.setData({ savingAdmin: false });
