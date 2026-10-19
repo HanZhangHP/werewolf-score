@@ -485,13 +485,13 @@ Page({
       cancelText: '给自己填',
       success: (res) => {
         if (res.confirm) {
-          // 代填：列出所有人；已提交的人走换座确认（不进表单，防剧透），未提交的进表单
+          // 代填：只列还没入座的人（局里未占位的成员 + 群里未进局的成员）；已入座的不进列表
           const candidates = [];
           (this.data.players || []).forEach(p => {
-            if (p._openid !== this.data.myOpenid) candidates.push({ openid: p._openid, name: p.name, seat: p.seat || 0, submitted: !!p.submitted });
+            if (!p.seat && p._openid !== this.data.myOpenid) candidates.push({ openid: p._openid, name: p.name });
           });
           (this.data.unjoinedMembers || []).forEach(m => {
-            candidates.push({ openid: m.openid, name: m.name, seat: 0, submitted: false });
+            candidates.push({ openid: m.openid, name: m.name });
           });
           if (!candidates.length) {
             wx.showToast({ title: '没有可代填的人', icon: 'none' });
@@ -542,38 +542,10 @@ Page({
   },
   // 代填选人弹窗：选人 / 取消
   onPickMember(e) {
-    const { openid, idx } = e.currentTarget.dataset;
+    const openid = e.currentTarget.dataset.openid;
     const seat = this.data.pickSeat;
-    const cand = (this.data.pickCandidates || [])[+idx];
     this.setData({ showPickMember: false, pickCandidates: [], pickSeat: 0 });
-    if (cand && cand.submitted) {
-      // 已提交的人：换座确认，不进表单（防剧透看不到身份）
-      const fromTxt = cand.seat ? `从 ${cand.seat}号` : '';
-      wx.showModal({
-        title: '换座确认',
-        content: `将 ${cand.name} ${fromTxt}移到 ${seat}号？`,
-        confirmText: '确认换座',
-        success: (res) => {
-          if (res.confirm) this.moveSeat(openid, seat);
-        },
-      });
-      return;
-    }
     this.goDaifill({ currentTarget: { dataset: { openid, seat } } });
-  },
-  // 换座：只改座位号，不碰其他数据（后端 gameMoveSeat）
-  async moveSeat(openid, seat) {
-    wx.showLoading({ title: '换座中…' });
-    try {
-      const r = await wx.cloud.callFunction({ name: 'gameMoveSeat', data: { gameId: this.data.gameId, asOpenid: openid, seat } });
-      if (r.result && r.result.code !== 0) throw new Error(r.result.msg || '换座失败');
-      await this.load(false);
-      wx.showToast({ title: '已换座', icon: 'success' });
-    } catch (e) {
-      wx.showToast({ title: e.message || '换座失败', icon: 'none' });
-    } finally {
-      wx.hideLoading();
-    }
   },
   onPickMemberCancel() {
     this.setData({ showPickMember: false, pickCandidates: [], pickSeat: 0 });

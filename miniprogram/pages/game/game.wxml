@@ -171,8 +171,8 @@
           <view class="title">代填 · {{pickSeat}}号座位</view>
           <view class="subtitle">选择未入座的成员</view>
           <scroll-view scroll-y class="pick-list">
-            <view wx:for="{{pickCandidates}}" wx:key="openid" wx:for-index="idx" class="pick-item" bindtap="onPickMember" data-openid="{{item.openid}}" data-idx="{{idx}}">
-              <text>{{item.name}}</text><text wx:if="{{item.seat}}" class="muted" style="margin-left: 12rpx;">{{item.seat}}号</text>
+            <view wx:for="{{pickCandidates}}" wx:key="openid" class="pick-item" bindtap="onPickMember" data-openid="{{item.openid}}">
+              <text>{{item.name}}</text>
             </view>
           </scroll-view>
           <view class="btn-ghost" bindtap="onPickMemberCancel" style="margin-top: 16rpx;">取消</view>
