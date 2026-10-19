@@ -3,6 +3,8 @@ Component({
     title: { type: String, value: '' },
     showBack: { type: Boolean, value: true },
     backUrl: { type: String, value: '' },
+    // customBack 为 true 时，点返回触发 bind:back 事件，由页面自己处理（不自动 navigateBack）
+    customBack: { type: Boolean, value: false },
   },
   data: { statusH: 0, navH: 44 },
   attached() {
@@ -17,6 +19,10 @@ Component({
   },
   methods: {
     goBack() {
+      if (this.data.customBack) {
+        this.triggerEvent('back');
+        return;
+      }
       const backUrl = this.data.backUrl || '';
       // back:xxx → navigateBack 无闪屏，并让目标页切到指定 tab
       if (backUrl.startsWith('back:')) {

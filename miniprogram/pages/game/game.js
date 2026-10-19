@@ -478,6 +478,16 @@ Page({
     this.initForm(this.data.myEntry, this.data.roles);
     this.setData({ view: 'form' });
   },
+  // navbar 返回：表单视图下回座位格，否则走默认（back:history）
+  onNavBack() {
+    if (this.data.view === 'form') {
+      this.backToDash();
+      return;
+    }
+    // 非表单视图：手动执行默认返回逻辑
+    try { wx.setStorageSync('backTab', 'history'); } catch (e) {}
+    wx.navigateBack();
+  },
   // 表单里的"返回"：不改了，回 dashboard
   backToDash() { this.setData({ view: 'dash' }); },
 

@@ -90,7 +90,7 @@ button::after { border: none; }
 }
 .tag-wolf { background: #4a1d1d; color: #ff8a8a; }
 .tag-good { background: #1d3a2a; color: #7bed9f; }
-.tag-open { background: #2a2a4a; color: #8a8aff; }
+.tag-open { background: #4a2e12; color: #ffab4a; }
 .empty { text-align: center; color: #8a8f9e; padding: 60rpx 0; }
 .divider { height: 2rpx; background: #232a3d; margin: 24rpx 0; }
 .pre { white-space: pre-wrap; font-size: 26rpx; line-height: 1.7; color: #c9cede; }
