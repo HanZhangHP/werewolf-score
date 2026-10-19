@@ -18,8 +18,8 @@ const ADMIN_FIELDS = [
   { role: '猎人', key: 'hunter', type: 'radio', ui: 'btn3', field: 'hunterResult',
     options: [['hitWolf', '+0.5（枪杀狼）'], ['hitGod', '-0.5（枪杀神）'], ['none', '+0（盲枪/枪平民/未开枪）']] },
   { role: '守卫', key: 'shield', type: 'number', field: 'shieldHits', placeholder: '守中几次' },
-  { role: '骑士', key: 'knight', type: 'radio', field: 'knightResult',
-    options: [['hitWolf', '命中狼人（+0.5）'], ['miss', '未命中（-0.5）']] },
+  { role: '骑士', key: 'knight', type: 'radio', ui: 'btn3', field: 'knightResult',
+    options: [['hitWolf', '+0.5（命中狼人）'], ['miss', '-0.5（未命中）']] },
   { role: '摄梦人', key: 'dream', type: 'dream' },
   { role: '魔术师', key: 'magic', type: 'number', field: 'magicHits', placeholder: '换中几次' },
   { role: '机械狼', key: 'mech', type: 'mech' },
@@ -181,7 +181,7 @@ Page({
     const h = r['猎人'] || {};
     if (h.hunterResult) list.push({ label: '猎人', text: HUNTER_TEXT[h.hunterResult] || h.hunterResult });
     const k = r['骑士'] || {};
-    if (k.knightResult) list.push({ label: '骑士', text: k.knightResult === 'hitWolf' ? '命中狼人（+0.5）' : '未命中（-0.5）' });
+    if (k.knightResult) list.push({ label: '骑士', text: k.knightResult === 'hitWolf' ? '+0.5（命中狼人）' : '-0.5（未命中）' });
     const s = r['守卫'] || {};
     if (s.shieldHits !== '' && s.shieldHits != null) list.push({ label: '守卫', text: `守中 ${s.shieldHits} 次` });
     const d = r['摄梦人'] || {};
