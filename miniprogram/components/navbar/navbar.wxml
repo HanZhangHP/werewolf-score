@@ -1,0 +1,9 @@
+<view class="nav-wrap" style="height: {{statusH + navH}}px; padding-top: {{statusH}}px;">
+  <view class="nav-bar" style="height: {{navH}}px;">
+    <view class="nav-side">
+      <text wx:if="{{showBack}}" class="nav-back" bindtap="goBack">‹</text>
+    </view>
+    <text class="nav-title">{{title}}</text>
+    <view class="nav-side"></view>
+  </view>
+</view>

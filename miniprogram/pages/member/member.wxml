@@ -1,3 +1,4 @@
+<navbar title="{{navTitle || '个人数据'}}" />
 <view class="container">
   <view wx:if="{{hidden}}" class="card">
     <view class="empty">{{name}} 隐藏了详细数据</view>

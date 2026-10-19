@@ -1,10 +1,5 @@
-<view class="container" style="padding-bottom: 220rpx; padding-top: 0;">
-  <!-- 自定义导航栏：标题字号与页面 .title 一致 -->
-  <view class="custom-nav" style="height: {{statusH + navH}}px; padding-top: {{statusH}}px;">
-    <text class="custom-nav-title">我的积分局</text>
-  </view>
-  <view style="height: 24rpx;"></view>
-
+<navbar title="我的积分局" showBack="{{false}}" />
+<view class="container" style="padding-bottom: 220rpx;">
   <view wx:if="{{loading}}" class="empty">加载中…</view>
   <view wx:elif="{{list.length === 0}}" class="empty">还没有加入任何积分局\n点下方按钮创建一个吧</view>
 

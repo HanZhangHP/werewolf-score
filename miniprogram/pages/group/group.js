@@ -11,12 +11,14 @@ const CUSTOM_GROUPS = [
 
 Page({
   data: {
-    groupId: '', groupName: '', inviteCode: '',
+    groupId: '', groupName: '',
     overall: { totalGames: 0, goodWinRate: 0, wolfWinRate: 0 },
-    members: [], recentGames: [], myRank: 0, isOwner: false,
+    members: [], recentGames: [], myRank: 0, isOwner: false, isAdmin: false,
+    memberCount: 0, ownerName: '', adminNames: [], adminText: '暂无',
     sortKey: 'totalScore', sortDesc: true,
     tab: 'board',
     editingName: false, renameDraft: '',
+    showPerm: false, permRole: '', permText: '',
     // 记一场创建弹窗
     showCreate: false, boards: [], boardOptions: [], selBoardIdx: -1,
     createName: '',
@@ -39,15 +41,17 @@ Page({
     try {
       const d = await call('groupDetail', { groupId });
       const nextSeq = d.nextGameSeq || 1;
+      const adminNames = d.adminNames || [];
       this.setData({
-        groupName: d.group.name, inviteCode: d.group.inviteCode,
-        overall: d.overall, myRank: d.myRank, isOwner: d.isOwner,
+        groupName: d.group.name,
+        overall: d.overall, myRank: d.myRank, isOwner: d.isOwner, isAdmin: !!d.isAdmin,
+        memberCount: d.memberCount || 0, ownerName: d.ownerName || '',
+        adminNames, adminText: this.fmtAdminText(adminNames),
         recentGames: d.recentGames || [],
         nextGameSeq: nextSeq, nextSeqPad: String(nextSeq).padStart(2, '0'),
       });
       this.setData({ members: d.members || [] });
       this.applySort();
-      wx.setNavigationBarTitle({ title: d.group.name });
     } catch (e) { /* 已 toast */ }
   },
 
@@ -69,8 +73,40 @@ Page({
     this.setData({ members: sorted });
   },
 
-  copyCode() {
-    wx.setClipboardData({ data: this.data.inviteCode, success: () => wx.showToast({ title: '邀请码已复制', icon: 'none' }) });
+  // 管理员展示：≤2 人全列，>2 人显示前两个 + 等N人
+  fmtAdminText(names) {
+    if (!names.length) return '暂无';
+    if (names.length <= 2) return names.join('、');
+    return `${names.slice(0, 2).join('、')}等${names.length}人`;
+  },
+
+  // 问号：权限说明弹窗
+  showPerm(e) {
+    const role = e.currentTarget.dataset.role;
+    const text = role === 'owner'
+      ? '房主是积分局的最高权限：\n任命或撤销管理员\n移除成员\n记一场（创建对局）\n填写对局数据\n修改已提交/已结算的对局数据并重新计分'
+      : '管理员可以：\n记一场（创建对局）\n填写对局数据\n\n管理员不能移除成员、不能任命管理员、不能修改已结算的对局';
+    this.setData({ showPerm: true, permRole: role, permText: text });
+  },
+  closePerm() { this.setData({ showPerm: false }); },
+
+  // 房主：任命 / 撤销管理员（成员列表里点）
+  async toggleAdmin(e) {
+    const { openid, name } = e.currentTarget.dataset;
+    const isAdminNow = e.currentTarget.dataset.isadmin === true || e.currentTarget.dataset.isadmin === 'true';
+    const action = isAdminNow ? '撤销' : '任命';
+    const ok = await new Promise(resolve => {
+      wx.showModal({
+        title: `${action}管理员`, content: `确定${action}「${name}」为管理员吗？`,
+        success: r => resolve(r.confirm),
+      });
+    });
+    if (!ok) return;
+    try {
+      await call('groupSetAdmin', { groupId: this.data.groupId, targetOpenid: openid, isAdmin: !isAdminNow });
+      wx.showToast({ title: '已更新', icon: 'none' });
+      this.load();
+    } catch (err) { /* 已 toast */ }
   },
 
   // 群主改积分局名称
@@ -84,7 +120,6 @@ Page({
       await call('groupRename', { groupId: this.data.groupId, name });
       this._renameDraft = undefined;
       this.setData({ editingName: false, renameDraft: '', groupName: name });
-      wx.setNavigationBarTitle({ title: name });
       wx.showToast({ title: '已改名', icon: 'none' });
     } catch (e) { /* 已 toast */ }
   },
@@ -238,7 +273,7 @@ Page({
   onShareAppMessage() {
     return {
       title: `加入「${this.data.groupName}」一起记分`,
-      path: `/pages/join/join?code=${this.data.inviteCode}`,
+      path: `/pages/join/join?groupId=${this.data.groupId}&name=${encodeURIComponent(this.data.groupName || '')}`,
     };
   },
 });

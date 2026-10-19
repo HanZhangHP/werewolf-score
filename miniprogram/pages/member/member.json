@@ -1,1 +1,1 @@
-{"backgroundColor": "#10131c", "navigationBarTitleText": "个人数据"}
+{"backgroundColor": "#10131c", "navigationBarTitleText": "个人数据", "navigationStyle": "custom", "usingComponents": {"navbar": "/components/navbar/navbar"}}

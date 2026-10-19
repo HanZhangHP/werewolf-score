@@ -1,4 +1,4 @@
-// 云函数 gameAdminUpdate：admin 统一录入/修改对局数据
+// 云函数 gameAdminUpdate：统一录入/修改对局数据（对局事实，12 个人谁都可以填）
 // 入参：{ gameId, adminData: {
 //   winnerCamp: 'good' | 'wolf'（必填）,
 //   hunziWin?: boolean（板子含混子时必填）,
@@ -9,7 +9,7 @@
 //   wolfTubian?: boolean,       // 刀刀走神/刀刀走民（狼队开关）
 //   hitBigBrother?: boolean,    // 误刀大哥（狼队开关）
 // } }
-// 仅 game admin（创建者）可调用，且 game 须为 open 状态。每次全量替换 adminData。
+// 局内所有成员可填（谁知道谁填），game 须为 open 状态。每次全量替换 adminData。
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
@@ -28,7 +28,9 @@ exports.main = async (event) => {
     const gRes = await db.collection('games').doc(gameId).get();
     const game = gRes.data;
     if (!game) throw new Error('该局不存在');
-    if (game.createdBy !== OPENID) throw new Error('只有该局 admin 可以填写对局数据');
+    // 对局数据 12 个人谁都可以填：只要是局内成员
+    const me = await db.collection('members').where({ groupId: game.groupId, openid: OPENID }).get();
+    if (!me.data.length) throw new Error('你不是该局成员');
     if (game.status !== 'open') throw new Error('该局已锁定，无法修改');
 
     await ensureBoards(db);

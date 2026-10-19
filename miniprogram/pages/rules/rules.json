@@ -1,1 +1,1 @@
-{"backgroundColor":"#10131c","navigationBarTitleText":"积分规则"}
+{"backgroundColor": "#10131c", "navigationBarTitleText": "积分规则", "navigationStyle": "custom", "usingComponents": {"navbar": "/components/navbar/navbar"}}

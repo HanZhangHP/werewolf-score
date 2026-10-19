@@ -98,6 +98,14 @@ button::after { border: none; }
 .modal-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 0 48rpx; }
 .modal { background: #1a1f2e; border-radius: 16rpx; padding: 40rpx 32rpx; width: 100%; max-height: 80vh; overflow-y: auto; }
 .modal .mrow { font-size: 30rpx; margin-top: 16rpx; }
+/* 弹窗正文（权限说明、角色规则共用） */
+.rule-body {
+  font-size: 30rpx;
+  line-height: 1.8;
+  color: #dfe3ee;
+  white-space: pre-line;
+  padding: 8rpx 4rpx;
+}
 .pill-row { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 8rpx; }
 .pill-row .btn-ghost { padding: 12rpx 28rpx; }
 .stepper {

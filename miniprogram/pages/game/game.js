@@ -69,7 +69,7 @@ Page({
     // 管理员代填模式：asOpenid 为代填目标
     daifill: false, asOpenid: '', asName: '',
     // 点分享链接进来但还不是局成员
-    notMember: false, groupId: '', groupName: '', inviteCode: '',
+    notMember: false, groupId: '', groupName: '',
     // 视图：form（填表）/ dash（提交后的 dashboard）；daifill 代填时固定 form
     view: 'form', mySubmitted: false,
     // dashboard
@@ -109,7 +109,7 @@ Page({
       const d = await call('gameDetail', { gameId: this.data.gameId, asOpenid: this.data.asOpenid || undefined });
       // 点分享链接进来但还不是积分局成员：引导先加入
       if (d.notMember) {
-        this.setData({ notMember: true, loading: false, groupName: d.groupName, inviteCode: d.inviteCode, groupId: d.groupId, status: d.status || 'open' });
+        this.setData({ notMember: true, loading: false, groupName: d.groupName, groupId: d.groupId, status: d.status || 'open' });
         return;
       }
       const details = (d.game.scoreDetails || []).map(s => ({
@@ -157,7 +157,7 @@ Page({
         status: d.game.status,
         boardId: d.board.boardId, boardName: d.board.name, gameName: d.game.name || '', roles,
         playerCount: pc, groupId: d.game.groupId,
-        players, myEntry: formEntry, isAdmin: d.isAdmin,
+        players, myEntry: formEntry, isAdmin: d.isAdmin, canManage: !!d.canManage,
         joined: daifill || !!d.myEntry,
         daifill, asName: daifill ? d.asEntry.name : '',
         mySubmitted,
@@ -165,7 +165,7 @@ Page({
         submittedCount,
         unjoinedMembers: d.unjoinedMembers || [],
         myOpenid: (d.myEntry && d.myEntry._openid) || '',
-        canSettle: d.isAdmin && d.game.status === 'open' && submittedCount >= pc,
+        canSettle: d.canManage && d.game.status === 'open' && submittedCount >= pc,
         mvpList: d.game.mvp || [], svpList: d.game.svp || [],
         mvpText: (d.game.mvp || []).map(seatName).join('、'),
         svpText: (d.game.svp || []).map(seatName).join('、'),
@@ -179,9 +179,7 @@ Page({
         showAdBigBrother: roles.includes('小狼') && (roles.includes('机械狼') || roles.includes('石像鬼')),
         adminHint: this.adminHintText(adminData, roles),
       });
-      wx.setNavigationBarTitle({ title: daifill ? `代填 · ${d.asEntry.name}` : `${d.game.name || d.board.name}（${d.players.length}/${d.game.playerCount || 12}）` });
-      // 未加入本局时隐藏右上角原生分享，加入后才可分享
-      if (d.myEntry && !daifill) wx.showShareMenu(); else wx.hideShareMenu();
+      this.setData({ navTitle: daifill ? `代填 · ${d.asEntry.name}` : `${d.game.name || d.board.name}（${d.players.length}/${d.game.playerCount || 12}）` });
       this.initForm(formEntry, roles);
       this.initAdminForm(adminData, roles);
     } catch (e) { /* 已 toast */ }
@@ -499,6 +497,6 @@ Page({
 
   // 点分享链接进来但还不是局成员：去加入积分局（老分享链接兜底；game 分享已下线）
   goJoinGroup() {
-    wx.navigateTo({ url: `/pages/join/join?code=${this.data.inviteCode}&gameId=${this.data.gameId}` });
+    wx.navigateTo({ url: `/pages/join/join?groupId=${this.data.groupId}&gameId=${this.data.gameId}` });
   },
 });

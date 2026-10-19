@@ -1,0 +1,14 @@
+.nav-wrap { background: #141824; }
+.nav-bar { display: flex; align-items: center; }
+.nav-side { width: 90rpx; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.nav-back { font-size: 56rpx; color: #fff; line-height: 1; padding: 10rpx 24rpx; }
+.nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: 34rpx;
+  font-weight: bold;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

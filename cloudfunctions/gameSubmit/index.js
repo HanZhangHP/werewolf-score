@@ -48,7 +48,12 @@ exports.main = async (event) => {
     // 代填：仅管理员可为他人提交；目标未加入本局时自动建档
     let targetOpenid = OPENID;
     if (event.asOpenid && event.asOpenid !== OPENID) {
-      if (game.createdBy !== OPENID) throw new Error('只有管理员可以代填');
+      {
+        const grpRes = await db.collection('groups').doc(game.groupId).get().catch(() => null);
+        const grp = (grpRes && grpRes.data) || {};
+        const ok = game.createdBy === OPENID || grp.ownerOpenid === OPENID || (grp.adminOpenids || []).includes(OPENID);
+        if (!ok) throw new Error('只有该局创建者、房主或管理员可以代填');
+      }
       targetOpenid = event.asOpenid;
     }
     let idx = players.findIndex(p => p._openid === targetOpenid);

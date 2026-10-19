@@ -1,35 +1,15 @@
 // 云函数 groupCreate：创建积分局
 // 入参：{ name（局名）, memberName（创建者在局内的昵称）, avatarUrl? }
-// 昵称在局内唯一；创建者自动成为成员；返回 { groupId, inviteCode }
+// 昵称在局内唯一；创建者自动成为成员；返回 { groupId }
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
-
-const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 // 集合不存在错误（第一次创建时）：-502005 / DATABASE_COLLECTION_NOT_EXIST
 function isCollectionNotExist(e) {
   if (!e) return false;
   return e.errCode === -502005 ||
     /DATABASE_COLLECTION_NOT_EXIST/.test(String(e.message || e.errMsg || ''));
-}
-
-async function genInviteCode() {
-  const groups = db.collection('groups');
-  for (let i = 0; i < 10; i++) {
-    let code = '';
-    for (let j = 0; j < 6; j++) code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
-    let total = 0;
-    try {
-      const r = await groups.where({ inviteCode: code }).count();
-      total = r.total;
-    } catch (e) {
-      // 集合尚不存在（第一次创建积分局）→ 视为无重复；其他错误继续抛
-      if (!isCollectionNotExist(e)) throw e;
-    }
-    if (total === 0) return code;
-  }
-  throw new Error('邀请码生成失败，请重试');
 }
 
 exports.main = async (event) => {
@@ -45,9 +25,8 @@ exports.main = async (event) => {
       try { await db.createCollection(c); } catch (e) { /* 已存在，忽略 */ }
     }
 
-    const inviteCode = await genInviteCode();
     const g = await db.collection('groups').add({
-      data: { name, ownerOpenid: OPENID, inviteCode, createdAt: db.serverDate() },
+      data: { name, ownerOpenid: OPENID, adminOpenids: [], createdAt: db.serverDate() },
     });
     await db.collection('members').add({
       data: {
@@ -57,7 +36,7 @@ exports.main = async (event) => {
         isPublicDetail: true, joinedAt: db.serverDate(),
       },
     });
-    return { code: 0, data: { groupId: g._id, inviteCode } };
+    return { code: 0, data: { groupId: g._id } };
   } catch (e) {
     console.error('groupCreate 失败', e);
     return { code: 1, msg: e.message || '创建失败，请重试' };

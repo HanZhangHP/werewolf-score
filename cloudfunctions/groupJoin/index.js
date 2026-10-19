@@ -1,6 +1,7 @@
-// 云函数 groupJoin：凭邀请码加入积分局
-// 入参：{ inviteCode, memberName, avatarUrl? }
+// 云函数 groupJoin：加入积分局（分享链接直连）
+// 入参：{ groupId, memberName, avatarUrl? }
 // 昵称在局内唯一（重复则报错让换）；已在局内则直接返回 groupId（幂等）
+// inviteCode 参数已废弃（老分享链接兼容保留）
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
@@ -8,14 +9,21 @@ const db = cloud.database();
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
   try {
-    const inviteCode = (event.inviteCode || '').trim().toUpperCase();
+    const groupId = (event.groupId || '').trim();
     const memberName = (event.memberName || '').trim();
-    if (!inviteCode) throw new Error('请填写邀请码');
     if (!memberName) throw new Error('请填写你在局内的昵称');
 
-    const gRes = await db.collection('groups').where({ inviteCode }).get();
-    if (!gRes.data.length) throw new Error('邀请码不存在，请检查');
-    const group = gRes.data[0];
+    let group = null;
+    if (groupId) {
+      const gRes = await db.collection('groups').doc(groupId).get().catch(() => null);
+      if (gRes && gRes.data) group = gRes.data;
+    } else if (event.inviteCode) {
+      // 老分享链接兼容：凭邀请码找局
+      const code = String(event.inviteCode).trim().toUpperCase();
+      const gRes = await db.collection('groups').where({ inviteCode: code }).get();
+      if (gRes.data.length) group = gRes.data[0];
+    }
+    if (!group) throw new Error('积分局不存在，分享链接可能已失效');
 
     const members = db.collection('members');
     const mine = await members.where({ groupId: group._id, openid: OPENID }).get();

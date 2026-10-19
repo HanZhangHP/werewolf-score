@@ -7,11 +7,3 @@
 .role-grid .role-tab {
   margin-bottom: 16rpx;
 }
-/* 角色规则弹窗正文 */
-.rule-body {
-  font-size: 30rpx;
-  line-height: 1.8;
-  color: #dfe3ee;
-  white-space: pre-line;
-  padding: 8rpx 4rpx;
-}

@@ -20,7 +20,8 @@ exports.main = async (event) => {
     const group = grpRes.data || {};
     const isOwner = group.ownerOpenid === OPENID;
     const isCreator = game.createdBy === OPENID;
-    if (!isOwner && !isCreator) throw new Error('只有群主或建局者可以删除');
+    const isGroupAdmin = isOwner || (group.adminOpenids || []).includes(OPENID);
+    if (!isGroupAdmin && !isCreator) throw new Error('只有房主、管理员或建局者可以删除');
     await db.collection('games').doc(gameId).remove();
     return { code: 0, data: {} };
   } catch (e) {

@@ -55,6 +55,8 @@ exports.main = async (event) => {
       form: (formMap[m.openid] || []).reverse().join(''), // 左旧右新：最右边是最近一场
       isPublicDetail: !!m.isPublicDetail,
       isMe: m.openid === OPENID,
+      isOwnerMember: m.openid === group.ownerOpenid,
+      isAdminMember: adminOpenids.includes(m.openid),
       targetOpenid: m.openid,
       rank: i + 1,
     }));
@@ -97,15 +99,27 @@ exports.main = async (event) => {
         };
       });
 
+    const adminOpenids = group.adminOpenids || [];
+    const isOwner = group.ownerOpenid === OPENID;
+    const isAdmin = isOwner || adminOpenids.includes(OPENID);
+    const ownerMember = members.find(m => m.openid === group.ownerOpenid);
+    const adminNames = adminOpenids
+      .map(oid => { const m = members.find(x => x.openid === oid); return m ? m.name : ''; })
+      .filter(Boolean);
+
     return {
       code: 0,
       data: {
-        group: { groupId, name: group.name, inviteCode: group.inviteCode },
+        group: { groupId, name: group.name },
         overall, members: membersOut,
         myRank: membersOut.findIndex(m => m.isMe) + 1,
         recentGames,
         nextGameSeq: (group.gameSeq || 0) + 1, // 创建弹窗默认对局名用
-        isOwner: group.ownerOpenid === OPENID,
+        isOwner,
+        isAdmin, // 房主或管理员：可见"记一场"
+        ownerName: ownerMember ? ownerMember.name : '',
+        adminNames, // 管理员昵称列表（不含房主）
+        memberCount: members.length,
       },
     };
   } catch (e) {

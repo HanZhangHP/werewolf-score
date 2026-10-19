@@ -1,3 +1,4 @@
+<navbar title="{{groupName || '积分榜'}}" />
 <view class="container">
   <!-- 局信息 -->
   <view class="card">
@@ -16,9 +17,16 @@
             <view class="btn-small btn-ghost" style="flex: 1; margin-left: 8rpx;" bindtap="cancelRename">取消</view>
           </view>
         </block>
-        <view class="subtitle" style="margin-top: 8rpx;">邀请码：<text class="accent">{{inviteCode}}</text>（点复制分享给朋友）</view>
+        <view class="info-line"><text class="muted">成员：</text>{{memberCount}} 人</view>
+        <view class="info-line">
+          <text class="muted">房主：</text>{{ownerName}}
+          <text class="q-mark" bindtap="showPerm" data-role="owner">?</text>
+        </view>
+        <view class="info-line">
+          <text class="muted">管理员：</text>{{adminText}}
+          <text class="q-mark" bindtap="showPerm" data-role="admin">?</text>
+        </view>
       </view>
-      <view class="btn-small btn-ghost" style="margin-left: 12rpx;" bindtap="copyCode">复制</view>
     </view>
     <view class="divider"></view>
     <view class="between">
@@ -49,11 +57,12 @@
       <view class="col" style="flex: 1.4;">近况</view>
       <view class="col" style="flex: 1.4;">个人数据</view>
     </view>
-    <view wx:if="{{members.length === 0}}" class="empty">还没有成员，快分享邀请码叫朋友来吧</view>
+    <view wx:if="{{members.length === 0}}" class="empty">还没有成员，快把积分局分享给朋友吧</view>
     <view class="table-row" wx:for="{{members}}" wx:key="name" wx:for-index="idx">
       <view class="col" style="flex: 0.6;">{{idx + 1}}</view>
       <view class="col col-left" style="flex: 1.6;">
         {{item.name}}
+        <text wx:if="{{isOwner && !item.isMe && !item.isOwnerMember}}" class="muted" style="font-size: 22rpx;" bindtap="toggleAdmin" data-openid="{{item.targetOpenid}}" data-name="{{item.name}}" data-isadmin="{{item.isAdminMember}}">{{item.isAdminMember ? ' ·撤管' : ' ·设管'}}</text>
         <text wx:if="{{isOwner && !item.isMe}}" class="muted" style="font-size: 22rpx;" bindtap="removeMember" data-openid="{{item.targetOpenid}}" data-name="{{item.name}}"> ·移除</text>
       </view>
       <view class="col accent" style="font-weight: bold;">{{item.totalScore}}</view>
@@ -93,13 +102,13 @@
           MVP:{{item.mvpText || '无'}} SVP:{{item.svpText || '无'}}
         </view>
       </block>
-      <text wx:if="{{isOwner && item.status === 'open'}}" class="col" style="flex: 0.8; color: #ff7b7b; font-size: 24rpx;" catchtap="deleteGame" data-id="{{item.gameId}}" data-name="{{item.name || item.boardName}}">删除</text>
+      <text wx:if="{{isAdmin && item.status === 'open'}}" class="col" style="flex: 0.8; color: #ff7b7b; font-size: 24rpx;" catchtap="deleteGame" data-id="{{item.gameId}}" data-name="{{item.name || item.boardName}}">删除</text>
       <view class="col muted" style="flex: 0.6;">›</view>
     </view>
   </view>
   </block>
 
-  <view class="btn" bindtap="recordGame">记一场</view>
+  <view wx:if="{{isAdmin}}" class="btn" bindtap="recordGame">记一场</view>
   <button class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享邀请朋友</button>
 
   <!-- 记一场：创建弹窗 -->
@@ -148,6 +157,15 @@
         <view class="btn-ghost" style="flex: 1; margin-right: 12rpx; margin-top: 0; text-align: center;" bindtap="onCustomCancel">取消</view>
         <view class="btn" style="flex: 1; margin-left: 12rpx; margin-top: 0; text-align: center;" bindtap="onCustomConfirm">确定</view>
       </view>
+    </view>
+  </view>
+
+  <!-- 权限说明弹窗 -->
+  <view wx:if="{{showPerm}}" class="modal-mask" bindtap="closePerm">
+    <view class="modal" catchtap="noop">
+      <view class="title">{{permRole === 'owner' ? '房主权限' : '管理员权限'}}</view>
+      <view class="rule-body" style="white-space: pre-line;">{{permText}}</view>
+      <view class="btn" style="margin-top: 24rpx;" bindtap="closePerm">知道了</view>
     </view>
   </view>
 </view>

@@ -15,7 +15,13 @@ exports.main = async (event) => {
     const gRes = await db.collection('games').doc(gameId).get();
     const game = gRes.data;
     if (!game) throw new Error('该局不存在');
-    if (game.createdBy !== OPENID) throw new Error('只有该局 admin 可以操作');
+    if (game.createdBy !== OPENID) {
+      // 创建者，或群房主/管理员
+      const grpRes = await db.collection('groups').doc(game.groupId).get().catch(() => null);
+      const grp = (grpRes && grpRes.data) || {};
+      const ok = grp.ownerOpenid === OPENID || (grp.adminOpenids || []).includes(OPENID);
+      if (!ok) throw new Error('只有该局创建者、房主或管理员可以操作');
+    }
     if (game.status !== 'open') throw new Error('该局已锁定，无法修改');
     await db.collection('games').doc(gameId).update({ data: { name } });
     return { code: 0, data: {} };

@@ -1,1 +1,1 @@
-{"backgroundColor": "#10131c", "enablePullDownRefresh": true, "navigationBarTitleText": "积分榜", "usingComponents": {"dropdown": "/components/dropdown/dropdown"}}
+{"backgroundColor": "#10131c", "enablePullDownRefresh": true, "navigationBarTitleText": "积分榜", "usingComponents": {"dropdown": "/components/dropdown/dropdown", "navbar": "/components/navbar/navbar"}, "navigationStyle": "custom"}

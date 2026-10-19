@@ -6,18 +6,9 @@ const { call } = require('../../utils/api');
 const REMOVED_KEY = 'hiddenGroups';
 
 Page({
-  data: { list: [], loading: true, statusH: 0, navH: 44 },
+  data: { list: [], loading: true },
 
   onLoad() {
-    // 自定义导航栏高度：状态栏 + 胶囊对齐的标题栏
-    try {
-      const sys = wx.getSystemInfoSync();
-      const menu = wx.getMenuButtonBoundingClientRect();
-      this.setData({
-        statusH: sys.statusBarHeight || 0,
-        navH: (menu.top - sys.statusBarHeight) * 2 + menu.height,
-      });
-    } catch (e) { /* 用默认值 */ }
     this.load();
   },
 
@@ -88,7 +79,7 @@ Page({
   },
 
   // 删除：只从本机列表拿掉（局本身还在，别人不受影响；左滑点即删，不刷新）
-  // 误删后点该局的旧分享链接/邀请码重新加入即可恢复显示
+  // 误删后点该局的旧分享链接重新加入即可恢复显示
   deleteGroup(e) {
     const { id } = e.currentTarget.dataset;
     const removed = this.getRemoved();

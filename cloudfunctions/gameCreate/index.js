@@ -16,6 +16,12 @@ exports.main = async (event) => {
     if (!groupId) throw new Error('缺少 groupId');
     const me = await db.collection('members').where({ groupId, openid: OPENID }).get();
     if (!me.data.length) throw new Error('你不是该局成员');
+    // 只有房主/管理员可以记一场（创建对局）
+    const grpRes = await db.collection('groups').doc(groupId).get();
+    const grp = grpRes.data || {};
+    const isOwner = grp.ownerOpenid === OPENID;
+    const isAdmin = isOwner || (grp.adminOpenids || []).includes(OPENID);
+    if (!isAdmin) throw new Error('只有房主或管理员可以记一场');
 
     await ensureBoards(db);
 

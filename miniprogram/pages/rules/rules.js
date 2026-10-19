@@ -29,7 +29,7 @@ Page({
     this.setData({
       showPopup: true,
       popupRole: r.role,
-      popupRules: r.rules || '无特殊积分规则，按通用规则计分',
+      popupRules: r.rules || '该角色无特殊积分规则',
     });
   },
   closePopup() { this.setData({ showPopup: false }); },

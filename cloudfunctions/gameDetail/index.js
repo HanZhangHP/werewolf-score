@@ -20,12 +20,12 @@ exports.main = async (event) => {
       .where({ groupId: game.groupId, openid: OPENID }).get();
     // 非局成员（比如点了分享链接但还没加入积分局）：不抛错，返回引导信息
     if (!me.data.length) {
-      let gName = '', gCode = '';
+      let gName = '';
       try {
         const g = await db.collection('groups').doc(game.groupId).get();
-        gName = g.data.name || ''; gCode = g.data.inviteCode || '';
+        gName = g.data.name || '';
       } catch (e) { /* 忽略 */ }
-      return { code: 0, notMember: true, groupId: game.groupId, groupName: gName, inviteCode: gCode, status: game.status };
+      return { code: 0, notMember: true, groupId: game.groupId, groupName: gName, status: game.status };
     }
 
     // 全体局成员：admin 代填未加入名单从这里派生
@@ -53,10 +53,17 @@ exports.main = async (event) => {
     });
     const myEntry = (game.players || []).find(p => p._openid === OPENID) || null;
     const isAdmin = game.createdBy === OPENID;
+    // 能管理本局：创建者，或群房主/管理员（代填、结算）
+    let canManage = isAdmin;
+    try {
+      const grpRes = await db.collection('groups').doc(game.groupId).get();
+      const grp = (grpRes && grpRes.data) || {};
+      if (grp.ownerOpenid === OPENID || (grp.adminOpenids || []).includes(OPENID)) canManage = true;
+    } catch (e) { /* 忽略 */ }
     // 管理员代填：返回目标成员的完整记录（含其 MVP/SVP 投票对象，用于回填表单）
     // 目标未加入本局时返回占位（name 取自 members 表），代填提交时自动建档
     let asEntry = null;
-    if (event.asOpenid && isAdmin) {
+    if (event.asOpenid && canManage) {
       asEntry = (game.players || []).find(p => p._openid === event.asOpenid) || null;
       if (!asEntry) {
         const mRes = await db.collection('members')
@@ -66,9 +73,9 @@ exports.main = async (event) => {
         }
       }
     }
-    // 未加入本局的成员名单（admin 代填用）
+    // 未加入本局的成员名单（代填用）
     let unjoinedMembers = [];
-    if (isAdmin && game.status === 'open') {
+    if (canManage && game.status === 'open') {
       unjoinedMembers = allM.data
         .filter(m => !inGameSet.has(m.openid))
         .map(m => ({ openid: m.openid, name: m.name }));
@@ -91,6 +98,7 @@ exports.main = async (event) => {
         },
         players, myEntry, asEntry, unjoinedMembers,
         isAdmin: game.createdBy === OPENID,
+        canManage, // 创建者或群房主/管理员：可代填、可结算
       },
     };
   } catch (e) {

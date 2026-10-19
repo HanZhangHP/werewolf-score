@@ -30,7 +30,7 @@ Page({
       const d = await call('memberDetail', { groupId: this.data.groupId, targetOpenid: this.data.targetOpenid });
       if (d.hidden) {
         this.setData({ hidden: true, name: d.name });
-        wx.setNavigationBarTitle({ title: '详细数据' });
+        this.setData({ navTitle: '详细数据' });
         return;
       }
       this.setData({
@@ -45,7 +45,7 @@ Page({
         })),
         selIdx: 0,
       });
-      wx.setNavigationBarTitle({ title: `${d.name} 的数据` });
+      this.setData({ navTitle: `${d.name} 的数据` });
     } catch (e) { /* 已弹窗 */ }
   },
 

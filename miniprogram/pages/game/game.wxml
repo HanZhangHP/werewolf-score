@@ -41,8 +41,8 @@
 
   <!-- 加入后才展示 -->
   <block wx:if="{{joined && status === 'open'}}">
-    <!-- admin：对局名称（代填模式不显示） -->
-    <view class="card" wx:if="{{isAdmin && !daifill}}">
+    <!-- 对局名称（代填模式不显示）：创建者或群房主/管理员可改 -->
+    <view class="card" wx:if="{{canManage && !daifill}}">
       <view class="title">对局名称</view>
       <block wx:if="{{!editingName}}">
         <view class="between">
@@ -59,11 +59,11 @@
       </block>
     </view>
 
-    <!-- admin：对局数据（统一录入本局计分信息，仅 admin 可见） -->
-    <view class="card" wx:if="{{isAdmin && !daifill && status === 'open'}}">
+    <!-- 对局数据：统一录入本局计分信息，局内成员谁都可以填 -->
+    <view class="card" wx:if="{{!notMember && !daifill && status === 'open'}}">
       <view class="between" bindtap="toggleAdminForm">
         <view>
-          <view class="title" style="margin: 0;">对局数据<text class="muted" style="font-weight: normal; font-size: 24rpx;">（仅管理员）</text></view>
+          <view class="title" style="margin: 0;">对局数据</view>
           <view class="subtitle">{{adminHint}}</view>
         </view>
         <view class="btn-ghost btn-small" style="flex-shrink: 0;">{{showAdminForm ? '收起 ▲' : '填写 ▼'}}</view>
@@ -160,11 +160,11 @@
             <text wx:else class="muted"> · 待提交</text>
           </view>
           <view wx:if="{{item._openid === myOpenid}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goEdit">修改</view>
-          <view wx:elif="{{isAdmin}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goDaifill" data-openid="{{item._openid}}">{{item.submitted ? '修改' : '代填'}}</view>
+          <view wx:elif="{{canManage}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goDaifill" data-openid="{{item._openid}}">{{item.submitted ? '修改' : '代填'}}</view>
         </view>
       </view>
-      <!-- admin 结算：全员齐后可点 -->
-      <view class="card" wx:if="{{isAdmin}}">
+      <!-- 结算：全员齐后可点（创建者或群房主/管理员） -->
+      <view class="card" wx:if="{{canManage}}">
         <view class="btn {{canSettle ? '' : 'btn-disabled'}}" bindtap="onSettle">结算</view>
         <block wx:if="{{unjoinedMembers.length > 0}}">
           <view class="btn-ghost" bindtap="toggleUnjoined">代填（{{unjoinedMembers.length}} 人未加入本局）{{showUnjoined ? ' ▲' : ' ▼'}}</view>
