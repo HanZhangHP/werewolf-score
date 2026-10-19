@@ -123,15 +123,12 @@
       </block>
     </view>
 
-    <!-- 填写本局数据（玩家只填身份/座位号/MVP/SVP） -->
+    <!-- 填写本局数据（点座位格进来，座位号自动带入，只填身份/MVP/SVP） -->
     <view class="card form-card" wx:if="{{view === 'form' || daifill}}">
-      <view class="title">{{daifill ? '代填 · ' + asName : (mySubmitted ? '修改本局数据' : '填写本局数据')}}</view>
+      <view class="title">{{daifill ? '代填 · ' + asName : (mySubmitted ? '修改本局数据' : '填写本局数据')}}<text class="muted" style="font-weight: normal; font-size: 26rpx;" wx:if="{{seatIdx >= 0}}"> · {{seatIdx + 1}}号座位</text></view>
 
       <text class="label">我的身份</text>
       <dropdown class="dd" name="role" options="{{roles}}" value="{{roleIdx}}" placeholder="请选择身份" bind:change="onRoleChange" bind:open="onDdOpen" />
-
-      <text class="label">座位号</text>
-      <dropdown class="dd" name="seat" options="{{seatOptions}}" value="{{seatIdx}}" placeholder="请选择座位号" bind:change="onSeatChange" bind:open="onDdOpen" />
 
       <text class="label">MVP 投票（选填，投座位号）</text>
       <dropdown class="dd" name="mvpSeat" options="{{seatOptions}}" value="{{mvpSeatIdx}}" placeholder="不选" bind:change="onMvpSeatChange" bind:open="onDdOpen" />
@@ -148,19 +145,16 @@
     <block wx:elif="{{view === 'dash'}}">
       <view class="card">
         <view class="title" style="margin: 0;">个人数据提交详情（{{submittedCount}}/{{playerCount}}）</view>
+        <view class="subtitle">点自己的座位格填写/修改；绿色为已提交</view>
       </view>
       <view class="card">
-        <view class="srow between" wx:for="{{players}}" wx:key="name">
-          <view style="flex: 1;">
-            <text class="sname"><text wx:if="{{item.seat}}">{{item.seat}}号 · </text>{{item.name}}</text>
-            <block wx:if="{{item.submitted}}">
-              <text class="muted"> · {{item.role}}</text>
-              <text class="muted"> · {{item.oneLine}}</text>
-            </block>
-            <text wx:else class="muted"> · 待提交</text>
+        <view class="seat-grid">
+          <view wx:for="{{seatGrid}}" wx:key="seat" class="seat-cell {{item.submitted ? 'seat-done' : ''}} {{item.isMine ? 'seat-mine' : ''}}" bindtap="onSeatTap" data-seat="{{item.seat}}">
+            <text class="seat-num">{{item.seat}}号</text>
+            <text wx:if="{{item.submitted}}" class="seat-role">{{item.role}}</text>
+            <text wx:if="{{item.name}}" class="seat-name">{{item.name}}</text>
+            <text wx:if="{{item.submitted}}" class="seat-badge">✓ 已提交</text>
           </view>
-          <view wx:if="{{item._openid === myOpenid}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goEdit">修改</view>
-          <view wx:elif="{{canManage}}" class="btn-small btn-ghost" style="margin-left: 16rpx; flex-shrink: 0;" bindtap="goDaifill" data-openid="{{item._openid}}">{{item.submitted ? '修改' : '代填'}}</view>
         </view>
       </view>
       <!-- 结算：全员齐后可点（创建者或群房主/管理员） -->

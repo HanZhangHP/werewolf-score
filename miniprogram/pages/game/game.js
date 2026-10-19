@@ -59,7 +59,7 @@ Page({
     // 视图：form（填表）/ dash（提交后的 dashboard）；daifill 代填时固定 form
     view: 'form', mySubmitted: false,
     // dashboard
-    submittedCount: 0, unjoinedMembers: [], showUnjoined: false, myOpenid: '',
+    submittedCount: 0, seatGrid: [], unjoinedMembers: [], showUnjoined: false, myOpenid: '',
     canSettle: false, reveal: null, showSettleModal: false,
     // 玩家表单（只填身份/座位号/MVP/SVP）
     roleIdx: -1,
@@ -124,6 +124,19 @@ Page({
       const submittedCount = players.filter(p => p.submitted).length;
       const pc = d.game.playerCount || 12;
       const roles = d.board.roles || [];
+      // 座位格：1..N，每个格关联已提交该座位的玩家（若有）
+      const seatGrid = [];
+      for (let s = 1; s <= pc; s++) {
+        const pl = players.find(p => p.seat === s);
+        seatGrid.push({
+          seat: s,
+          name: pl ? pl.name : '',
+          role: pl && pl.submitted ? pl.role : '',
+          submitted: !!(pl && pl.submitted),
+          openid: pl ? pl._openid : '',
+          isMine: !!(pl && pl._openid === ((d.myEntry && d.myEntry._openid) || '')),
+        });
+      }
       // admin 对局数据表单：按板子角色过滤字段
       const adminFieldList = ADMIN_FIELDS.filter(f => roles.includes(f.role));
       // MVP/SVP 按座位号展示：N号 名字
@@ -141,6 +154,7 @@ Page({
         mySubmitted,
         view: daifill ? 'form' : (mySubmitted ? 'dash' : 'form'),
         submittedCount,
+        seatGrid,
         unjoinedMembers: d.unjoinedMembers || [],
         myOpenid: (d.myEntry && d.myEntry._openid) || '',
         canSettle: d.canManage && d.game.status === 'open' && submittedCount >= pc,
@@ -284,7 +298,6 @@ Page({
 
   // ---- 玩家表单（只填身份/座位号/MVP/SVP）----
   onRoleChange(e) { this.setData({ roleIdx: +e.detail.value }); },
-  onSeatChange(e) { this.setData({ seatIdx: +e.detail.value }); },
   onMvpSeatChange(e) { this.setData({ mvpSeatIdx: +e.detail.value }); },
   onSvpSeatChange(e) { this.setData({ svpSeatIdx: +e.detail.value }); },
 
@@ -433,8 +446,39 @@ Page({
     } catch (e) { /* 已 toast */ return false; }
   },
 
-  // ---- dashboard ----
-  // 自己行内的"修改"：切回表单（表单用已提交数据回填）
+  // ---- 座位格 ----
+  // 点座位：管理员可点任意格代填/改；普通玩家只能点自己的格（提交后锁定）或空位（未提交时）
+  onSeatTap(e) {
+    const seat = +e.currentTarget.dataset.seat;
+    const grid = this.data.seatGrid || [];
+    const cell = grid.find(x => x.seat === seat);
+    if (!cell) return;
+    const mySeat = grid.find(x => x.isMine);
+    if (this.data.canManage) {
+      // 管理员：有人的格→代填/改那个人；空格→代填（需先选人？暂按空位处理，seat 预填）
+      if (cell.openid) {
+        this.goDaifill({ currentTarget: { dataset: { openid: cell.openid } } });
+      } else {
+        // 空位代填：先选未加入成员？简化：提示先让成员加入
+        wx.showToast({ title: '空位：请成员先加入本局', icon: 'none' });
+      }
+      return;
+    }
+    if (cell.isMine) { this.goEdit(); return; }
+    if (mySeat) {
+      wx.showToast({ title: `你已在 ${mySeat.seat} 号`, icon: 'none' });
+      return;
+    }
+    if (!cell.openid) {
+      // 空位：进表单，座位号预填
+      this.setData({ view: 'form', seatIdx: seat - 1 });
+      this.initForm(this.data.myEntry, this.data.roles);
+      // 保持座位号为点的格
+      this.setData({ seatIdx: seat - 1 });
+      return;
+    }
+    wx.showToast({ title: `这是 ${cell.name} 的座位`, icon: 'none' });
+  },
   goEdit() {
     this.initForm(this.data.myEntry, this.data.roles);
     this.setData({ view: 'form' });

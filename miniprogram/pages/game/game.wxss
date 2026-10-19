@@ -19,3 +19,24 @@ radio-group label, .card label { font-size: 32rpx; }
 /* 对局数据只读展示：流式紧凑，短项并排 */
 .ad-display { display: flex; flex-wrap: wrap; margin-top: 8rpx; }
 .ad-item { font-size: 28rpx; margin: 0 28rpx 10rpx 0; line-height: 1.5; }
+/* 座位格：4 列网格 */
+.seat-grid { display: flex; flex-wrap: wrap; margin: -8rpx; }
+.seat-cell {
+  position: relative;
+  width: calc(25% - 16rpx); margin: 8rpx;
+  min-height: 140rpx;
+  background: #1a1f2e; border-radius: 12rpx;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 12rpx 8rpx;
+}
+.seat-num { font-size: 24rpx; color: #8a8f9e; position: absolute; top: 8rpx; left: 10rpx; }
+.seat-role { font-size: 30rpx; font-weight: bold; color: #fff; margin-top: 8rpx; }
+.seat-name { font-size: 22rpx; color: #8a8f9e; margin-top: 4rpx; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seat-badge {
+  position: absolute; bottom: 8rpx; right: 8rpx;
+  font-size: 18rpx; color: #fff;
+  background: #1d7a3a; border-radius: 20rpx; padding: 2rpx 10rpx;
+}
+.seat-done { border: 2rpx solid #1d7a3a; }
+.seat-mine { border: 2rpx solid #e8b64c; }
+.seat-done.seat-mine { border: 2rpx solid #e8b64c; }
