@@ -1,14 +1,14 @@
 /* 个人页样式复用全局 */
 /* 资料头：头像 + 昵称 */
-.profile { display: flex; align-items: center; justify-content: flex-start; }
-.profile-avatar { width: 128rpx; height: 128rpx; border-radius: 50%; border: 4rpx solid #e8b64c; margin-right: 28rpx; flex-shrink: 0; background: #2a2f42; }
+.profile { display: flex; align-items: center; }
+.profile-avatar { width: 128rpx; height: 128rpx; border-radius: 50%; border: 4rpx solid #e8b64c; background: #2a2f42; flex-shrink: 0; }
 .profile-avatar-empty { display: flex; align-items: center; justify-content: center; font-size: 52rpx; font-weight: bold; color: #e8b64c; }
-.profile-name { font-size: 38rpx; font-weight: bold; margin-bottom: 8rpx; }
-.profile-info { flex: 1; min-width: 0; text-align: left; }
+.profile-name { font-size: 38rpx; font-weight: bold; margin-bottom: 8rpx; text-align: left; }
+.profile-info { margin-left: 20rpx; text-align: left; }
 .motto-action { color: #e8b64c; font-size: 24rpx; margin-top: 8rpx; }
 .motto-input { margin-top: 12rpx; min-height: 80rpx; font-size: 28rpx; }
 /* 本人点头像更换：去掉 button 默认样式；定死128rpx，badge 贴圆头像右下角 */
-.avatar-btn { width: 128rpx; height: 128rpx; flex: 0 0 auto; margin: 0 20rpx 0 0; padding: 0; background: transparent; border: 0; line-height: 1; }
+.avatar-btn { width: 128rpx; height: 128rpx; flex: 0 0 auto; margin: 0; padding: 0; background: transparent; border: 0; line-height: 1; }
 .avatar-btn::after { border: 0; }
 .avatar-wrap { position: relative; width: 128rpx; height: 128rpx; }
 .avatar-wrap .profile-avatar { margin-right: 0; }
