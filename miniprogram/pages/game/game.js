@@ -445,7 +445,11 @@ Page({
   // admin 代填：本页内切代填模式（不再跳页面）
   goDaifill(e) {
     const { openid } = e.currentTarget.dataset;
-    this.setData({ daifill: true, asOpenid: openid, showUnjoined: false, view: 'form' });
+    // 先清空表单，避免残留上次的选择（如平民）
+    this.setData({
+      daifill: true, asOpenid: openid, showUnjoined: false, view: 'form',
+      roleIdx: -1, seatIdx: -1, mvpSeatIdx: -1, svpSeatIdx: 0,
+    });
     this.load(false);
   },
   // 代填模式取消：回 dashboard/表单（按自己是否已提交）
