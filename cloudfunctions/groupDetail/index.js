@@ -83,11 +83,10 @@ exports.main = async (event) => {
     boardsRes.data.forEach(b => { boardNameMap[b.boardId] = b.name; });
 
     // 全部对局（含进行中）：recentGames 改走"所有对局"（overall 统计仍只看已结算）
+    // 注意：必须在 DB 层按 date 倒序，否则默认 100 条上限会截掉最新的
     const allGamesForList = await safeGet(db.collection('games')
-      .where({ groupId }));
+      .where({ groupId }).orderBy('date', 'desc').limit(50));
     const recentGames = allGamesForList.data
-      .sort((a, b) => new Date(b.date) - new Date(a.date))
-      .slice(0, 20)
       .map(x => {
         const ps = x.players || [];
         return {

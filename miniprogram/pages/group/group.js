@@ -148,6 +148,8 @@ Page({
     });
   },
   closeCreate() { this.setData({ showCreate: false }); },
+  // 创建弹窗：对局名输入
+  onCreateNameInput(e) { this._createName = e.detail.value; },
 
   // 创建弹窗：选板子（下拉）；最后一个选项是自定义板子
   onCreateBoard(e) {
