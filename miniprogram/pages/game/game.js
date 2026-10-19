@@ -447,7 +447,10 @@ Page({
   // 对局数据独立保存按钮
   async saveAdminData() {
     const ok = await this.saveAdminDataImpl();
-    if (ok) wx.showToast({ title: '对局数据已保存', icon: 'success' });
+    if (ok) {
+      await this.load(false); // 刷新，切换到只读展示（跟普通玩家看到的一样）
+      wx.showToast({ title: '对局数据已保存', icon: 'success' });
+    }
   },
 
   // 对局数据收起/展开（默认展开）
