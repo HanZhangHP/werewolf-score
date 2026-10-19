@@ -72,7 +72,7 @@ Page({
     joinName: '', joining: false, // 非成员一键加入：昵称 + 进行中状态
     // ---- admin 对局数据（局内成员谁都可以填）----
     adminData: null,
-    adminDataDone: false, editingAdmin: false, adminDisplay: [],
+    adminDataDone: false, editingAdmin: false, adminDisplay: [], adminExpanded: true,
     adWinnerCamp: '', adHunziWin: null,
     adFirstBlood: false, adTubian: false, adBigBrother: false,
     adMechIdx: -1,
@@ -321,11 +321,6 @@ Page({
     const role = this.curRole();
     if (!role) return wx.showToast({ title: '请选择你的身份', icon: 'none' });
     if (d.seatIdx < 0) return wx.showToast({ title: '请选择座位号', icon: 'none' });
-    // 管理员：先静默保存对局数据（失败则中断，不提交个人数据）
-    if (d.canManage) {
-      const ok = await this.saveAdminDataImpl();
-      if (!ok) return;
-    }
     const payload = {
       gameId: d.gameId, role,
       seat: d.seatIdx + 1,
@@ -415,8 +410,7 @@ Page({
   onAdBigBrother(e) { this.setData({ adBigBrother: (e.detail.value || []).includes('bb') }); },
 
   // 对局数据保存实现（静默返回成功与否；随个人提交一起调用）
-  async saveAdminDataImpl() {
-    const d = this.data;
+  async saveAdminDataImpl() {    const d = this.data;
     if (d.adWinnerCamp !== 'good' && d.adWinnerCamp !== 'wolf') {
       wx.showToast({ title: '请选择获胜阵营', icon: 'none' });
       return false;
@@ -448,6 +442,17 @@ Page({
       this.setData({ editingAdmin: false });
       return true;
     } catch (e) { /* 已 toast */ return false; }
+  },
+
+  // 对局数据独立保存按钮
+  async saveAdminData() {
+    const ok = await this.saveAdminDataImpl();
+    if (ok) wx.showToast({ title: '对局数据已保存', icon: 'success' });
+  },
+
+  // 对局数据收起/展开（默认展开）
+  toggleAdminExpanded() {
+    this.setData({ adminExpanded: !this.data.adminExpanded });
   },
 
   // ---- 座位格 ----
