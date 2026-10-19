@@ -45,6 +45,9 @@ page {
 .btn-small { padding: 12rpx 24rpx; font-size: 26rpx; margin-top: 0; }
 /* 选项选中态：金底深色字（btn-ghost 默认金字透明底，选中必须明显区分） */
 .btn-ghost.pill-sel { background: #e8b64c; color: #14161d; font-weight: 700; }
+/* 原生 <button> 套 btn 样式时：去掉微信默认边框并占满整行 */
+button.btn, button.btn-ghost { width: 100%; box-sizing: border-box; }
+button::after { border: none; }
 
 .input {
   background: #0d1017;
