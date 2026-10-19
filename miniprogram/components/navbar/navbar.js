@@ -17,7 +17,14 @@ Component({
   },
   methods: {
     goBack() {
-      if (this.data.backUrl) { wx.reLaunch({ url: this.data.backUrl }); return; }
+      const backUrl = this.data.backUrl || '';
+      // back:xxx → navigateBack 无闪屏，并让目标页切到指定 tab
+      if (backUrl.startsWith('back:')) {
+        try { wx.setStorageSync('backTab', backUrl.slice(5)); } catch (e) {}
+        wx.navigateBack();
+        return;
+      }
+      if (backUrl) { wx.reLaunch({ url: backUrl }); return; }
       const pages = getCurrentPages();
       if (pages.length > 1) wx.navigateBack();
       else wx.reLaunch({ url: '/pages/index/index' });

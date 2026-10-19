@@ -34,7 +34,14 @@ Page({
   switchTab(e) { this.setData({ tab: e.currentTarget.dataset.tab }); },
 
   onLoad(options) { this.setData({ groupId: options.groupId, tab: options.tab || 'board' }); this.load(); },
-  // 注意：onShow 不自动刷新，回来只看缓存；要最新数据就下拉刷新
+  // 注意：onShow 不自动刷新数据（回来只看缓存，下拉刷新才 reload）；
+  // 只处理从对局页返回时的 tab 切换（无闪屏 navigateBack 方案）
+  onShow() {
+    try {
+      const tab = wx.getStorageSync('backTab');
+      if (tab) { wx.removeStorageSync('backTab'); this.setData({ tab }); }
+    } catch (e) {}
+  },
   onPullDownRefresh() { this.load().finally(() => wx.stopPullDownRefresh()); },
   // 所有对局：加载更多（分页）
   async loadMoreGames() {

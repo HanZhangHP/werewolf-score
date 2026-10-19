@@ -14,9 +14,9 @@ const KNIGHT_TEXT = { hitWolf: '命中狼人', miss: '未命中' };
 // admin 对局数据：按板子角色动态生成的计分字段
 const ADMIN_FIELDS = [
   { role: '女巫', key: 'poison', type: 'radio', ui: 'btn3', field: 'poisonResult',
-    options: [['hitWolf', '+0.5（毒杀狼）'], ['hitGod', '-0.5（毒杀神）'], ['none', '+0（盲毒/毒平民/未开毒）']] },
+    options: [['hitWolf', '+0.5（毒杀狼）'], ['hitGod', '-0.5（毒杀神）'], ['none', '+0（其他）']] },
   { role: '猎人', key: 'hunter', type: 'radio', ui: 'btn3', field: 'hunterResult',
-    options: [['hitWolf', '+0.5（枪杀狼）'], ['hitGod', '-0.5（枪杀神）'], ['none', '+0（盲枪/枪平民/未开枪）']] },
+    options: [['hitWolf', '+0.5（枪杀狼）'], ['hitGod', '-0.5（枪杀神）'], ['none', '+0（其他）']] },
   { role: '守卫', key: 'shield', type: 'number', field: 'shieldHits', placeholder: '守中几次' },
   { role: '骑士', key: 'knight', type: 'radio', ui: 'btn3', field: 'knightResult',
     options: [['hitWolf', '+0.5（命中狼人）'], ['miss', '-0.5（未命中）']] },
@@ -69,8 +69,7 @@ Page({
     mechLearns: MECH_LEARNS,
     joinName: '', joining: false, // 非成员一键加入：昵称 + 进行中状态
     // ---- admin 对局数据（局内成员谁都可以填）----
-    adminData: null, savingAdmin: false,
-    adminData: null, savingAdmin: false,
+    adminData: null,
     adminDataDone: false, editingAdmin: false, adminDisplay: [],
     adWinnerCamp: '', adHunziWin: null,
     adFirstBlood: false, adTubian: false, adBigBrother: false,
@@ -305,6 +304,11 @@ Page({
     const role = this.curRole();
     if (!role) return wx.showToast({ title: '请选择你的身份', icon: 'none' });
     if (d.seatIdx < 0) return wx.showToast({ title: '请选择座位号', icon: 'none' });
+    // 管理员：先静默保存对局数据（失败则中断，不提交个人数据）
+    if (d.canManage) {
+      const ok = await this.saveAdminDataImpl();
+      if (!ok) return;
+    }
     const payload = {
       gameId: d.gameId, role,
       seat: d.seatIdx + 1,
@@ -329,8 +333,12 @@ Page({
   },
 
   // ---- admin 对局数据（局内成员谁都可以填）----
-  // 已填完后 canManage 点修改进编辑态；取消则回只读
-  editAdminData() { this.setData({ editingAdmin: true }); },
+  // 已填完后 canManage 点修改进编辑态；切到表单视图以便用提交按钮保存
+  editAdminData() {
+    const patch = { editingAdmin: true };
+    if (this.data.view === 'dash') patch.view = 'form';
+    this.setData(patch);
+  },
   cancelEditAdmin() {
     this.initAdminForm(this.data.adminData, this.data.roles);
     this.setData({ editingAdmin: false });
@@ -389,12 +397,13 @@ Page({
   onAdTubian(e) { this.setData({ adTubian: (e.detail.value || []).includes('tb') }); },
   onAdBigBrother(e) { this.setData({ adBigBrother: (e.detail.value || []).includes('bb') }); },
 
-  async saveAdminData() {
+  // 对局数据保存实现（静默返回成功与否；随个人提交一起调用）
+  async saveAdminDataImpl() {
     const d = this.data;
     if (d.adWinnerCamp !== 'good' && d.adWinnerCamp !== 'wolf') {
-      return wx.showToast({ title: '请选择获胜阵营', icon: 'none' });
+      wx.showToast({ title: '请选择获胜阵营', icon: 'none' });
+      return false;
     }
-    this.setData({ savingAdmin: true });
     try {
       const roles = {};
       for (const f of (d.adminFieldList || [])) {
@@ -419,11 +428,9 @@ Page({
           hitBigBrother: !!d.adBigBrother,
         },
       });
-      wx.showToast({ title: '已保存', icon: 'none' });
       this.setData({ editingAdmin: false });
-      await this.load(false);
-    } catch (e) { /* 已 toast */ }
-    this.setData({ savingAdmin: false });
+      return true;
+    } catch (e) { /* 已 toast */ return false; }
   },
 
   // ---- dashboard ----

@@ -1,5 +1,5 @@
 <view class="container" bindtap="dismissKb">
-  <navbar title="{{navTitle || '记分'}}" backUrl="{{groupId ? '/pages/group/group?groupId=' + groupId + '&tab=history' : ''}}" />
+  <navbar title="{{navTitle || '记分'}}" backUrl="back:history" />
   <!-- 加载中：数据回来前不渲染加入按钮/表单，避免“加入本局”闪一下 -->
   <view class="card" wx:if="{{loading}}">
     <view class="empty" style="padding: 60rpx 0;">加载中…</view>
@@ -59,7 +59,9 @@
           </view>
         </view>
       </block>
-      <!-- 未填完或点修改：表单 -->
+      <!-- 未填完：管理员看表单，其他人看等待文案；点修改也进表单 -->
+      <block wx:elif="{{canManage || editingAdmin}}">
+      <!-- 表单（随个人提交一起保存，无单独保存按钮） -->
       <block wx:else>
       <view class="subtitle">{{adminHint}}</view>
         <text class="label">获胜阵营</text>
@@ -114,8 +116,10 @@
           <label class="opt" wx:if="{{showAdTubian}}"><checkbox-group bindchange="onAdTubian"><checkbox value="tb" checked="{{adTubian}}" color="#e8b64c" /></checkbox-group> 刀刀走神/刀刀走民（狼队 +1）</label>
           <label class="opt" wx:if="{{showAdBigBrother}}"><checkbox-group bindchange="onAdBigBrother"><checkbox value="bb" checked="{{adBigBrother}}" color="#e8b64c" /></checkbox-group> 误刀大哥（所有小狼 -1）</label>
         </block>
-        <view class="btn" style="margin-top: 24rpx;" bindtap="saveAdminData">{{savingAdmin ? '保存中…' : '保存对局数据'}}</view>
         <view wx:if="{{editingAdmin}}" class="btn-ghost" style="margin-top: 16rpx;" bindtap="cancelEditAdmin">取消</view>
+      </block>
+      <block wx:else>
+        <view class="subtitle">等待管理员填写对局数据</view>
       </block>
     </view>
 
