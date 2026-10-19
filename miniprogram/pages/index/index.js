@@ -6,15 +6,19 @@ const { call } = require('../../utils/api');
 const REMOVED_KEY = 'hiddenGroups';
 
 Page({
-  data: { list: [], loading: true },
+  data: { list: [], loading: true, statusH: 0, navH: 44 },
 
   onLoad() {
+    // 自定义导航栏高度：状态栏 + 胶囊对齐的标题栏
+    try {
+      const sys = wx.getSystemInfoSync();
+      const menu = wx.getMenuButtonBoundingClientRect();
+      this.setData({
+        statusH: sys.statusBarHeight || 0,
+        navH: (menu.top - sys.statusBarHeight) * 2 + menu.height,
+      });
+    } catch (e) { /* 用默认值 */ }
     this.load();
-  },
-
-  // 注意：onShow 不刷新数据。但 group 页会改掉导航栏标题，返回时要恢复。
-  onShow() {
-    wx.setNavigationBarTitle({ title: '我的积分局' });
   },
 
   onPullDownRefresh() {

@@ -19,3 +19,16 @@
   background: #0f1420;
   z-index: 10;
 }
+/* 自定义导航栏 */
+.custom-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 -24rpx;
+  background: #141824;
+}
+.custom-nav-title {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: #fff;
+}
