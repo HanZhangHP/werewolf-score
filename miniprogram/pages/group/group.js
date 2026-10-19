@@ -84,8 +84,8 @@ Page({
   showPerm(e) {
     const role = e.currentTarget.dataset.role;
     const text = role === 'owner'
-      ? '房主是积分局的最高权限：\n任命或撤销管理员\n移除成员\n记一场（创建对局）\n填写对局数据\n修改已提交/已结算的对局数据并重新计分'
-      : '管理员可以：\n记一场（创建对局）\n填写对局数据\n\n管理员不能移除成员、不能任命管理员、不能修改已结算的对局';
+      ? '任命或撤销管理员\n移除成员\n创建对局\n代填或修改对局数据'
+      : '创建对局\n代填或修改对局数据';
     this.setData({ showPerm: true, permRole: role, permText: text });
   },
   closePerm() { this.setData({ showPerm: false }); },

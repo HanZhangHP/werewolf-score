@@ -5,12 +5,12 @@
 /* 局名后的改名小字：去边框，贴在名字边上 */
 .group-title-row { display: flex; align-items: baseline; }
 .rename-link { font-size: 24rpx; color: #8a8f9e; margin-left: 16rpx; padding: 10rpx 6rpx; }
-/* 局信息行：成员数 / 房主 / 管理员 */
-.info-line { font-size: 28rpx; color: #dfe3ee; margin-top: 10rpx; display: flex; align-items: center; }
-/* 圆圈问号：点开看权限说明 */
+/* 局信息行：成员数 / 房主 / 管理员（一行） */
+.info-line { font-size: 26rpx; color: #dfe3ee; margin-top: 10rpx; display: flex; align-items: center; flex-wrap: wrap; }
+/* 圆圈问号：点开看权限说明（比正文小一号） */
 .q-mark {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 30rpx; height: 30rpx; border-radius: 50%;
+  width: 22rpx; height: 22rpx; border-radius: 50%;
   border: 2rpx solid #8a8f9e; color: #8a8f9e;
-  font-size: 20rpx; line-height: 1; margin-left: 10rpx; padding: 6rpx;
+  font-size: 14rpx; line-height: 1; margin-left: 6rpx; padding: 4rpx;
 }
