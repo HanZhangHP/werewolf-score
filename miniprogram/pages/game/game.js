@@ -530,14 +530,16 @@ Page({
   backToDash() { this.setData({ view: 'dash' }); },
 
   // admin 代填：本页内切代填模式（不再跳页面）
-  goDaifill(e) {
+  async goDaifill(e) {
     const { openid, seat } = e.currentTarget.dataset;
     // 先清空表单，避免残留上次的选择（如平民）；座位号按点的格预填
+    // 注意：load() 里的 initForm 会用 asEntry 回填覆盖 seatIdx，所以等 load 完再设一次
     this.setData({
       daifill: true, asOpenid: openid, showUnjoined: false, view: 'form',
-      roleIdx: -1, seatIdx: seat ? (+seat - 1) : -1, mvpSeatIdx: -1, svpSeatIdx: 0,
+      roleIdx: -1, seatIdx: -1, mvpSeatIdx: -1, svpSeatIdx: 0,
     });
-    this.load(false);
+    await this.load(false);
+    if (seat) this.setData({ seatIdx: +seat - 1 });
   },
   // 代填选人弹窗：选人 / 取消
   onPickMember(e) {
