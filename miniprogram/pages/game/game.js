@@ -70,6 +70,8 @@ Page({
     joinName: '', joining: false, // 非成员一键加入：昵称 + 进行中状态
     // ---- admin 对局数据（局内成员谁都可以填）----
     adminData: null, savingAdmin: false,
+    adminData: null, savingAdmin: false,
+    adminDataDone: false, editingAdmin: false, adminDisplay: [],
     adWinnerCamp: '', adHunziWin: null,
     adFirstBlood: false, adTubian: false, adBigBrother: false,
     adMechIdx: -1,
@@ -155,12 +157,47 @@ Page({
         showAdTubian: roles.some(r => WOLF_ROLES.includes(r)),
         showAdBigBrother: roles.includes('小狼') && (roles.includes('机械狼') || roles.includes('石像鬼')),
         adminHint: this.adminHintText(adminData, roles),
+        adminDataDone: this.adminHintText(adminData, roles) === '对局数据已填完',
+        adminDisplay: this.adminDisplayList(adminData, roles),
       });
       this.setData({ navTitle: daifill ? `代填 · ${d.asEntry.name}` : `${d.game.name || d.board.name}（${d.players.length}/${d.game.playerCount || 12}）` });
       this.initForm(formEntry, roles);
       this.initAdminForm(adminData, roles);
     } catch (e) { /* 已 toast */ }
     this.setData({ loading: false });
+  },
+
+  // 对局数据只读展示（一行 label + text）
+  adminDisplayList(adminData, roles) {
+    const ad = adminData || {};
+    const r = ad.roles || {};
+    const list = [];
+    if (ad.winnerCamp) list.push({ label: '获胜阵营', text: ad.winnerCamp === 'good' ? '好人阵营胜' : '狼人阵营胜' });
+    if ((roles || []).includes('混子') && typeof ad.hunziWin === 'boolean') {
+      list.push({ label: '混子', text: ad.hunziWin ? '获胜' : '失败' });
+    }
+    const w = r['女巫'] || {};
+    if (w.poisonResult) list.push({ label: '女巫', text: POISON_TEXT[w.poisonResult] || w.poisonResult });
+    const h = r['猎人'] || {};
+    if (h.hunterResult) list.push({ label: '猎人', text: HUNTER_TEXT[h.hunterResult] || h.hunterResult });
+    const k = r['骑士'] || {};
+    if (k.knightResult) list.push({ label: '骑士', text: k.knightResult === 'hitWolf' ? '命中狼人（+0.5）' : '未命中（-0.5）' });
+    const s = r['守卫'] || {};
+    if (s.shieldHits !== '' && s.shieldHits != null) list.push({ label: '守卫', text: `守中 ${s.shieldHits} 次` });
+    const d = r['摄梦人'] || {};
+    if (d.dreamKills) list.push({ label: '摄梦人', text: `摄杀 ${d.dreamKills} 匹狼（+0.5/匹）` });
+    if (d.dreamGods) list.push({ label: '摄梦人', text: `摄杀 ${d.dreamGods} 名神职（-0.5/名）` });
+    if (d.dreamGuards !== '' && d.dreamGuards != null) list.push({ label: '摄梦人', text: `守中 ${d.dreamGuards} 次` });
+    const m = r['魔术师'] || {};
+    if (m.magicHits !== '' && m.magicHits != null) list.push({ label: '魔术师', text: `换中 ${m.magicHits} 次（+0.5/次）` });
+    const mw = r['机械狼'] || {};
+    if (mw.mechLearn) list.push({ label: '机械狼', text: `学到${mw.mechLearn}${mw.poisonBounce ? '，弹毒（+1）' : ''}` });
+    const wolf = [];
+    if (ad.firstBloodWitch) wolf.push('首刀女巫（第一夜睁眼的狼 +0.5）');
+    if (ad.wolfTubian) wolf.push('刀刀走神/刀刀走民（狼队 +1）');
+    if (ad.hitBigBrother) wolf.push('误刀大哥（所有小狼 -1）');
+    if (wolf.length) list.push({ label: '狼队', text: wolf.join('；') });
+    return list;
   },
 
   // admin 对局数据完成度提示
@@ -292,6 +329,16 @@ Page({
   },
 
   // ---- admin 对局数据（局内成员谁都可以填）----
+  // 已填完后 canManage 点修改进编辑态；取消则回只读
+  editAdminData() { this.setData({ editingAdmin: true }); },
+  cancelEditAdmin() {
+    this.initAdminForm(this.data.adminData, this.data.roles);
+    this.setData({ editingAdmin: false });
+  },
+  // 下拉刷新
+  onPullDownRefresh() {
+    this.load(false).finally(() => wx.stopPullDownRefresh());
+  },
   onAdCamp(e) { this.setData({ adWinnerCamp: e.currentTarget.dataset.camp }); },
   onAdHunzi(e) { this.setData({ adHunziWin: e.currentTarget.dataset.win === '1' }); },
   _updateAdField(role, field, patch) {
@@ -373,6 +420,7 @@ Page({
         },
       });
       wx.showToast({ title: '已保存', icon: 'none' });
+      this.setData({ editingAdmin: false });
       await this.load(false);
     } catch (e) { /* 已 toast */ }
     this.setData({ savingAdmin: false });
@@ -386,8 +434,6 @@ Page({
   },
   // 表单里的"返回"：不改了，回 dashboard
   backToDash() { this.setData({ view: 'dash' }); },
-  // dashboard 手动刷新（看别人提交进度）
-  refreshDash() { this.load(false); },
 
   // admin 代填：本页内切代填模式（不再跳页面）
   goDaifill(e) {
