@@ -234,7 +234,7 @@ function scoreGame(players, mvpList, svpList) {
     if (mvpList.includes(p.name)) parts.push({ label: 'MVP', delta: 1 });
     if (svpList.includes(p.name)) parts.push({ label: 'SVP', delta: 1 });
     const total = parts.reduce((s, x) => s + x.delta, 0);
-    return { _openid: p._openid, name: p.name, win: !!p.win, parts, total };
+    return { _openid: p._openid, name: p.name, role: p.role, win: !!p.win, parts, total };
   });
 }
 

@@ -101,7 +101,7 @@ Page({
       }
       const details = (d.game.scoreDetails || []).map(s => ({
         ...s,
-        detailText: (s.parts || []).map(x => `${x.label}${x.delta > 0 ? '+' : ''}${x.delta}`).join(' · '),
+        detailText: (s.parts || []).map(x => x.delta === 0 ? x.label : `${x.label}${x.delta > 0 ? '+' : ''}${x.delta}`).join(' · '),
       }));
       // 代填模式：表单对象为目标成员
       const daifill = !!d.asEntry;

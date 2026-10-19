@@ -197,7 +197,7 @@
     <view class="divider"></view>
     <view wx:for="{{scoreDetails}}" wx:key="name" style="margin-bottom: 16rpx;">
       <view class="between">
-        <view>{{item.name}}</view>
+        <view>{{item.name}}<text class="muted" style="margin-left: 12rpx;">{{item.role}}</text></view>
         <view class="accent" style="font-weight: bold;">{{item.total}} 分</view>
       </view>
       <view class="subtitle">{{item.detailText}}</view>
