@@ -8,10 +8,11 @@
 .profile-info { margin-left: 28rpx; text-align: left; }
 .motto-action { color: #e8b64c; font-size: 24rpx; margin-top: 8rpx; }
 .motto-input { margin-top: 12rpx; min-height: 80rpx; font-size: 28rpx; }
-/* 头像区：view 做布局（128rpx 定死）；换头像只有一个小“更换”按钮（头像角上），不再用透明 button 盖满整个头像——盖满的透明按钮点按区域会扩到名字那边，点改名会误触到它 */
+/* 头像区：view 做布局（128rpx 定死）。“更换”徽标的外观放 view 里（button 自带默认样式会把药丸撑宽移位）；透明 button 只做点按区，定死尺寸盖在徽标上，不盖整个头像——点改名不会误触到它 */
 .avatar-wrap { position: relative; width: 128rpx; height: 128rpx; flex-shrink: 0; }
 .avatar-wrap .profile-avatar { margin: 0; }
-.avatar-badge-btn { position: absolute; right: -6rpx; bottom: -6rpx; background: rgba(0,0,0,.6); color: #e8b64c; font-size: 20rpx; line-height: 1.4; padding: 4rpx 14rpx; margin: 0; border: 1rpx solid #e8b64c; border-radius: 20rpx; }
+.avatar-badge { position: absolute; right: -6rpx; bottom: -6rpx; background: rgba(0,0,0,.6); color: #e8b64c; font-size: 20rpx; padding: 4rpx 14rpx; border-radius: 20rpx; border: 1rpx solid #e8b64c; pointer-events: none; }
+.avatar-badge-btn { position: absolute; right: -6rpx; bottom: -6rpx; width: 84rpx; height: 40rpx; opacity: 0; margin: 0; padding: 0; border: 0; background: transparent; font-size: 0; line-height: 1; }
 .avatar-badge-btn::after { border: 0; }
 /* 总览下方的扩展统计行：与首行四列对齐，每项占 1/4 宽、靠左起排；以后新增统计往后 append，满 4 个自动换行 */
 .stat-extra { display: flex; flex-wrap: wrap; margin-top: 20rpx; }
