@@ -40,7 +40,9 @@ function buildCustomBoard(cb) {
   if (has('猎人')) specials.push('猎人：枪杀狼 +0.5 分；枪杀神 -0.5 分（盲开枪不扣分）');
   if (has('守卫')) specials.push('守卫：守中 N 次 +max(0, N-1) 分（0 次不扣分，1 次 0 分，2 次 +1 分，3 次 +2 分）');
   if (has('女巫')) specials.push('狼人首刀女巫 +0.5 分');
-  specials.push('刀刀走神/刀刀走民：狼人刀杀的好人全部在同一边，全为平民或全为神职，且本局狼人获胜，狼队每人 +1 分');
+  if (has('狼王')) specials.push('狼王：开枪带走未公开身份的神职 +0.5 分（已公开身份的神职不加分）');
+  // 刀刀判定包含带走的人（append 在原句后面，不替代原句）；自定义板子只有狼王能带走
+  specials.push('刀刀走神/刀刀走民：狼人刀杀的好人全部在同一边，全为平民或全为神职，且本局狼人获胜，狼队每人 +1 分' + (has('狼王') ? '；判定刀刀走神/刀刀走民时，狼王开枪带走的、狼美人死亡带走的人计入刀杀' : ''));
   return {
     boardId: 'custom',
     name: (cb && cb.name) || '自定义',
@@ -73,7 +75,10 @@ function isGoodRole(role) { return GOOD_ROLES.includes(role); }
 //   hunziWin: boolean,              // 板子含混子时必填
 //   roles: { '女巫': { poisonResult }, '猎人': { hunterResult }, '守卫': { shieldHits },
 //            '骑士': { knightResult }, '摄梦人': { dreamKills, dreamGods, dreamGuards },
-//            '魔术师': { magicHits }, '机械狼': { mechLearn, poisonBounce } },
+//            '魔术师': { magicHits }, '机械狼': { mechLearn, poisonBounce, tookHiddenGod },
+//            '狼王': { tookHiddenGod }, '狼美人': { tookHiddenGod } },
+//   tookHiddenGod: boolean,  // 带走未跳神：狼王开枪 / 狼美人死亡 / 机械狼（学到猎人）开枪，
+//                              // 带走未公开身份的神职，带走人本人 +0.5（已公开身份的神职不加分；带走民不加分）
 //   firstBloodWitch: boolean,  // 首刀女巫：第一夜睁眼的狼全员 +0.5（机械狼/石像鬼不见面，不吃）
 //   wolfTubian: boolean,       // 刀刀走神/刀刀走民：狼队全员 +1（混子不吃，且须狼胜）
 //   hitBigBrother: boolean,    // 误刀大哥：所有小狼 -1
@@ -87,7 +92,9 @@ const ADMIN_ROLE_FIELDS = {
   '骑士': ['knightResult'],
   '摄梦人': ['dreamKills', 'dreamGods', 'dreamGuards'],
   '魔术师': ['magicHits'],
-  '机械狼': ['mechLearn', 'poisonBounce'],
+  '机械狼': ['mechLearn', 'poisonBounce', 'tookHiddenGod'],
+  '狼王': ['tookHiddenGod'],
+  '狼美人': ['tookHiddenGod'],
 };
 // 单选类字段的可选值（admin 必须明确选择）
 const ADMIN_RADIO_FIELDS = {
@@ -201,6 +208,14 @@ function bonusParts(p) {
   }
   if (r === '机械狼' && p.mechLearn === '守卫' && p.poisonBounce) {
     parts.push({ label: '弹毒', delta: 1 });
+  }
+  // 带走未跳神：狼王开枪 / 狼美人死亡带走未公开身份的神职，带走人本人 +0.5；
+  // 机械狼须学到猎人才有开枪带走（学枪即狼枪）；已公开身份的神职不加分，带走民不加分
+  if ((r === '狼王' || r === '狼美人') && p.tookHiddenGod) {
+    parts.push({ label: '带走未跳神', delta: 0.5 });
+  }
+  if (r === '机械狼' && p.mechLearn === '猎人' && p.tookHiddenGod) {
+    parts.push({ label: '带走未跳神', delta: 0.5 });
   }
   return parts;
 }

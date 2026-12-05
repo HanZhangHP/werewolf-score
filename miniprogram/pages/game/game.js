@@ -23,6 +23,9 @@ const ADMIN_FIELDS = [
   { role: '摄梦人', key: 'dream', type: 'dream' },
   { role: '魔术师', key: 'magic', type: 'number', field: 'magicHits', placeholder: '换中几次' },
   { role: '机械狼', key: 'mech', type: 'mech' },
+  // 带走未跳神：狼王开枪 / 狼美人死亡，带走未公开身份的神职 +0.5（带走人本人加分）
+  { role: '狼王', key: 'gunnerTake', type: 'checkbox', field: 'tookHiddenGod', label: '带走未公开身份的神职（+0.5）' },
+  { role: '狼美人', key: 'beautyTake', type: 'checkbox', field: 'tookHiddenGod', label: '带走未公开身份的神职（+0.5）' },
 ];
 
 // dashboard 一人一行的明细（p 为玩家提交 + admin 对局数据合并后的对象；MVP/SVP 投票始终匿名，不在此展示）
@@ -43,6 +46,8 @@ function detailLines(p) {
   if (p.hitBigBrother) lines.push('误刀大哥 ✓');
   if (p.role === '机械狼' && p.mechLearn) lines.push('学到：' + p.mechLearn);
   if (p.poisonBounce) lines.push('弹毒 ✓');
+  if ((p.role === '狼王' || p.role === '狼美人') && p.tookHiddenGod) lines.push('带走未跳神 +0.5');
+  if (p.role === '机械狼' && p.mechLearn === '猎人' && p.tookHiddenGod) lines.push('带走未跳神 +0.5');
   return lines;
 }
 
@@ -77,7 +82,7 @@ Page({
     adFirstBlood: false, adTubian: false, adBigBrother: false,
     adMechIdx: -1,
     adminFieldList: [], // 按板子角色过滤后的 ADMIN_FIELDS（值直接带在项上）
-    showAdHunzi: false, showAdFirstBlood: false, showAdTubian: false, showAdBigBrother: false, showAdBounce: false,
+    showAdHunzi: false, showAdFirstBlood: false, showAdTubian: false, showAdBigBrother: false, showAdBounce: false, showAdMechTake: false,
     adminHint: '',
   },
 
@@ -209,6 +214,11 @@ Page({
     if (m.magicHits !== '' && m.magicHits != null) list.push({ label: '魔术师', text: `换中 ${m.magicHits} 次（+0.5/次）` });
     const mw = r['机械狼'] || {};
     if (mw.mechLearn) list.push({ label: '机械狼', text: `学到${mw.mechLearn}${mw.poisonBounce ? '，弹毒（+1）' : ''}` });
+    if (mw.mechLearn === '猎人' && mw.tookHiddenGod) list.push({ label: '机械狼', text: '带走未跳神（+0.5）' });
+    const gw = r['狼王'] || {};
+    if (gw.tookHiddenGod) list.push({ label: '狼王', text: '带走未跳神（+0.5）' });
+    const bm = r['狼美人'] || {};
+    if (bm.tookHiddenGod) list.push({ label: '狼美人', text: '带走未跳神（+0.5）' });
     const wolf = [];
     if (ad.firstBloodWitch) wolf.push('首刀女巫（第一夜睁眼的狼 +0.5）');
     if (ad.wolfTubian) wolf.push('刀刀走神/刀刀走民（狼队 +1）');
@@ -249,6 +259,7 @@ Page({
       const saved = ((ad.roles || {})[f.role]) || {};
       const item = { ...f, value: '' };
       if (f.type === 'radio') item.value = saved[f.field] || '';
+      else if (f.type === 'checkbox') item.value = !!saved[f.field];
       else if (f.type === 'number') item.value = (saved[f.field] != null && saved[f.field] !== '') ? String(saved[f.field]) : '';
       else if (f.key === 'dream') {
         item.dreamKills = (saved.dreamKills != null && saved.dreamKills !== '') ? String(saved.dreamKills) : '';
@@ -257,6 +268,7 @@ Page({
       } else if (f.key === 'mech') {
         item.mechLearn = saved.mechLearn || '';
         item.poisonBounce = !!saved.poisonBounce;
+        item.tookHiddenGod = !!saved.tookHiddenGod;
       }
       return item;
     });
@@ -269,6 +281,7 @@ Page({
       adMechIdx: MECH_LEARNS.indexOf((((ad.roles || {})['机械狼']) || {}).mechLearn || ''),
       adminFieldList: list,
       showAdBounce: (((ad.roles || {})['机械狼']) || {}).mechLearn === '守卫',
+      showAdMechTake: (((ad.roles || {})['机械狼']) || {}).mechLearn === '猎人',
     });
   },
 
@@ -397,12 +410,24 @@ Page({
       adminFieldList: list,
       adMechIdx: idx,
       showAdBounce: idx >= 0 && MECH_LEARNS[idx] === '守卫',
+      showAdMechTake: idx >= 0 && MECH_LEARNS[idx] === '猎人',
     });
   },
   onAdBounce(e) {
     const list = this.data.adminFieldList.map(f =>
       f.key === 'mech' ? { ...f, poisonBounce: (e.detail.value || []).includes('pb') } : f);
     this.setData({ adminFieldList: list });
+  },
+  // 机械狼（学到猎人）带走未跳神：只在学到猎人时出现
+  onAdMechTake(e) {
+    const list = this.data.adminFieldList.map(f =>
+      f.key === 'mech' ? { ...f, tookHiddenGod: (e.detail.value || []).includes('tk') } : f);
+    this.setData({ adminFieldList: list });
+  },
+  // 角色勾选框（狼王/狼美人带走未跳神）：data-role / data-field
+  onAdCheckbox(e) {
+    const { role, field } = e.currentTarget.dataset;
+    this._updateAdField(role, field, { value: (e.detail.value || []).includes('1') });
   },
   // 狼队开关
   onAdFirstBlood(e) { this.setData({ adFirstBlood: (e.detail.value || []).includes('fb') }); },
@@ -420,11 +445,12 @@ Page({
       for (const f of (d.adminFieldList || [])) {
         const dst = {};
         if (f.type === 'radio') dst[f.field] = f.value || '';
+        else if (f.type === 'checkbox') dst[f.field] = !!f.value;
         else if (f.type === 'number') dst[f.field] = f.value || '';
         else if (f.key === 'dream') {
           dst.dreamKills = f.dreamKills || ''; dst.dreamGods = f.dreamGods || ''; dst.dreamGuards = f.dreamGuards || '';
         } else if (f.key === 'mech') {
-          dst.mechLearn = f.mechLearn || ''; dst.poisonBounce = !!f.poisonBounce;
+          dst.mechLearn = f.mechLearn || ''; dst.poisonBounce = !!f.poisonBounce; dst.tookHiddenGod = !!f.tookHiddenGod;
         }
         roles[f.role] = dst;
       }

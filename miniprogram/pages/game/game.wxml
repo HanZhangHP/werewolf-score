@@ -98,6 +98,10 @@
             <text class="label">{{af.role}}</text>
             <input class="input" type="number" placeholder="{{af.placeholder}}" value="{{af.value}}" bindinput="onAdNumber" data-role="{{af.role}}" data-field="{{af.field}}" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
           </block>
+          <block wx:elif="{{af.type === 'checkbox'}}">
+            <text class="label">{{af.role}}</text>
+            <label class="opt"><checkbox-group bindchange="onAdCheckbox" data-role="{{af.role}}" data-field="{{af.field}}"><checkbox value="1" checked="{{af.value}}" color="#e8b64c" /></checkbox-group> {{af.label}}</label>
+          </block>
           <block wx:elif="{{af.key === 'dream'}}">
             <text class="label">摄梦人摄杀</text>
             <input class="input" type="number" placeholder="摄死几匹狼（每匹+0.5）" value="{{af.dreamKills}}" bindinput="onAdDream" data-sub="dreamKills" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
@@ -109,6 +113,7 @@
             <text class="label">机械狼学到什么身份</text>
             <dropdown class="dd" name="adMech" options="{{mechLearns}}" value="{{adMechIdx}}" placeholder="请选择" bind:change="onAdMech" bind:open="onDdOpen" />
             <label class="opt" wx:if="{{showAdBounce}}"><checkbox-group bindchange="onAdBounce"><checkbox value="pb" checked="{{af.poisonBounce}}" color="#e8b64c" /></checkbox-group> 弹到毒（+1）</label>
+            <label class="opt" wx:if="{{showAdMechTake}}"><checkbox-group bindchange="onAdMechTake"><checkbox value="tk" checked="{{af.tookHiddenGod}}" color="#e8b64c" /></checkbox-group> 带走未公开身份的神职（+0.5）</label>
           </block>
         </block>
         <!-- 狼队公共开关 -->

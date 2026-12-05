@@ -10,6 +10,14 @@ const GENERAL_RULES = [
 
 // 狼队通用：刀刀走神/刀刀走民（所有狼人身份都吃，狼人获胜才生效）
 const TUBIAN = '刀刀走神/刀刀走民：狼人刀杀的好人全部在同一边（全为平民或全为神职），且本局狼人获胜，狼队每人 +1 分';
+// 刀刀判定包含带走的人：有带走能力的板子用这一版（append 在原句后面，不替代原句）
+// 狼王/机械狼（学到猎人）开枪、狼美人死亡带走的人计入刀杀；石像鬼/梦魇板子没有带走角色，用原句
+const TUBIAN_TAKE = TUBIAN + '；判定刀刀走神/刀刀走民时，狼王开枪带走的、狼美人死亡带走的人计入刀杀';
+// 带走未跳神：带走人本人 +0.5（带走已公开身份的神职不加分；带走民不加分；混子不算神）
+// 狼王 = Han 口中的"狼枪"，文案里写狼王；机械狼学枪就是狼枪，归入狼王一条，不另写
+const GUN_TAKE = '开枪带走未公开身份的神职 +0.5 分（已公开身份的神职不加分）';
+const BEAUTY_TAKE = '死亡带走未公开身份的神职 +0.5 分（已公开身份的神职不加分）';
+const MECH_TAKE = '学到猎人时，开枪带走未公开身份的神职 +0.5 分（已公开身份的神职不加分）';
 // 首刀女巫：只有和小狼见面的狼吃（小狼/狼王/狼美人/梦魇）；机械狼/石像鬼不见面，不吃
 const FIRST_BLOOD = '狼人首刀女巫 +0.5 分';
 
@@ -28,10 +36,10 @@ const ROLE_RULES = [
   { role: '魔术师', rules: '换中躲刀，每次 +0.5 分' },
   { role: '混子', rules: null },
   { role: '平民', rules: null },
-  { role: '小狼', rules: [FIRST_BLOOD, '小狼误刀大哥：小狼 -1 分，大哥不扣分', TUBIAN].join('\n') },
-  { role: '狼王', rules: [FIRST_BLOOD, TUBIAN].join('\n') },
-  { role: '机械狼', rules: ['机械狼弹毒：机械狼 +1 分，女巫被弹死不扣分', TUBIAN].join('\n') },
-  { role: '狼美人', rules: [FIRST_BLOOD, TUBIAN].join('\n') },
+  { role: '小狼', rules: [FIRST_BLOOD, '小狼误刀大哥：小狼 -1 分，大哥不扣分', TUBIAN_TAKE].join('\n') },
+  { role: '狼王', rules: [FIRST_BLOOD, GUN_TAKE, TUBIAN_TAKE].join('\n') },
+  { role: '机械狼', rules: ['机械狼弹毒：机械狼 +1 分，女巫被弹死不扣分', MECH_TAKE, TUBIAN_TAKE].join('\n') },
+  { role: '狼美人', rules: [FIRST_BLOOD, BEAUTY_TAKE, TUBIAN_TAKE].join('\n') },
   { role: '石像鬼', rules: TUBIAN },
   { role: '梦魇', rules: [FIRST_BLOOD, TUBIAN].join('\n') },
 ];
