@@ -1,6 +1,8 @@
 // 云函数 groupJoin：加入积分局（分享链接直连）
-// 入参：{ groupId, memberName, avatarUrl? }
+// 入参：{ groupId, memberName?, avatarUrl?, inviteCode? }
 // 昵称在局内唯一（重复则报错让换）；已在局内则直接返回 groupId（幂等）
+// 不传 memberName 时只查身份：返回 { groupId, isMember }，不建成员
+// （join 页用：已加入的人点分享直接进局，不用再填名字头像）
 // inviteCode 参数已废弃（老分享链接兼容保留）
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
@@ -10,8 +12,6 @@ exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
   try {
     const groupId = (event.groupId || '').trim();
-    const memberName = (event.memberName || '').trim();
-    if (!memberName) throw new Error('请填写你在局内的昵称');
 
     let group = null;
     if (groupId) {
@@ -27,6 +27,12 @@ exports.main = async (event) => {
 
     const members = db.collection('members');
     const mine = await members.where({ groupId: group._id, openid: OPENID }).get();
+
+    // 只查身份：不传昵称时不建成员，仅返回是否已在局内
+    const memberName = (event.memberName || '').trim();
+    if (!memberName) {
+      return { code: 0, data: { groupId: group._id, isMember: !!mine.data.length } };
+    }
     if (mine.data.length) return { code: 0, data: { groupId: group._id } }; // 已在局内
 
     const dup = await members.where({ groupId: group._id, name: memberName }).get();

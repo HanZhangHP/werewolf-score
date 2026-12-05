@@ -1,5 +1,9 @@
 <navbar title="加入积分局" />
 <view class="container">
+  <view wx:if="{{checking}}" class="card">
+    <view class="empty">正在进入…</view>
+  </view>
+  <block wx:else>
   <view class="card">
     <view class="title">加入{{groupName ? '「' + groupName + '」' : '积分局'}}</view>
 
@@ -13,4 +17,5 @@
     <view class="btn" bindtap="submit">加入{{submitting ? '中…' : ''}}</view>
   </view>
   <view class="subtitle" style="text-align: center;">加入后即可查看该局积分榜</view>
+  </block>
 </view>
