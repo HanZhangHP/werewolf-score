@@ -3,7 +3,7 @@
   <view class="card">
     <view class="title">加入{{groupName ? '「' + groupName + '」' : '积分局'}}</view>
 
-    <text class="label">你在局内的昵称<text class="muted">（局内唯一，加入后不可改）</text></text>
+    <text class="label">你在局内的昵称<text class="muted">（局内唯一）</text></text>
     <input class="input" placeholder="请输入局内昵称" value="{{memberName}}" bindinput="onMemberNameInput" maxlength="20" />
 
     <text class="label">头像（可选）</text>

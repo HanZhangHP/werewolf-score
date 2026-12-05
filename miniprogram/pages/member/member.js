@@ -15,7 +15,7 @@ Page({
   data: {
     groupId: '', targetOpenid: '',
     hidden: false, isMe: false, name: '', nameInitial: '', avatarUrl: '', motto: '',
-    editingMotto: false,    isPublicDetail: true,
+    editingMotto: false, editingName: false,    isPublicDetail: true,
     totalScore: 0, gamesPlayed: 0, mvps: 0, svps: 0,
     roles: [], selIdx: 0,
   },
@@ -69,7 +69,7 @@ Page({
   // 本人编辑宣言：25字内，可清空；输入时不 setData（拼音组词保护），保存时读变量
   startEditMotto() {
     this._mottoDraft = undefined;
-    this.setData({ editingMotto: true, mottoDraft: this.data.motto || '' });
+    this.setData({ editingMotto: true, editingName: false, mottoDraft: this.data.motto || '' });
   },
   cancelEditMotto() {
     this._mottoDraft = undefined;
@@ -84,6 +84,33 @@ Page({
       this._mottoDraft = undefined;
       this.setData({ motto, editingMotto: false });
       wx.showToast({ title: motto ? '宣言已更新' : '宣言已清空', icon: 'none' });
+    } catch (err) { /* 已弹窗 */ }
+  },
+
+  // 本人改名：局内唯一；输入时不 setData（拼音组词保护），保存时读变量
+  startEditName() {
+    this._nameDraft = undefined;
+    this.setData({ editingName: true, editingMotto: false, nameDraft: this.data.name || '' });
+  },
+  cancelEditName() {
+    this._nameDraft = undefined;
+    this.setData({ editingName: false });
+  },
+  onNameInput(e) { this._nameDraft = e.detail.value; },
+  async saveName() {
+    const name = ((this._nameDraft !== undefined ? this._nameDraft : this.data.nameDraft) || '').trim();
+    if (!name) return wx.showToast({ title: '昵称不能为空', icon: 'none' });
+    if (name.length > 20) return wx.showToast({ title: '昵称不能超过20个字', icon: 'none' });
+    if (name === this.data.name) {
+      this._nameDraft = undefined;
+      this.setData({ editingName: false });
+      return;
+    }
+    try {
+      await call('memberRename', { groupId: this.data.groupId, name });
+      this._nameDraft = undefined;
+      this.setData({ name, nameInitial: name.slice(0, 1), editingName: false, navTitle: `${name} 的数据` });
+      wx.showToast({ title: '昵称已更新', icon: 'success' });
     } catch (err) { /* 已弹窗 */ }
   },
 

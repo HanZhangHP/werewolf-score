@@ -10,7 +10,7 @@
     <view class="title">加入「{{groupName}}」积分局</view>
     <view class="subtitle">填个局内昵称，一步加入积分局并参与本局记分。</view>
     <block wx:if="{{status === 'open'}}">
-      <input class="input" placeholder="你在局内的昵称（局内唯一，不可改名）" value="{{joinName}}" bindinput="onJoinNameInput" maxlength="20" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
+      <input class="input" placeholder="你在局内的昵称（局内唯一）" value="{{joinName}}" bindinput="onJoinNameInput" maxlength="20" confirm-type="done" bindconfirm="dismissKb" catchtap="noop" cursor-spacing="24" />
       <view class="btn" style="margin-top: 16rpx;" bindtap="joinBoth">{{joining ? '加入中…' : '加入积分局并参与本局'}}</view>
     </block>
     <block wx:else>

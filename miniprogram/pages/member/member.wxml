@@ -18,7 +18,16 @@
         <view wx:else class="profile-avatar profile-avatar-empty">{{nameInitial}}</view>
       </block>
       <view class="profile-info">
-        <view class="profile-name">{{name}}</view>
+        <block wx:if="{{isMe && editingName}}">
+          <input class="input motto-input" value="{{nameDraft}}" bindinput="onNameInput" maxlength="20" placeholder="输入新昵称（局内唯一）" confirm-type="done" />
+          <view class="row" style="margin-top: 12rpx;">
+            <view class="btn-ghost btn-small" style="margin-right: 12rpx;" bindtap="cancelEditName">取消</view>
+            <view class="btn-ghost btn-small" bindtap="saveName">保存</view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="profile-name">{{name}}<text wx:if="{{isMe}}" class="name-edit" bindtap="startEditName">改名</text></view>
+        </block>
         <view wx:if="{{motto && !editingMotto}}" class="subtitle">{{motto}}</view>
         <view wx:if="{{isMe && !editingMotto}}" class="motto-action" bindtap="startEditMotto">{{motto ? '编辑宣言' : '＋ 添加宣言'}}</view>
         <block wx:if="{{isMe && editingMotto}}">

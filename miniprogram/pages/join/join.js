@@ -1,4 +1,4 @@
-// 加入积分局：分享链接直连（带 groupId）+ 我在局内的昵称（局内唯一、不可改）
+// 加入积分局：分享链接直连（带 groupId）+ 我在局内的昵称（局内唯一，可在个人页改名）
 // 老分享链接带 code 参数（邀请码）兼容保留
 const { call, uploadAvatar } = require('../../utils/api');
 

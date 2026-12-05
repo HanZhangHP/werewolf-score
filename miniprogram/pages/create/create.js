@@ -1,4 +1,4 @@
-// 创建积分局：局名 + 我在局内的昵称（局内唯一、不可改）
+// 创建积分局：局名 + 我在局内的昵称（局内唯一，可在个人页改名）
 const { call, uploadAvatar } = require('../../utils/api');
 
 Page({
