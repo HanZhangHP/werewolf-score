@@ -5,7 +5,7 @@
   </view>
 
   <view wx:else>
-    <!-- 个人资料头：本人可点头像更换 -->
+    <!-- 个人资料头：本人点头像右下角“更换”换头像，点名字旁“改名”改名 -->
     <view class="card profile">
       <view wx:if="{{isMe}}" class="avatar-wrap">
         <image wx:if="{{avatarUrl}}" class="profile-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
