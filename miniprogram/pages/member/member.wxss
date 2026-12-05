@@ -4,14 +4,12 @@
 .profile-avatar { width: 128rpx; height: 128rpx; border-radius: 50%; border: 4rpx solid #e8b64c; background: #2a2f42; flex-shrink: 0; }
 .profile-avatar-empty { display: flex; align-items: center; justify-content: center; font-size: 52rpx; font-weight: bold; color: #e8b64c; }
 .profile-name { font-size: 38rpx; font-weight: bold; margin-bottom: 8rpx; text-align: left; }
-/* 改名：做成带边框的小药丸按钮（之前只是 24rpx 纯文字，点按区域太小，紧挨着透明头像按钮容易误触到头像） */
-.name-edit { display: inline-block; vertical-align: middle; color: #e8b64c; font-size: 24rpx; font-weight: normal; margin-left: 16rpx; padding: 10rpx 20rpx; border: 1rpx solid #e8b64c; border-radius: 24rpx; line-height: 1; }
+.name-edit { color: #e8b64c; font-size: 24rpx; font-weight: normal; margin-left: 16rpx; }
 .profile-info { margin-left: 28rpx; text-align: left; }
 .motto-action { color: #e8b64c; font-size: 24rpx; margin-top: 8rpx; }
 .motto-input { margin-top: 12rpx; min-height: 80rpx; font-size: 28rpx; }
-/* 头像区：view 做布局（128rpx 定死），button 透明覆盖只触发选头像 */
+/* 头像区：view 做布局（128rpx 定死）；换头像只有一个小“更换”按钮（头像角上），不再用透明 button 盖满整个头像——盖满的透明按钮点按区域会扩到名字那边，点改名会误触到它 */
 .avatar-wrap { position: relative; width: 128rpx; height: 128rpx; flex-shrink: 0; }
 .avatar-wrap .profile-avatar { margin: 0; }
-.avatar-btn-hidden { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; margin: 0; padding: 0; border: 0; background: transparent; }
-.avatar-btn-hidden::after { border: 0; }
-.avatar-badge { position: absolute; right: -6rpx; bottom: -6rpx; background: rgba(0,0,0,.6); color: #e8b64c; font-size: 20rpx; padding: 4rpx 14rpx; border-radius: 20rpx; border: 1rpx solid #e8b64c; pointer-events: none; }
+.avatar-badge-btn { position: absolute; right: -6rpx; bottom: -6rpx; background: rgba(0,0,0,.6); color: #e8b64c; font-size: 20rpx; line-height: 1.4; padding: 4rpx 14rpx; margin: 0; border: 1rpx solid #e8b64c; border-radius: 20rpx; }
+.avatar-badge-btn::after { border: 0; }

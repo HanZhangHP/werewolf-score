@@ -10,8 +10,7 @@
       <view wx:if="{{isMe}}" class="avatar-wrap">
         <image wx:if="{{avatarUrl}}" class="profile-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
         <view wx:else class="profile-avatar profile-avatar-empty">{{nameInitial}}</view>
-        <view class="avatar-badge">更换</view>
-        <button class="avatar-btn-hidden" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar"></button>
+        <button class="avatar-badge-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">更换</button>
       </view>
       <block wx:else>
         <image wx:if="{{avatarUrl}}" class="profile-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
