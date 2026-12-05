@@ -7,7 +7,7 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const _ = db.command;
-const { validateGame, validateAdminData, buildEffectivePlayers, calcMvpSvp, scoreGame, ensureBoards, buildCustomBoard } = require('./scoring/rules');
+const { validateGame, validateAdminData, buildEffectivePlayers, calcMvpSvp, scoreGame, ensureBoards, buildCustomBoard, validateBadgeSeat } = require('./scoring/rules');
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
@@ -38,6 +38,10 @@ exports.main = async (event) => {
     const players = buildEffectivePlayers(game.players || [], adminData);
     const errors = validateGame(players, adminData, game.playerCount || 12);
     if (errors.length) throw new Error(errors.join('；'));
+
+    // 悍跳拿警徽：选了座位，该座位必须是狼（此时全员已提交，身份已知）
+    const badgeErr = validateBadgeSeat(players, adminData.badgeSeat);
+    if (badgeErr) throw new Error(badgeErr);
 
     const { mvp, svp } = calcMvpSvp(players);
     const results = scoreGame(players, mvp, svp);

@@ -17,7 +17,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const {
   ensureBoards, buildCustomBoard,
-  ADMIN_ROLE_FIELDS, ADMIN_RADIO_FIELDS, MECH_LEARNS,
+  ADMIN_ROLE_FIELDS, ADMIN_RADIO_FIELDS, MECH_LEARNS, validateBadgeSeat,
 } = require('./scoring/rules');
 
 const num = v => Math.max(0, parseInt(v || 0, 10) || 0);
@@ -80,6 +80,9 @@ exports.main = async (event) => {
     if (badgeSeat && (badgeSeat < 1 || badgeSeat > (game.playerCount || 12))) {
       throw new Error('悍跳拿警徽：座位号无效');
     }
+    // 选了座位：该座位必须是狼（身份已提交时校验；未提交先放行，结算时再校验）
+    const badgeErr = validateBadgeSeat(game.players || [], badgeSeat);
+    if (badgeErr) throw new Error(badgeErr);
 
     const adminData = {
       winnerCamp: ad.winnerCamp,

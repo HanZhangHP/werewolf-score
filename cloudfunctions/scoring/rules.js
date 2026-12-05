@@ -242,6 +242,17 @@ function calcMvpSvp(players) {
   return { mvp, svp, mvpCount, svpCount, mvpSeats, svpSeats };
 }
 
+// 悍跳拿警徽校验：选了座位号时，该座位必须已有人且身份是狼；返回中文错误或 ''
+// 身份未提交时先放行（结算时全员已提交，必校验）
+function validateBadgeSeat(players, badgeSeat) {
+  if (!badgeSeat) return '';
+  const p = (players || []).find(x => x.seat === badgeSeat);
+  if (!p) return `悍跳拿警徽：${badgeSeat}号座位暂无人`;
+  if (!p.role) return '';
+  if (!isWolfRole(p.role)) return `悍跳拿警徽：${p.seat}号 ${p.name} 不是狼人`;
+  return '';
+}
+
 // 投票分布（匿名：只返回每人得票数，不含谁投了谁；结算后展示用）
 // 返回 [{ seat, name, votes }]，按票数倒序、票数相同按座位号升序
 function voteCounts(players, key) {
@@ -350,7 +361,7 @@ module.exports = {
   CUSTOM_POOL, CUSTOM_MULTI, CUSTOM_WOLVES,
   ROLE_ORDER, sortRoles,
   isWolfRole, isGoodRole,
-  baseParts, bonusParts, calcMvpSvp, voteCounts, scoreGame, validateGame,
+  baseParts, bonusParts, calcMvpSvp, voteCounts, validateBadgeSeat, scoreGame, validateGame,
   buildCustomBoard, resolveBoard,
   ensureBoards, ensureCollection,
   // admin 统一录入模型
