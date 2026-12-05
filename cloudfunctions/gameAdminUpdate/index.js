@@ -4,7 +4,8 @@
 //   hunziWin?: boolean（板子含混子时必填）,
 //   roles?: { '女巫': { poisonResult }, '猎人': { hunterResult }, '守卫': { shieldHits },
 //             '骑士': { knightResult }, '摄梦人': { dreamKills, dreamGods, dreamGuards },
-//             '魔术师': { magicHits }, '机械狼': { mechLearn, poisonBounce } },
+//             '魔术师': { magicHits }, '机械狼': { mechLearn, poisonBounce, tookHiddenGod },
+//             '狼王': { tookHiddenGod }, '狼美人': { tookHiddenGod } },
 //   firstBloodWitch?: boolean,  // 首刀女巫（狼队开关）
 //   wolfTubian?: boolean,       // 刀刀走神/刀刀走民（狼队开关）
 //   hitBigBrother?: boolean,    // 误刀大哥（狼队开关）
@@ -63,7 +64,7 @@ exports.main = async (event) => {
         } else if (f === 'mechLearn') {
           if (src[f] && !MECH_LEARNS.includes(src[f])) throw new Error('机械狼：学到什么身份取值无效');
           d[f] = MECH_LEARNS.includes(src[f]) ? src[f] : '';
-        } else if (f === 'poisonBounce') {
+        } else if (f === 'poisonBounce' || f === 'tookHiddenGod') {
           d[f] = !!src[f];
         } else {
           // 数字类：shieldHits / dreamKills / dreamGods / dreamGuards / magicHits
