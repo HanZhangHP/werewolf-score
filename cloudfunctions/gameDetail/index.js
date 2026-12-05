@@ -5,7 +5,7 @@
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
-const { ensureBoards, buildCustomBoard } = require('./scoring/rules');
+const { ensureBoards, buildCustomBoard, voteCounts } = require('./scoring/rules');
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
@@ -83,6 +83,8 @@ exports.main = async (event) => {
         .map(m => ({ openid: m.openid, name: m.name }));
     }
 
+    // 结算后才返回投票分布（匿名：只有每人得票数，不含谁投了谁）；结算前保密
+    const applied = game.status === 'applied';
     return {
       code: 0,
       data: {
@@ -92,7 +94,9 @@ exports.main = async (event) => {
           date: game.date, status: game.status,
           adminData: game.adminData || { roles: {} },
           mvp: game.mvp || [], svp: game.svp || [],
-          scoreDetails: game.status === 'applied' ? (game.scoreDetails || []) : [],
+          scoreDetails: applied ? (game.scoreDetails || []) : [],
+          mvpVotes: applied ? voteCounts(game.players || [], 'mvpSeat') : [],
+          svpVotes: applied ? voteCounts(game.players || [], 'svpSeat') : [],
         },
         board: {
           boardId: board.boardId, name: board.name, roles: board.roles || [],

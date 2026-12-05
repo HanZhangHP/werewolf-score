@@ -56,6 +56,10 @@
         <view class="col"><view class="accent" style="font-size: 36rpx; font-weight: bold;">{{mvps}}</view><view class="subtitle">MVP</view></view>
         <view class="col"><view class="accent" style="font-size: 36rpx; font-weight: bold;">{{svps}}</view><view class="subtitle">SVP</view></view>
       </view>
+      <!-- 扩展统计行：以后新增统计往这里 append，自动换行 -->
+      <view class="stat-extra">
+        <view class="stat-extra-item"><view class="accent" style="font-size: 34rpx; font-weight: bold;">{{badges}}</view><view class="subtitle">悍跳夺徽</view></view>
+      </view>
     </view>
 
     <view class="card">

@@ -2,7 +2,7 @@
 // 入参：{ gameId }。仅 game admin。
 // 校验 admin 对局数据 → 合并玩家提交与 admin 数据 → 重新跑 validation →
 // 计算 MVP/SVP → 按规则引擎算每人分数 →
-// 写 games（status=applied，存 mvp/svp/明细）→ 批量更新 members（totalScore/gamesPlayed/wins/mvps/svps）。
+// 写 games（status=applied，存 mvp/svp/明细）→ 批量更新 members（totalScore/gamesPlayed/wins/mvps/svps/badges）。
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
@@ -42,6 +42,12 @@ exports.main = async (event) => {
     const { mvp, svp } = calcMvpSvp(players);
     const results = scoreGame(players, mvp, svp);
 
+    // 悍跳拿警徽（只记数，不计分）：admin 选的座位号 → 该座位玩家的 openid
+    const badgeSeat = adminData.badgeSeat || 0;
+    const badgeOpenid = badgeSeat
+      ? (((players.find(p => p.seat === badgeSeat)) || {})._openid || '')
+      : '';
+
     await db.collection('games').doc(gameId).update({
       data: {
         status: 'applied', appliedAt: db.serverDate(),
@@ -53,6 +59,7 @@ exports.main = async (event) => {
     for (const r of results) {
       const isMvp = mvp.includes(r.name);
       const isSvp = svp.includes(r.name);
+      const isBadge = !!badgeOpenid && badgeOpenid === r._openid;
       await db.collection('members').where({ groupId: game.groupId, openid: r._openid }).update({
         data: {
           totalScore: _.inc(r.total),
@@ -60,6 +67,7 @@ exports.main = async (event) => {
           wins: _.inc(r.win ? 1 : 0),
           mvps: _.inc(isMvp ? 1 : 0),
           svps: _.inc(isSvp ? 1 : 0),
+          badges: _.inc(isBadge ? 1 : 0),
         },
       });
     }

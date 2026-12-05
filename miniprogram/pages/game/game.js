@@ -7,6 +7,15 @@ const WOLF_ROLES = ['小狼', '狼王', '机械狼', '狼美人', '石像鬼', '
 const MECH_LEARNS = ['平民', '双刀狼', '通灵师', '女巫', '猎人', '守卫'];
 const seatOptionsFor = n => Array.from({ length: n }, (_, i) => `${i + 1}号`);
 
+// 票数分布文案（匿名）：[{ seat, name, votes }] → "3号 A 6票 · 7号 B 5票（共 11 票）"，无人投票返回 ''
+function voteCountsText(list) {
+  const arr = list || [];
+  if (!arr.length) return '';
+  const total = arr.reduce((s, x) => s + x.votes, 0);
+  return arr.map(x => (x.name ? `${x.seat}号 ${x.name} ${x.votes}票` : `${x.seat}号 ${x.votes}票`)).join(' · ')
+    + `（共 ${total} 票）`;
+}
+
 const POISON_TEXT = { hitWolf: '毒杀狼', hitGod: '毒杀神', blind: '毒平民/盲毒', none: '盲毒/毒平民/未开毒' };
 const HUNTER_TEXT = { hitWolf: '枪杀狼', hitGod: '枪杀神', blind: '枪平民/盲枪', none: '盲枪/枪平民/未开枪' };
 const KNIGHT_TEXT = { hitWolf: '命中狼人', miss: '未命中' };
@@ -80,6 +89,7 @@ Page({
     adminDataDone: false, editingAdmin: false, adminDisplay: [], adminExpanded: true,
     adWinnerCamp: '', adHunziWin: null,
     adFirstBlood: false, adTubian: false, adBigBrother: false,
+    adBadgeSeat: 0, // 悍跳拿警徽：0=不选（无人），否则为座位号
     adMechIdx: -1,
     adminFieldList: [], // 按板子角色过滤后的 ADMIN_FIELDS（值直接带在项上）
     showAdHunzi: false, showAdFirstBlood: false, showAdTubian: false, showAdBigBrother: false, showAdBounce: false, showAdMechTake: false,
@@ -170,9 +180,12 @@ Page({
         mvpList: d.game.mvp || [], svpList: d.game.svp || [],
         mvpText: (d.game.mvp || []).map(seatName).join('、'),
         svpText: (d.game.svp || []).map(seatName).join('、'),
+        mvpVotesText: voteCountsText(d.game.mvpVotes),
+        svpVotesText: voteCountsText(d.game.svpVotes),
         scoreDetails: details,
         seatOptions: seatOptionsFor(pc),
         svpSeatOptions: ['不选', ...seatOptionsFor(pc)],
+        badgeSeatOptions: ['不选', ...seatOptionsFor(pc)],
         adminData, adminFieldList,
         showAdHunzi: roles.includes('混子'),
         showAdFirstBlood: roles.some(r => ['小狼', '狼王', '狼美人', '梦魇'].includes(r)),
@@ -180,7 +193,7 @@ Page({
         showAdBigBrother: roles.includes('小狼') && (roles.includes('机械狼') || roles.includes('石像鬼')),
         adminHint: this.adminHintText(adminData, roles),
         adminDataDone: this.adminHintText(adminData, roles) === '对局数据已填完',
-        adminDisplay: this.adminDisplayList(adminData, roles),
+        adminDisplay: this.adminDisplayList(adminData, roles, players),
       });
       this.setData({ navTitle: daifill ? `代填 · ${d.asEntry.name}` : `${d.game.name || d.board.name}（${d.players.length}/${d.game.playerCount || 12}）` });
       this.initForm(formEntry, roles);
@@ -190,7 +203,7 @@ Page({
   },
 
   // 对局数据只读展示（一行 label + text）
-  adminDisplayList(adminData, roles) {
+  adminDisplayList(adminData, roles, players) {
     const ad = adminData || {};
     const r = ad.roles || {};
     const list = [];
@@ -224,6 +237,10 @@ Page({
     if (ad.wolfTubian) wolf.push('刀刀走神/刀刀走民（狼队 +1）');
     if (ad.hitBigBrother) wolf.push('误刀大哥（所有小狼 -1）');
     if (wolf.length) list.push({ label: '狼队', text: wolf.join('；') });
+    if (ad.badgeSeat) {
+      const bp = (players || []).find(x => x.seat === ad.badgeSeat);
+      list.push({ label: '悍跳拿警徽', text: bp ? `${bp.seat}号 ${bp.name}` : `${ad.badgeSeat}号` });
+    }
     return list;
   },
 
@@ -278,6 +295,7 @@ Page({
       adFirstBlood: !!ad.firstBloodWitch,
       adTubian: !!ad.wolfTubian,
       adBigBrother: !!ad.hitBigBrother,
+      adBadgeSeat: ad.badgeSeat || 0,
       adMechIdx: MECH_LEARNS.indexOf((((ad.roles || {})['机械狼']) || {}).mechLearn || ''),
       adminFieldList: list,
       showAdBounce: (((ad.roles || {})['机械狼']) || {}).mechLearn === '守卫',
@@ -433,6 +451,8 @@ Page({
   onAdFirstBlood(e) { this.setData({ adFirstBlood: (e.detail.value || []).includes('fb') }); },
   onAdTubian(e) { this.setData({ adTubian: (e.detail.value || []).includes('tb') }); },
   onAdBigBrother(e) { this.setData({ adBigBrother: (e.detail.value || []).includes('bb') }); },
+  // 悍跳拿警徽：选座位号，0=不选（无人）
+  onAdBadgeSeat(e) { this.setData({ adBadgeSeat: +e.detail.value }); },
 
   // 对局数据保存实现（静默返回成功与否；随个人提交一起调用）
   async saveAdminDataImpl() {    const d = this.data;
@@ -463,6 +483,7 @@ Page({
           firstBloodWitch: !!d.adFirstBlood,
           wolfTubian: !!d.adTubian,
           hitBigBrother: !!d.adBigBrother,
+          badgeSeat: d.adBadgeSeat > 0 ? d.adBadgeSeat : 0,
         },
       });
       this.setData({ editingAdmin: false });

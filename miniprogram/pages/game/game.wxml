@@ -123,6 +123,9 @@
           <label class="opt" wx:if="{{showAdTubian}}"><checkbox-group bindchange="onAdTubian"><checkbox value="tb" checked="{{adTubian}}" color="#e8b64c" /></checkbox-group> 刀刀走神/刀刀走民（狼队 +1）</label>
           <label class="opt" wx:if="{{showAdBigBrother}}"><checkbox-group bindchange="onAdBigBrother"><checkbox value="bb" checked="{{adBigBrother}}" color="#e8b64c" /></checkbox-group> 误刀大哥（所有小狼 -1）</label>
         </block>
+        <!-- 悍跳拿警徽（选填，不选=无人；只记数，不计分） -->
+        <text class="label" style="margin-top: 16rpx;">悍跳拿警徽（选填）</text>
+        <dropdown class="dd" name="adBadge" options="{{badgeSeatOptions}}" value="{{adBadgeSeat}}" placeholder="不选" bind:change="onAdBadgeSeat" bind:open="onDdOpen" />
         <view class="btn" style="margin-top: 16rpx;" bindtap="saveAdminData">保存对局数据</view>
         <view wx:if="{{editingAdmin}}" class="btn-ghost" style="margin-top: 16rpx;" bindtap="cancelEditAdmin">取消</view>
       </block>
@@ -203,7 +206,9 @@
   <view class="card" wx:if="{{status === 'applied'}}">
     <view class="title">结算结果</view>
     <view class="subtitle">MVP：<text class="accent">{{mvpText || '无'}}</text></view>
+    <view class="subtitle" wx:if="{{mvpVotesText}}">得票：{{mvpVotesText}}</view>
     <view class="subtitle">SVP：<text class="accent">{{svpText || '无'}}</text></view>
+    <view class="subtitle" wx:if="{{svpVotesText}}">得票：{{svpVotesText}}</view>
     <view class="divider"></view>
     <view wx:for="{{scoreDetails}}" wx:key="name" style="margin-bottom: 16rpx;">
       <view class="between">

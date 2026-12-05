@@ -16,7 +16,7 @@ Page({
     groupId: '', targetOpenid: '',
     hidden: false, isMe: false, name: '', nameInitial: '', avatarUrl: '', motto: '',
     editingMotto: false, editingName: false,    isPublicDetail: true,
-    totalScore: 0, gamesPlayed: 0, mvps: 0, svps: 0,
+    totalScore: 0, gamesPlayed: 0, mvps: 0, svps: 0, badges: 0,
     roles: [], selIdx: 0,
   },
 
@@ -38,7 +38,7 @@ Page({
         isMe: d.isMe, name: d.name, nameInitial: (d.name || '').slice(0, 1), avatarUrl: d.avatarUrl, motto: d.motto || '',
         isPublicDetail: d.isPublicDetail,
         totalScore: d.totalScore, gamesPlayed: d.gamesPlayed,
-        mvps: d.mvps, svps: d.svps,
+        mvps: d.mvps, svps: d.svps, badges: d.badges || 0,
         roles: (d.roles || []).map(r => ({
           ...r,
           icon: '/images/roles/' + (ROLE_ICONS[r.role] || 'pingmin.png'),

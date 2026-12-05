@@ -9,6 +9,7 @@
 //   firstBloodWitch?: boolean,  // 首刀女巫（狼队开关）
 //   wolfTubian?: boolean,       // 刀刀走神/刀刀走民（狼队开关）
 //   hitBigBrother?: boolean,    // 误刀大哥（狼队开关）
+//   badgeSeat?: number,         // 悍跳拿警徽的座位号，0/缺省=无人（只记数，不计分）
 // } }
 // 局内所有成员可填（谁知道谁填），game 须为 open 状态。每次全量替换 adminData。
 const cloud = require('wx-server-sdk');
@@ -74,6 +75,12 @@ exports.main = async (event) => {
       roles[role] = d;
     }
 
+    // 悍跳拿警徽：座位号，0/缺省=无人；须在 1..人数 范围内（数字类走 num() 归一化）
+    const badgeSeat = num(ad.badgeSeat);
+    if (badgeSeat && (badgeSeat < 1 || badgeSeat > (game.playerCount || 12))) {
+      throw new Error('悍跳拿警徽：座位号无效');
+    }
+
     const adminData = {
       winnerCamp: ad.winnerCamp,
       hunziWin,
@@ -81,6 +88,7 @@ exports.main = async (event) => {
       firstBloodWitch: !!ad.firstBloodWitch,
       wolfTubian: !!ad.wolfTubian,
       hitBigBrother: !!ad.hitBigBrother,
+      badgeSeat,
       updated: db.serverDate(),
     };
     await db.collection('games').doc(gameId).update({ data: { adminData } });

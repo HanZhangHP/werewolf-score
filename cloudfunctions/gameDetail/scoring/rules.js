@@ -242,6 +242,17 @@ function calcMvpSvp(players) {
   return { mvp, svp, mvpCount, svpCount, mvpSeats, svpSeats };
 }
 
+// 投票分布（匿名：只返回每人得票数，不含谁投了谁；结算后展示用）
+// 返回 [{ seat, name, votes }]，按票数倒序、票数相同按座位号升序
+function voteCounts(players, key) {
+  const c = {};
+  (players || []).forEach(p => { if (p[key]) c[p[key]] = (c[p[key]] || 0) + 1; });
+  const seatOf = new Map((players || []).map(p => [p.seat, p]));
+  return Object.entries(c)
+    .map(([seat, votes]) => ({ seat: +seat, name: (seatOf.get(+seat) || {}).name || '', votes }))
+    .sort((a, b) => b.votes - a.votes || a.seat - b.seat);
+}
+
 // 整局算分，返回每人 { _openid, name, win, parts, total }
 function scoreGame(players, mvpList, svpList) {
   return players.map(p => {
@@ -339,7 +350,7 @@ module.exports = {
   CUSTOM_POOL, CUSTOM_MULTI, CUSTOM_WOLVES,
   ROLE_ORDER, sortRoles,
   isWolfRole, isGoodRole,
-  baseParts, bonusParts, calcMvpSvp, scoreGame, validateGame,
+  baseParts, bonusParts, calcMvpSvp, voteCounts, scoreGame, validateGame,
   buildCustomBoard, resolveBoard,
   ensureBoards, ensureCollection,
   // admin 统一录入模型

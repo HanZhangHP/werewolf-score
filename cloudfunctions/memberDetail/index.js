@@ -3,7 +3,7 @@
 // 对方 isPublicDetail=false 且不是本人 → 返回 { hidden: true }
 // 数据只针对当前积分局。
 // 返回：{ hidden, isMe, name, avatarUrl, isPublicDetail,
-//         totalScore, gamesPlayed, mvps, svps,
+//         totalScore, gamesPlayed, mvps, svps, badges（悍跳夺徽次数）,
 //         roles: [{ role, games, wins, rate, detail: [{label, value}] }] }
 // roles 只包含该成员实际玩过的身份，按局数倒序；detail 为该身份专属数据。
 const cloud = require('wx-server-sdk');
@@ -153,7 +153,7 @@ exports.main = async (event) => {
         name: target.name, avatarUrl: target.avatarUrl, motto: target.motto || '',
         isPublicDetail: !!target.isPublicDetail,
         totalScore: target.totalScore, gamesPlayed: target.gamesPlayed,
-        mvps: target.mvps, svps: target.svps,
+        mvps: target.mvps, svps: target.svps, badges: target.badges || 0,
         roles,
       },
     };
