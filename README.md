@@ -43,6 +43,17 @@ $CLI preview --project "$(pwd)"                              # 生成预览二�
 $CLI upload  --project "$(pwd)" -v 1.0.1 -d "版本说明"
 ```
 
+## 单元测试
+
+计分引擎（`cloudfunctions/scoring/`）有单元测试，在 `test/` 下，用 Node 自带的 `node:test`，无需安装依赖（需 Node 22+）：
+
+```bash
+npm test
+```
+
+覆盖：胜负推导、admin 对局数据校验、各角色计分、MVP/SVP、整局校验、板子配置，以及各云函数内 `scoring/` 副本是否与主版本一致（不一致时先跑 `bash cloudfunctions/sync-scoring.sh`）。
+改计分规则时请同步更新测试。
+
 ## 功能清单（v1 跑通主流程）
 
 - 首页：我的积分局列表（局名、我的分、排名、人数）+ 创建/加入
