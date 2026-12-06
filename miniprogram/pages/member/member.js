@@ -50,6 +50,15 @@ Page({
       this.render(d);
       try { wx.setStorageSync(this._cacheKey, d); } catch (e) { /* 忽略 */ }
     } catch (e) {
+      if (e.message === '你不是该局成员' || e.message === '成员不存在') {
+        try { wx.removeStorageSync(this._cacheKey); } catch (err) { /* 忽略 */ }
+        this.setData({
+          hidden: false, isMe: false, name: '', nameInitial: '', avatarUrl: '', motto: '',
+          editingMotto: false, editingName: false, isPublicDetail: false,
+          totalScore: 0, gamesPlayed: 0, mvps: 0, svps: 0, badges: 0,
+          roles: [], selIdx: 0, navTitle: '详细数据',
+        });
+      }
       this.setData({ loadingRoles: false, rolesLoadError: true });
     }
   },
