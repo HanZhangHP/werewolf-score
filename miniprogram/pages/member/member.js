@@ -18,7 +18,7 @@ Page({
     hidden: false, isMe: false, name: '', nameInitial: '', avatarUrl: '', motto: '',
     editingMotto: false, editingName: false,    isPublicDetail: true,
     totalScore: 0, gamesPlayed: 0, mvps: 0, svps: 0, badges: 0,
-    roles: [], selIdx: 0, loadingRoles: true,
+    roles: [], selIdx: 0, loadingRoles: true, rolesLoadError: false,
   },
 
   // 秒开：先用本机缓存（上次看过）或积分榜带过来的概要渲染，再后台拉最新数据覆盖
@@ -49,12 +49,19 @@ Page({
       const d = await call('memberDetail', { groupId: this.data.groupId, targetOpenid: this.data.targetOpenid });
       this.render(d);
       try { wx.setStorageSync(this._cacheKey, d); } catch (e) { /* 忽略 */ }
-    } catch (e) { /* 已弹窗 */ }
+    } catch (e) {
+      this.setData({ loadingRoles: false, rolesLoadError: true });
+    }
+  },
+
+  onRetryLoad() {
+    this.setData({ loadingRoles: true, rolesLoadError: false });
+    this.load();
   },
 
   render(d) {
     if (d.hidden) {
-      this.setData({ hidden: true, name: d.name, navTitle: '详细数据' });
+      this.setData({ hidden: true, name: d.name, navTitle: '详细数据', loadingRoles: false, rolesLoadError: false });
       return;
     }
     const roles = (d.roles || []).map(r => ({
@@ -67,7 +74,7 @@ Page({
       isPublicDetail: d.isPublicDetail,
       totalScore: d.totalScore, gamesPlayed: d.gamesPlayed,
       mvps: d.mvps, svps: d.svps, badges: d.badges || 0,
-      roles, loadingRoles: false,
+      roles, loadingRoles: false, rolesLoadError: false,
       // 后台刷新时保留当前选中的身份（缓存先渲染，用户可能已经点了别的身份）
       selIdx: Math.max(0, roles.findIndex(r => r.role === (this.data.roles[this.data.selIdx] || {}).role)),
       navTitle: `${d.name} 的数据`,
