@@ -1,0 +1,11 @@
+{
+  "name": "werewolf-score",
+  "private": true,
+  "description": "狼人杀积分小助手（开发脚本；小程序与云函数各自的依赖不在这里）",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
