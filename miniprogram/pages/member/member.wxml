@@ -65,7 +65,12 @@
 
     <view class="card">
       <view class="title">身份数据</view>
-      <view wx:if="{{roles.length === 0}}" class="empty">暂无对局数据</view>
+      <view wx:if="{{loadingRoles}}" class="empty">加载中…</view>
+      <view wx:elif="{{rolesLoadError && roles.length === 0}}" class="empty">
+        <view>加载失败，请重试</view>
+        <view class="btn-ghost btn-small" style="display: inline-block; margin-top: 16rpx;" bindtap="onRetryLoad">重试</view>
+      </view>
+      <view wx:elif="{{roles.length === 0}}" class="empty">暂无对局数据</view>
       <scroll-view wx:else scroll-x class="role-tabs">
         <view wx:for="{{roles}}" wx:for-index="idx" wx:key="role" data-idx="{{idx}}"
           class="role-tab {{idx === selIdx ? 'role-tab-sel' : ''}}" bindtap="onSelectRole">
