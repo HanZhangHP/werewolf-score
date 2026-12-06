@@ -22,7 +22,7 @@
    （`scoring/` 与 `sync-scoring.sh` 除外）右键 →「上传并部署：云端安装依赖」
    （package.json 已声明 wx-server-sdk，选云端安装依赖即可）。之后只需重新部署改动过的云函数。
    > 注意：部分云函数目录内自带 `scoring/` 计分引擎副本（云函数上传只包含自身目录，跨目录 require 传不上去），不要删除。
-   > 修改 `cloudfunctions/scoring/` 后，运行 `bash cloudfunctions/sync-scoring.sh` 同步到各副本，再重新部署相关云函数。
+   > 修改 `cloudfunctions/scoring/` 后，运行 `bash cloudfunctions/sync-scoring.sh` 同步到各副本，再重新部署相关云函数。脚本依赖 GNU sed；macOS 用户需先安装 GNU sed，并将其 `gnubin` 目录加入 `PATH`，确保脚本中的 `sed` 使用 GNU 版本。
 3. **数据库权限**：本项目前端不直接读写数据库，所有读写都经云函数
    （云函数拥有管理员权限）。集合（users、groups、members、games、boards）
    会在首次写入时自动创建，无需手动建表。如需收紧权限：
