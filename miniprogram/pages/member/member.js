@@ -45,11 +45,20 @@ Page({
   onShow() { this.load(); },
 
   async load() {
+    const profileVersion = this._profileVersion || 0;
     try {
       const d = await call('memberDetail', { groupId: this.data.groupId, targetOpenid: this.data.targetOpenid });
+      if (profileVersion !== (this._profileVersion || 0)) {
+        this.load();
+        return;
+      }
       this.render(d);
       try { wx.setStorageSync(this._cacheKey, d); } catch (e) { /* 忽略 */ }
     } catch (e) {
+      if (profileVersion !== (this._profileVersion || 0)) {
+        this.load();
+        return;
+      }
       if (e.message === '你不是该局成员' || e.message === '成员不存在') {
         try { wx.removeStorageSync(this._cacheKey); } catch (err) { /* 忽略 */ }
         this.setData({
@@ -61,6 +70,11 @@ Page({
       }
       this.setData({ loadingRoles: false, rolesLoadError: true });
     }
+  },
+
+  refreshAfterProfileUpdate() {
+    this._profileVersion = (this._profileVersion || 0) + 1;
+    this.load();
   },
 
   onRetryLoad() {
@@ -103,6 +117,7 @@ Page({
       await call('updateAvatar', { groupId: this.data.groupId, avatarUrl: fileID });
       getApp().updateProfile('', fileID);
       this.setData({ avatarUrl: fileID });
+      this.refreshAfterProfileUpdate();
       wx.showToast({ title: '头像已更新', icon: 'success' });
     } catch (err) { /* 已弹窗 */ }
   },
@@ -124,6 +139,7 @@ Page({
       await call('updateMotto', { groupId: this.data.groupId, motto });
       this._mottoDraft = undefined;
       this.setData({ motto, editingMotto: false });
+      this.refreshAfterProfileUpdate();
       wx.showToast({ title: motto ? '宣言已更新' : '宣言已清空', icon: 'none' });
     } catch (err) { /* 已弹窗 */ }
   },
@@ -151,6 +167,7 @@ Page({
       await call('memberRename', { groupId: this.data.groupId, name });
       this._nameDraft = undefined;
       this.setData({ name, nameInitial: name.slice(0, 1), editingName: false, navTitle: `${name} 的数据` });
+      this.refreshAfterProfileUpdate();
       wx.showToast({ title: '昵称已更新', icon: 'success' });
     } catch (err) { /* 已弹窗 */ }
   },
@@ -164,6 +181,7 @@ Page({
         if (!res.confirm) { this.setData({ isPublicDetail: !isPublic }); return; }
         try {
           await call('toggleDetailPublic', { groupId: this.data.groupId, isPublic });
+          this.refreshAfterProfileUpdate();
           wx.showToast({ title: isPublic ? '已公开' : '已隐藏', icon: 'none' });
         } catch (err) { this.setData({ isPublicDetail: !isPublic }); }
       },
