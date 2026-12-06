@@ -147,6 +147,8 @@ Page({
   goMember(e) {
     const { openid, pub } = e.currentTarget.dataset;
     if (pub === '0') return wx.showToast({ title: '对方隐藏了详细数据', icon: 'none' });
+    // 积分榜已有的概要（名字/头像/分数）带给个人页，首次打开不用等云函数就能先显示
+    getApp().globalData.memberPreview = this.data.members.find(m => m.targetOpenid === openid) || null;
     wx.navigateTo({ url: `/pages/member/member?groupId=${this.data.groupId}&targetOpenid=${openid}` });
   },
 

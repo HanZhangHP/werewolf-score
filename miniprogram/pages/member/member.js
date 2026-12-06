@@ -1,6 +1,7 @@
 // 个人数据页：顶部总览 + 按身份查看专属数据
 // 身份列表只包含该成员实际玩过的身份；受 public/private 开关控制
 const { call, uploadAvatar } = require('../../utils/api');
+const { avatarSrc } = require('../../utils/avatar');
 
 // 身份 -> 头像文件（miniprogram/images/roles/，图上已带名字）
 const ROLE_ICONS = {
@@ -17,36 +18,60 @@ Page({
     hidden: false, isMe: false, name: '', nameInitial: '', avatarUrl: '', motto: '',
     editingMotto: false, editingName: false,    isPublicDetail: true,
     totalScore: 0, gamesPlayed: 0, mvps: 0, svps: 0, badges: 0,
-    roles: [], selIdx: 0,
+    roles: [], selIdx: 0, loadingRoles: true,
   },
 
+  // 秒开：先用本机缓存（上次看过）或积分榜带过来的概要渲染，再后台拉最新数据覆盖
   onLoad(options) {
     this.setData({ groupId: options.groupId, targetOpenid: options.targetOpenid });
+    this._cacheKey = `memberDetail:${options.groupId}:${options.targetOpenid}`;
+    let cached = null;
+    try { cached = wx.getStorageSync(this._cacheKey) || null; } catch (e) { /* 忽略 */ }
+    const app = getApp();
+    const preview = app.globalData.memberPreview;
+    app.globalData.memberPreview = null;
+    if (cached) {
+      this.render(cached);
+    } else if (preview && preview.targetOpenid === options.targetOpenid) {
+      this.setData({
+        isMe: preview.isMe, name: preview.name, nameInitial: (preview.name || '').slice(0, 1),
+        avatarUrl: avatarSrc(preview.avatarUrl), isPublicDetail: preview.isPublicDetail,
+        totalScore: preview.totalScore, gamesPlayed: preview.gamesPlayed,
+        mvps: preview.mvps, svps: preview.svps,
+        navTitle: `${preview.name} 的数据`,
+      });
+    }
   },
   onShow() { this.load(); },
 
   async load() {
     try {
       const d = await call('memberDetail', { groupId: this.data.groupId, targetOpenid: this.data.targetOpenid });
-      if (d.hidden) {
-        this.setData({ hidden: true, name: d.name });
-        this.setData({ navTitle: '详细数据' });
-        return;
-      }
-      this.setData({
-        hidden: false,
-        isMe: d.isMe, name: d.name, nameInitial: (d.name || '').slice(0, 1), avatarUrl: d.avatarUrl, motto: d.motto || '',
-        isPublicDetail: d.isPublicDetail,
-        totalScore: d.totalScore, gamesPlayed: d.gamesPlayed,
-        mvps: d.mvps, svps: d.svps, badges: d.badges || 0,
-        roles: (d.roles || []).map(r => ({
-          ...r,
-          icon: '/images/roles/' + (ROLE_ICONS[r.role] || 'pingmin.png'),
-        })),
-        selIdx: 0,
-      });
-      this.setData({ navTitle: `${d.name} 的数据` });
+      this.render(d);
+      try { wx.setStorageSync(this._cacheKey, d); } catch (e) { /* 忽略 */ }
     } catch (e) { /* 已弹窗 */ }
+  },
+
+  render(d) {
+    if (d.hidden) {
+      this.setData({ hidden: true, name: d.name, navTitle: '详细数据' });
+      return;
+    }
+    const roles = (d.roles || []).map(r => ({
+      ...r,
+      icon: '/images/roles/' + (ROLE_ICONS[r.role] || 'pingmin.png'),
+    }));
+    this.setData({
+      hidden: false,
+      isMe: d.isMe, name: d.name, nameInitial: (d.name || '').slice(0, 1), avatarUrl: avatarSrc(d.avatarUrl), motto: d.motto || '',
+      isPublicDetail: d.isPublicDetail,
+      totalScore: d.totalScore, gamesPlayed: d.gamesPlayed,
+      mvps: d.mvps, svps: d.svps, badges: d.badges || 0,
+      roles, loadingRoles: false,
+      // 后台刷新时保留当前选中的身份（缓存先渲染，用户可能已经点了别的身份）
+      selIdx: this.data.selIdx < roles.length ? this.data.selIdx : 0,
+      navTitle: `${d.name} 的数据`,
+    });
   },
 
   onSelectRole(e) {
