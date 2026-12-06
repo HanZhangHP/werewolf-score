@@ -17,6 +17,10 @@ Page({
     hasMoreGames: false, loadingMore: false,
     memberCount: 0, adminNames: [], adminText: '暂无',
     sortKey: 'totalScore', sortDesc: true,
+    sortOptions: [
+      { key: 'totalScore', label: '分数' }, { key: 'gamesPlayed', label: '局数' },
+      { key: 'winRate', label: '胜率' }, { key: 'mvps', label: 'MVP' }, { key: 'svps', label: 'SVP' },
+    ],
     tab: 'board',
     editingName: false, renameDraft: '',
     showAdminMgr: false,
@@ -76,7 +80,9 @@ Page({
         hasMoreGames: (d.recentGames || []).length >= 50,
         nextGameSeq: nextSeq, nextSeqPad: String(nextSeq).padStart(2, '0'),
       });
-      this.setData({ members: d.members || [] });
+      // 近况拆成单字，逐个上色（W 绿 / L 红）
+      const members = (d.members || []).map(m => ({ ...m, formArr: (m.form || '').split('').map((r, i) => ({ r, i })) }));
+      this.setData({ members });
       this.applySort();
     } catch (e) { /* 已 toast */ }
   },

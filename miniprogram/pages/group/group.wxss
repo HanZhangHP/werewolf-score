@@ -7,6 +7,50 @@
 .rename-link { font-size: 24rpx; color: #8a8f9e; margin-left: 16rpx; padding: 10rpx 6rpx; }
 /* 局信息行：成员数 / 管理员（一行） */
 .info-line { font-size: 26rpx; color: #dfe3ee; margin-top: 10rpx; display: flex; align-items: center; flex-wrap: wrap; }
-/* 所有对局列表：行调大 */
-.game-row { padding: 24rpx 8rpx; font-size: 30rpx; }
-.game-row .col { font-size: 30rpx; }
+
+/* 排行榜：卡片内边距收窄，留更多宽度给内容 */
+.lb-card { padding: 12rpx 24rpx; }
+.sort-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 12rpx; padding: 16rpx 0; border-bottom: 2rpx solid #232a3d; }
+.sort-label { font-size: 24rpx; color: #8a8f9e; margin-right: 4rpx; }
+.sort-chip { font-size: 24rpx; color: #c9cede; padding: 8rpx 20rpx; border-radius: 999rpx; background: #232a3d; }
+.sort-chip-sel { background: #e8b64c; color: #14161d; font-weight: bold; }
+
+.lb-row { display: flex; align-items: center; padding: 22rpx 0; border-bottom: 2rpx solid #232a3d; }
+.lb-row:last-child { border-bottom: none; }
+.lb-row:active { background: #1f2637; }
+.lb-row-me { background: rgba(232, 182, 76, 0.08); margin: 0 -24rpx; padding-left: 24rpx; padding-right: 24rpx; }
+.lb-rank {
+  width: 52rpx; height: 52rpx; line-height: 52rpx; border-radius: 50%; flex-shrink: 0;
+  text-align: center; font-size: 26rpx; font-weight: bold; color: #8a8f9e; background: #232a3d;
+}
+.lb-rank-1 { background: #e8b64c; color: #14161d; }
+.lb-rank-2 { background: #c0c6d4; color: #14161d; }
+.lb-rank-3 { background: #c98a5a; color: #14161d; }
+.lb-main { flex: 1; min-width: 0; margin: 0 20rpx; }
+.lb-name-line { display: flex; align-items: center; }
+.lb-name { font-size: 32rpx; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-me { flex-shrink: 0; font-size: 20rpx; color: #14161d; background: #e8b64c; border-radius: 6rpx; padding: 0 8rpx; margin-left: 10rpx; line-height: 32rpx; }
+.lb-stats { display: flex; flex-wrap: wrap; column-gap: 20rpx; font-size: 24rpx; color: #8a8f9e; margin-top: 6rpx; }
+.lb-form { display: flex; align-items: center; margin-top: 10rpx; }
+.lb-form-label { font-size: 22rpx; color: #8a8f9e; margin-right: 10rpx; }
+.form-chip { width: 34rpx; height: 34rpx; line-height: 34rpx; text-align: center; border-radius: 6rpx; font-size: 20rpx; font-weight: bold; margin-right: 6rpx; }
+.form-w { background: #1d3a2a; color: #7bed9f; }
+.form-l { background: #4a1d1d; color: #ff8a8a; }
+.lb-side { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; }
+.lb-score { font-size: 40rpx; font-weight: bold; color: #e8b64c; line-height: 1.2; }
+.lb-score-unit { font-size: 22rpx; font-weight: normal; margin-left: 4rpx; }
+.lb-view { font-size: 24rpx; color: #e8b64c; margin-top: 6rpx; }
+.lb-hidden { font-size: 22rpx; color: #8a8f9e; margin-top: 6rpx; }
+.lb-remove { font-size: 22rpx; color: #ff7b7b; margin-top: 8rpx; padding: 4rpx 0 4rpx 16rpx; }
+
+/* 所有对局：两行 */
+.gm-row { display: flex; align-items: center; padding: 24rpx 0; border-bottom: 2rpx solid #232a3d; }
+.gm-row:last-child { border-bottom: none; }
+.gm-row:active { background: #1f2637; }
+.gm-main { flex: 1; min-width: 0; }
+.gm-title-line { display: flex; align-items: center; }
+.gm-title-line .tag { flex-shrink: 0; white-space: nowrap; }
+.gm-name { font-size: 30rpx; font-weight: bold; margin-right: 12rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm-sub { display: flex; flex-wrap: wrap; column-gap: 20rpx; font-size: 24rpx; color: #8a8f9e; margin-top: 8rpx; }
+.gm-delete { flex-shrink: 0; font-size: 24rpx; color: #ff7b7b; padding: 12rpx 16rpx; }
+.gm-arrow { flex-shrink: 0; font-size: 32rpx; color: #8a8f9e; margin-left: 8rpx; }
