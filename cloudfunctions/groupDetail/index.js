@@ -4,7 +4,7 @@
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
-const { ensureBoards } = require('./scoring/rules');
+const { ensureBoards, buildEffectivePlayers } = require('./scoring/rules');
 
 // 集合可能尚不存在（新局还没建过 game）→ 查空集合会抛 DATABASE_COLLECTION_NOT_EXIST，视为查到空
 async function safeGet(q) {
@@ -71,7 +71,8 @@ exports.main = async (event) => {
     const formMap = {};
     members.forEach(m => { formMap[m.openid] = []; });
     for (const game of gamesRes.data) {
-      (game.players || []).forEach(p => {
+      // 新模型胜负由 admin 获胜阵营推导，玩家提交里没有 win → 需合并 adminData 后再取
+      buildEffectivePlayers(game.players || [], game.adminData || {}).forEach(p => {
         if (formMap[p._openid] && formMap[p._openid].length < 5) {
           formMap[p._openid].push(p.win ? 'W' : 'L');
         }
