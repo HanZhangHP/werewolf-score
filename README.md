@@ -3,24 +3,45 @@
 现实狼人杀聚会记分工具：微信小程序 + 微信云开发。
 产品设计见 `DESIGN.md`（Han 亲口定的 5 个 section + 问答决议，代码严格按它实现）。
 
-## 本机部署步骤（Han 操作）
+## 本地开发与部署
 
-1. **覆盖代码**：把本目录（`werewolf-miniprogram/`）下所有文件拷到本机开发者工具项目目录
-   `/Users/chenyuning/WeChatProjects/狼人杀积分`，覆盖同名文件。
-   - `project.config.json` 里 AppID 已填好（wx84a1163e74383f40），不用改。
-   - `miniprogram/app.js` 里云环境 ID 已填好（cloud1-d3gt2r4m4e328a38e），不用改。
+### 前置条件
+
+- 安装 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)（稳定版），用微信扫码登录。
+- 你的微信号需是小程序 `wx84a1163e74383f40` 的开发者：请小程序管理员在
+  [微信公众平台](https://mp.weixin.qq.com) → 成员管理 → 项目成员 中添加你（开发者权限）。
+  > 测试号不支持云开发，无法运行本项目。
+
+### 步骤
+
+1. **获取代码并导入**：`git clone` 本仓库，在开发者工具中「导入项目」，目录选仓库根目录即可，无需拷贝文件。
+   - `project.config.json` 里 AppID 已填好（wx84a1163e74383f40），并已指定 `miniprogram/` 与 `cloudfunctions/` 目录。
+   - `miniprogram/app.js` 里云环境 ID 已填好（cloud1-d3gt2r4m4e328a38e）。
+   - 若要部署到**自己的**小程序：注册小程序并开通云开发，把上面两处的 AppID 和云环境 ID 换成你自己的。
 2. **部署云函数**：在开发者工具左侧目录树，对 `cloudfunctions/` 下每个云函数目录
-   （login、groupCreate、groupJoin、groupList、groupDetail、boards、gameCreate、
-   gameJoin、gameDetail、gameSubmit、gameSetCamp、gameApply、gameApplyConfirm、
-   memberDetail、toggleDetailPublic、groupRemoveMember、gameDelete，共 17 个）
-   右键 →「上传并部署：云端安装依赖」（package.json 已声明 wx-server-sdk，选云端安装依赖即可）。
-   > 注意：`gameApply` / `gameApplyConfirm` 目录内自带 `scoring/` 计分引擎副本，不要删除。
+   （`scoring/` 与 `sync-scoring.sh` 除外）右键 →「上传并部署：云端安装依赖」
+   （package.json 已声明 wx-server-sdk，选云端安装依赖即可）。之后只需重新部署改动过的云函数。
+   > 注意：部分云函数目录内自带 `scoring/` 计分引擎副本（云函数上传只包含自身目录，跨目录 require 传不上去），不要删除。
+   > 修改 `cloudfunctions/scoring/` 后，运行 `bash cloudfunctions/sync-scoring.sh` 同步到各副本，再重新部署相关云函数。
 3. **数据库权限**：本项目前端不直接读写数据库，所有读写都经云函数
    （云函数拥有管理员权限）。集合（users、groups、members、games、boards）
    会在首次写入时自动创建，无需手动建表。如需收紧权限：
    云开发控制台 → 数据库 → 选中集合 → 权限设置 → 自定义安全规则。
-4. **预览/上传**：点工具栏「编译」即时预览；「上传」后在公众平台设为体验版，
-   加朋友微信号即可真机体验。
+4. **预览/上传**：
+   - 模拟器：点工具栏「编译」（已开启热重载，保存文件后自动刷新）。
+   - 真机：点「预览」用微信扫码，或「真机调试」。
+   - 给朋友体验：点「上传」，在公众平台将该版本设为体验版，并添加对方为体验成员。
+
+### 用其他编辑器开发（可选）
+
+可以在 VS Code 等编辑器里改代码，同时用开发者工具打开同一目录做预览，热重载会自动生效（云函数仍需在开发者工具里重新部署）。
+开发者工具也提供命令行：在 设置 → 安全设置 中开启「服务端口」后可用：
+
+```bash
+CLI=/Applications/wechatwebdevtools.app/Contents/MacOS/cli   # macOS 路径
+$CLI preview --project "$(pwd)"                              # 生成预览二维码
+$CLI upload  --project "$(pwd)" -v 1.0.1 -d "版本说明"
+```
 
 ## 功能清单（v1 跑通主流程）
 
