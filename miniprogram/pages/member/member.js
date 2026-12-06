@@ -69,7 +69,7 @@ Page({
       mvps: d.mvps, svps: d.svps, badges: d.badges || 0,
       roles, loadingRoles: false,
       // 后台刷新时保留当前选中的身份（缓存先渲染，用户可能已经点了别的身份）
-      selIdx: this.data.selIdx < roles.length ? this.data.selIdx : 0,
+      selIdx: Math.max(0, roles.findIndex(r => r.role === (this.data.roles[this.data.selIdx] || {}).role)),
       navTitle: `${d.name} 的数据`,
     });
   },
