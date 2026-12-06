@@ -49,6 +49,7 @@
 .gm-row:active { background: #1f2637; }
 .gm-main { flex: 1; min-width: 0; }
 .gm-title-line { display: flex; align-items: center; }
+.gm-title-line .tag { flex-shrink: 0; white-space: nowrap; }
 .gm-name { font-size: 30rpx; font-weight: bold; margin-right: 12rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gm-sub { display: flex; flex-wrap: wrap; column-gap: 20rpx; font-size: 24rpx; color: #8a8f9e; margin-top: 8rpx; }
 .gm-delete { flex-shrink: 0; font-size: 24rpx; color: #ff7b7b; padding: 12rpx 16rpx; }
