@@ -39,66 +39,66 @@
     <view class="tab {{tab === 'history' ? 'tab-sel' : ''}}" bindtap="switchTab" data-tab="history">所有对局</view>
   </view>
 
-  <!-- 排行榜 -->
+  <!-- 排行榜：一人一行两层（名次/昵称/分数 + 数据/近况），整行点击看个人数据 -->
   <block wx:if="{{tab === 'board'}}">
-  <view class="card">
-    <view class="table-header">
-      <view class="col" style="flex: 0.6;">排名</view>
-      <view class="col col-left" style="flex: 1.6;">昵称</view>
-      <view class="col sortable" bindtap="onSort" data-key="totalScore">分数{{sortKey === 'totalScore' ? (sortDesc ? '▼' : '▲') : ''}}</view>
-      <view class="col sortable" bindtap="onSort" data-key="gamesPlayed">局数{{sortKey === 'gamesPlayed' ? (sortDesc ? '▼' : '▲') : ''}}</view>
-      <view class="col sortable" bindtap="onSort" data-key="winRate">胜率{{sortKey === 'winRate' ? (sortDesc ? '▼' : '▲') : ''}}</view>
-      <view class="col sortable" bindtap="onSort" data-key="mvps">MVP{{sortKey === 'mvps' ? (sortDesc ? '▼' : '▲') : ''}}</view>
-      <view class="col sortable" bindtap="onSort" data-key="svps">SVP{{sortKey === 'svps' ? (sortDesc ? '▼' : '▲') : ''}}</view>
-      <view class="col" style="flex: 1.4;">近况</view>
-      <view class="col" style="flex: 1.4;">个人数据</view>
+  <view class="card lb-card">
+    <view class="sort-bar">
+      <text class="sort-label">排序</text>
+      <view wx:for="{{sortOptions}}" wx:key="key" class="sort-chip {{sortKey === item.key ? 'sort-chip-sel' : ''}}" bindtap="onSort" data-key="{{item.key}}">{{item.label}}{{sortKey === item.key ? (sortDesc ? ' ↓' : ' ↑') : ''}}</view>
     </view>
     <view wx:if="{{members.length === 0}}" class="empty">还没有成员，快把积分局分享给朋友吧</view>
-    <view class="table-row" wx:for="{{members}}" wx:key="name" wx:for-index="idx">
-      <view class="col" style="flex: 0.6;">{{idx + 1}}</view>
-      <view class="col col-left" style="flex: 1.6;">
-        {{item.name}}
-        <text wx:if="{{isAdmin && !item.isMe && !item.isOwnerMember}}" class="muted" style="font-size: 22rpx;" bindtap="removeMember" data-openid="{{item.targetOpenid}}" data-name="{{item.name}}"> ·移除</text>
+    <view class="lb-row {{item.isMe ? 'lb-row-me' : ''}}" wx:for="{{members}}" wx:key="targetOpenid" wx:for-index="idx"
+      bindtap="goMember" data-openid="{{item.targetOpenid}}" data-pub="{{item.isMe || item.isPublicDetail ? '1' : '0'}}">
+      <view class="lb-rank {{idx < 3 ? 'lb-rank-' + (idx + 1) : ''}}">{{idx + 1}}</view>
+      <view class="lb-main">
+        <view class="lb-name-line">
+          <text class="lb-name">{{item.name}}</text>
+          <text wx:if="{{item.isMe}}" class="lb-me">我</text>
+        </view>
+        <view class="lb-stats">
+          <text>{{item.gamesPlayed}}局</text>
+          <text>胜率 {{item.winRate}}%</text>
+          <text>MVP {{item.mvps}}</text>
+          <text>SVP {{item.svps}}</text>
+        </view>
+        <view wx:if="{{item.formArr.length}}" class="lb-form">
+          <text class="lb-form-label">近况</text>
+          <text wx:for="{{item.formArr}}" wx:for-item="f" wx:key="i" class="form-chip {{f.r === 'W' ? 'form-w' : 'form-l'}}">{{f.r}}</text>
+        </view>
       </view>
-      <view class="col accent" style="font-weight: bold;">{{item.totalScore}}</view>
-      <view class="col">{{item.gamesPlayed}}</view>
-      <view class="col">{{item.winRate}}%</view>
-      <view class="col">{{item.mvps}}</view>
-      <view class="col">{{item.svps}}</view>
-      <view class="col" style="flex: 1.4; font-size: 22rpx;">
-        <text wx:if="{{item.form}}" class="badge-w" style="letter-spacing: 2rpx;">{{item.form}}</text>
-        <text wx:else class="muted">-</text>
-      </view>
-      <view class="col" style="flex: 1.4;">
-        <text wx:if="{{item.isMe}}" class="sortable" style="font-size: 24rpx; color: #f5d67b;" bindtap="goMember" data-openid="{{item.targetOpenid}}" data-pub="1">查看个人数据</text>
-        <text wx:elif="{{item.isPublicDetail}}" class="sortable" style="font-size: 24rpx;" bindtap="goMember" data-openid="{{item.targetOpenid}}" data-pub="1">查看TA的数据</text>
-        <text wx:else class="muted" style="font-size: 22rpx;">数据已隐藏</text>
+      <view class="lb-side">
+        <view class="lb-score">{{item.totalScore}}<text class="lb-score-unit">分</text></view>
+        <view wx:if="{{item.isMe || item.isPublicDetail}}" class="lb-view">查看 ›</view>
+        <view wx:else class="lb-hidden">已隐藏</view>
+        <view wx:if="{{isAdmin && !item.isMe && !item.isOwnerMember}}" class="lb-remove" catchtap="removeMember" data-openid="{{item.targetOpenid}}" data-name="{{item.name}}">移除</view>
       </view>
     </view>
   </view>
   </block>
 
-  <!-- 所有对局：进行中显示进度，已结算显示结果 -->
+  <!-- 所有对局：两行（名称+状态 / 板子+进度或 MVP·SVP） -->
   <block wx:if="{{tab === 'history'}}">
-  <view class="card">
+  <view class="card lb-card">
     <view wx:if="{{recentGames.length === 0}}" class="empty">还没有对局，点"记一场"开第一局</view>
-    <view class="table-row game-row" wx:for="{{recentGames}}" wx:key="gameId" bindtap="goGame" data-id="{{item.gameId}}">
-      <view class="col col-left" style="flex: 2;">{{item.name || item.boardName}}</view>
-      <block wx:if="{{item.status === 'open'}}">
-        <view class="col" style="flex: 1.4;"><text class="tag tag-open">进行中</text></view>
-        <view class="col col-left muted" style="flex: 2.4; font-size: 24rpx;">{{item.submittedCount}}/{{item.playerCount}} 已提交</view>
-      </block>
-      <block wx:else>
-        <view class="col" style="flex: 1.4;">
-          <text wx:if="{{item.winnerCamp === 'wolf'}}" class="tag tag-wolf">狼胜</text>
+    <view class="gm-row" wx:for="{{recentGames}}" wx:key="gameId" bindtap="goGame" data-id="{{item.gameId}}">
+      <view class="gm-main">
+        <view class="gm-title-line">
+          <text class="gm-name">{{item.name || item.boardName}}</text>
+          <text wx:if="{{item.status === 'open'}}" class="tag tag-open">进行中</text>
+          <text wx:elif="{{item.winnerCamp === 'wolf'}}" class="tag tag-wolf">狼胜</text>
           <text wx:else class="tag tag-good">好人胜</text>
         </view>
-        <view class="col col-left" style="flex: 2.4; font-size: 24rpx;">
-          MVP:{{item.mvpText || '无'}} SVP:{{item.svpText || '无'}}
+        <view class="gm-sub">
+          <text wx:if="{{item.name}}">{{item.boardName}}</text>
+          <text wx:if="{{item.status === 'open'}}">{{item.submittedCount}}/{{item.playerCount}} 已提交</text>
+          <block wx:else>
+            <text>MVP {{item.mvpText || '无'}}</text>
+            <text>SVP {{item.svpText || '无'}}</text>
+          </block>
         </view>
-      </block>
-      <text wx:if="{{isAdmin && item.status === 'open'}}" class="col" style="flex: 0.8; color: #ff7b7b; font-size: 24rpx;" catchtap="deleteGame" data-id="{{item.gameId}}" data-name="{{item.name || item.boardName}}">删除</text>
-      <view class="col muted" style="flex: 0.6;">›</view>
+      </view>
+      <view wx:if="{{isAdmin && item.status === 'open'}}" class="gm-delete" catchtap="deleteGame" data-id="{{item.gameId}}" data-name="{{item.name || item.boardName}}">删除</view>
+      <text class="gm-arrow">›</text>
     </view>
     <view wx:if="{{hasMoreGames}}" class="btn-ghost" style="margin-top: 16rpx;" bindtap="loadMoreGames">{{loadingMore ? '加载中…' : '加载更多'}}</view>
   </view>
