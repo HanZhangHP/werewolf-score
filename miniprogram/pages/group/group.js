@@ -13,6 +13,8 @@ Page({
   data: {
     groupId: '', groupName: '',
     overall: { totalGames: 0, goodWinRate: 0, wolfWinRate: 0 },
+    // 首次加载状态：loading → ok / error；未加载完不显示“还没有成员/对局”的空状态（#6）
+    loadState: 'loading',
     members: [], recentGames: [], myRank: 0, isOwner: false, isAdmin: false,
     hasMoreGames: false, loadingMore: false,
     memberCount: 0, adminNames: [], adminText: '暂无',
@@ -82,9 +84,12 @@ Page({
       });
       // 近况拆成单字，逐个上色（W 绿 / L 红）
       const members = (d.members || []).map(m => ({ ...m, formArr: (m.form || '').split('').map((r, i) => ({ r, i })) }));
-      this.setData({ members });
+      this.setData({ members, loadState: 'ok' });
       this.applySort();
-    } catch (e) { /* 已 toast */ }
+    } catch (e) {
+      // 已弹窗；下拉刷新失败时保留已显示的数据
+      if (this.data.loadState !== 'ok') this.setData({ loadState: 'error' });
+    }
   },
 
   // 排序：点列头切换（排名列为固定行号，不参与排序）
