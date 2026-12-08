@@ -26,10 +26,13 @@
     </view>
   </view>
 
-  <!-- 底部固定：创建积分局 + 积分规则（两行，同一样式，不随列表滚动） -->
+  <!-- 底部固定：创建积分局 + 积分规则/分享小程序（两行，同一样式，不随列表滚动） -->
   <view class="bottom-bar">
     <view class="btn" style="margin-top: 0;" bindtap="goCreate">创建积分局</view>
-    <view class="btn" style="margin-top: 16rpx;" bindtap="goRules">积分规则</view>
+    <view class="bar-row">
+      <view class="btn bar-half" bindtap="goRules">积分规则</view>
+      <button class="btn bar-half" open-type="share">分享小程序</button>
+    </view>
   </view>
 
 </view>
