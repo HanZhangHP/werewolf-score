@@ -1,5 +1,5 @@
 <navbar title="{{groupName || '积分榜'}}" />
-<view class="container">
+<view class="container" style="padding-bottom: calc(160rpx + env(safe-area-inset-bottom));">
   <!-- 局信息 -->
   <view class="card">
     <view class="between">
@@ -104,8 +104,11 @@
   </view>
   </block>
 
-  <view wx:if="{{isAdmin}}" class="btn" bindtap="recordGame">记一场</view>
-  <button class="btn-ghost" open-type="share" style="margin-top: 16rpx;">分享邀请朋友</button>
+  <!-- 底部固定操作条：记一场（管理员）+ 邀请朋友，列表再长也不用滚到底 -->
+  <view class="action-bar">
+    <view wx:if="{{isAdmin}}" class="btn action-btn" bindtap="recordGame">记一场</view>
+    <button class="btn-ghost action-btn" open-type="share">邀请朋友</button>
+  </view>
 
   <!-- 记一场：创建弹窗 -->
   <view wx:if="{{showCreate}}" class="modal-mask" bindtap="closeCreate">

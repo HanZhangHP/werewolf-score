@@ -54,3 +54,15 @@
 .gm-sub { display: flex; flex-wrap: wrap; column-gap: 20rpx; font-size: 24rpx; color: #8a8f9e; margin-top: 8rpx; }
 .gm-delete { flex-shrink: 0; font-size: 24rpx; color: #ff7b7b; padding: 12rpx 16rpx; }
 .gm-arrow { flex-shrink: 0; font-size: 32rpx; color: #8a8f9e; margin-left: 8rpx; }
+
+/* 底部固定操作条（同首页 bottom-bar）：记一场 + 邀请朋友并排；非管理员只有邀请朋友，占满一行 */
+.action-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex;
+  padding: 16rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: #0f1420;
+  border-top: 2rpx solid #1c2233;
+}
+.action-btn { flex: 1; margin-top: 0; line-height: 1.4; }
+.action-btn + .action-btn { margin-left: 16rpx; }
+button.action-btn { width: auto; margin-right: 0; padding-left: 0; padding-right: 0; }
