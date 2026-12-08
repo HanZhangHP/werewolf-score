@@ -46,7 +46,9 @@
       <text class="sort-label">排序</text>
       <view wx:for="{{sortOptions}}" wx:key="key" class="sort-chip {{sortKey === item.key ? 'sort-chip-sel' : ''}}" bindtap="onSort" data-key="{{item.key}}">{{item.label}}{{sortKey === item.key ? (sortDesc ? ' ↓' : ' ↑') : ''}}</view>
     </view>
-    <view wx:if="{{members.length === 0}}" class="empty">还没有成员，快把积分局分享给朋友吧</view>
+    <view wx:if="{{loadState === 'loading'}}" class="empty">正在加载，请稍候…</view>
+    <view wx:elif="{{loadState === 'error'}}" class="empty">加载失败，下拉刷新重试</view>
+    <view wx:elif="{{members.length === 0}}" class="empty">还没有成员，快把积分局分享给朋友吧</view>
     <view class="lb-row {{item.isMe ? 'lb-row-me' : ''}}" wx:for="{{members}}" wx:key="targetOpenid" wx:for-index="idx"
       bindtap="goMember" data-openid="{{item.targetOpenid}}" data-pub="{{item.isMe || item.isPublicDetail ? '1' : '0'}}">
       <view class="lb-rank {{idx < 3 ? 'lb-rank-' + (idx + 1) : ''}}">{{idx + 1}}</view>
@@ -79,7 +81,9 @@
   <!-- 所有对局：两行（名称+状态 / 板子+进度或 MVP·SVP） -->
   <block wx:if="{{tab === 'history'}}">
   <view class="card lb-card">
-    <view wx:if="{{recentGames.length === 0}}" class="empty">还没有对局，点"记一场"开第一局</view>
+    <view wx:if="{{loadState === 'loading'}}" class="empty">正在加载，请稍候…</view>
+    <view wx:elif="{{loadState === 'error'}}" class="empty">加载失败，下拉刷新重试</view>
+    <view wx:elif="{{recentGames.length === 0}}" class="empty">还没有对局，点"记一场"开第一局</view>
     <view class="gm-row" wx:for="{{recentGames}}" wx:key="gameId" bindtap="goGame" data-id="{{item.gameId}}">
       <view class="gm-main">
         <view class="gm-title-line">
