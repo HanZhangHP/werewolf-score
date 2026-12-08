@@ -19,3 +19,8 @@
   background: #0f1420;
   z-index: 10;
 }
+/* 底部第二行：积分规则 + 分享小程序并排（button 去掉原生边距/行高，与 view 按钮等高） */
+.bar-row { display: flex; margin-top: 16rpx; }
+.bar-half { flex: 1; margin-top: 0; line-height: 1.4; }
+.bar-half + .bar-half { margin-left: 16rpx; }
+button.bar-half { width: auto; margin-right: 0; padding-left: 0; padding-right: 0; }
